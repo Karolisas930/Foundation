@@ -12,7 +12,12 @@ import { toast } from "sonner";
 
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { FormShell } from "@/components/shared/FormShell";
-import { REGULATED_TRADES, TRADE_OPTIONS, type CompanySuggestion } from "@/regions";
+import {
+  REGULATED_TRADES,
+  TRADE_OPTIONS,
+  suggestTradesForCompany,
+  type CompanySuggestion,
+} from "@/regions";
 
 import {
   EMAIL_RE,
@@ -52,6 +57,7 @@ export function HandymanOnboarding() {
   // Trades
   const [trades, setTrades] = useState<string[]>([]);
   const [customTrades, setCustomTrades] = useState<string[]>([]);
+  const [suggestedTrades, setSuggestedTrades] = useState<string[]>([]);
   const [meisterTrade, setMeisterTrade] = useState<string | null>(null);
   const [tradeSearch, setTradeSearch] = useState("");
 
@@ -130,7 +136,16 @@ export function HandymanOnboarding() {
       setStateName(company.state);
       setStateAutoFilled(true);
     }
-    toast.success(`Selected "${company.name}" — address pre-filled for Step 3`);
+    const guessed = suggestTradesForCompany(company);
+    setSuggestedTrades(guessed);
+    if (guessed.length > 0) {
+      setTrades((cur) => [...cur, ...guessed.filter((t) => !cur.includes(t))]);
+    }
+    toast.success(
+      guessed.length > 0
+        ? `Selected "${company.name}" — address and trades pre-filled`
+        : `Selected "${company.name}" — address pre-filled for Step 3`,
+    );
   }
 
   function toggleTrade(t: string) {
@@ -501,6 +516,7 @@ export function HandymanOnboarding() {
           {currentStep === 2 && (
             <TradesStep
               trades={trades}
+              suggestedTrades={suggestedTrades}
               customTrades={customTrades}
               tradeSearch={tradeSearch}
               setTradeSearch={setTradeSearch}

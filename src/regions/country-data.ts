@@ -49,6 +49,10 @@ export const TRADE_OPTIONS = [
   "Asbestos & Hazardous Material Remediation",
   "Facility Management & Maintenance",
   "Construction Logistics & Material Supply",
+  "Site Security & Access Control",
+  "Heavy Machinery & Plant Hire",
+  "Waste Disposal & Recycling",
+  "Building Control & Inspection Services",
 ] as const;
 
 // Trades that require a Meister certificate (meister_required = true).
@@ -178,6 +182,10 @@ export const TRADE_GROUPS = [
       "Asbestos & Hazardous Material Remediation",
       "Facility Management & Maintenance",
       "Construction Logistics & Material Supply",
+      "Site Security & Access Control",
+      "Heavy Machinery & Plant Hire",
+      "Waste Disposal & Recycling",
+      "Building Control & Inspection Services",
     ],
   },
 ] as const;

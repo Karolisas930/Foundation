@@ -2,7 +2,7 @@
  * TradesStep — Step 2. Searchable + accordion trade picker with removable
  * pills for the current selection.
  */
-import { Search, X } from "lucide-react";
+import { Search, Sparkles, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import {
   CARD_CLS,
@@ -13,6 +13,7 @@ import { TradeAccordion } from "@/features/contractor/onboarding/components/Trad
 
 interface Props {
   trades: string[];
+  suggestedTrades?: string[];
   customTrades: string[];
   tradeSearch: string;
   setTradeSearch: (v: string) => void;
@@ -26,6 +27,7 @@ interface Props {
 
 export function TradesStep({
   trades,
+  suggestedTrades = [],
   customTrades,
   tradeSearch,
   setTradeSearch,
@@ -43,6 +45,16 @@ export function TradesStep({
           Trades you offer <span className="text-orange">*</span>
         </span>
       </h2>
+
+      {suggestedTrades.some((t) => trades.includes(t)) && (
+        <p className="flex items-start gap-1.5 text-xs text-emerald-400">
+          <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          <span>
+            Pre-selected from your company. Remove any that don't fit, and add any other trades you
+            offer below.
+          </span>
+        </p>
+      )}
 
       <div className="relative">
         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />

@@ -150,11 +150,12 @@ export function SiteFooter() {
                 to: "/onboarding/profile",
                 search: { sector: "business" },
               },
-              { label: "Site Security", soon: true },
-              { label: "Logistics", soon: true },
-              { label: "Heavy Machinery", soon: true },
-              { label: "Disposal & Recycling", soon: true },
-              { label: "Local Building Control", soon: true },
+              { label: "Scaffolding", to: "/onboarding/profile", search: { sector: "handyman" } },
+              { label: "Site Security", to: "/onboarding/profile", search: { sector: "handyman" } },
+              { label: "Logistics", to: "/onboarding/profile", search: { sector: "handyman" } },
+              { label: "Heavy Machinery", to: "/onboarding/profile", search: { sector: "handyman" } },
+              { label: "Disposal & Recycling", to: "/onboarding/profile", search: { sector: "handyman" } },
+              { label: "Local Building Control", to: "/onboarding/profile", search: { sector: "handyman" } },
               { label: "Sign in", to: "/login" },
             ]}
           />
