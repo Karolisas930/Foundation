@@ -10,11 +10,7 @@ import { ProSection } from "./HandymanProSection";
 type PunchItem = { id: string; text: string; done: boolean; photo: string | null };
 
 export function DigitalPunchList() {
-  const [items, setItems] = useState<PunchItem[]>([
-    { id: "p1", text: "Demo old tiles in bathroom", done: true, photo: null },
-    { id: "p2", text: "Install new shower drain", done: false, photo: null },
-    { id: "p3", text: "Re-grout floor & walls", done: false, photo: null },
-  ]);
+  const [items, setItems] = useState<PunchItem[]>([]);
   const [draft, setDraft] = useState("");
   const [clientApproved, setClientApproved] = useState(false);
   const photoRefs = useRef<Record<string, HTMLInputElement | null>>({});

@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { Mail, TestTube2 } from "lucide-react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { FieldLabel, ModalShell, inputCls } from "./ModalShell";
-import { KEYS, readJSON, writeJSON, type EmailState } from "./types";
+import { notifyBusinessSettingsChanged } from "./types";
 
 export function ConnectEmailModal({
   open,
@@ -13,18 +14,47 @@ export function ConnectEmailModal({
   open: boolean;
   onOpenChange: (o: boolean) => void;
 }) {
-  const current = readJSON<EmailState>(KEYS.email);
-  const [provider, setProvider] = useState<"gmail" | "outlook">(current?.provider ?? "gmail");
-  const [address, setAddress] = useState(current?.address ?? "");
+  const [provider, setProvider] = useState<"gmail" | "outlook">("gmail");
+  const [address, setAddress] = useState("");
   const [testing, setTesting] = useState(false);
 
-  function save(e: React.FormEvent) {
+  useEffect(() => {
+    if (!open) return;
+    void (async () => {
+      const { data: u } = await supabase.auth.getUser();
+      if (!u.user) return;
+      const { data } = await supabase
+        .from("finanz_settings")
+        .select("connected_email, connected_email_provider")
+        .eq("user_id", u.user.id)
+        .maybeSingle();
+      if (data?.connected_email) setAddress(data.connected_email);
+      if (data?.connected_email_provider === "outlook") setProvider("outlook");
+    })();
+  }, [open]);
+
+  async function save(e: React.FormEvent) {
     e.preventDefault();
     if (!/^\S+@\S+\.\S+$/.test(address)) {
       toast.error("Enter a valid email address");
       return;
     }
-    writeJSON(KEYS.email, { provider, address });
+    const { data: u } = await supabase.auth.getUser();
+    if (!u.user) {
+      toast.error("Please sign in first");
+      return;
+    }
+    const { error } = await supabase
+      .from("finanz_settings")
+      .upsert(
+        { user_id: u.user.id, connected_email: address, connected_email_provider: provider },
+        { onConflict: "user_id" },
+      );
+    if (error) {
+      toast.error(`Could not save email: ${error.message}`);
+      return;
+    }
+    notifyBusinessSettingsChanged();
     toast.success("Email connected", {
       description: `${provider === "gmail" ? "Gmail" : "Outlook"} · ${address}`,
     });

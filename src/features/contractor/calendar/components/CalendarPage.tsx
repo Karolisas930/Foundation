@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import {
   Calendar as CalendarIcon,
   CheckCircle2,
@@ -24,53 +25,67 @@ type CalendarEntry = {
   window?: string;
 };
 
-// Placeholder data — swap with real marketplace / homeowner feeds later.
-function seedEntries(): CalendarEntry[] {
-  const today = new Date();
-  const mk = (offset: number) => {
-    const d = new Date(today);
-    d.setDate(today.getDate() + offset);
+async function loadEntries(): Promise<CalendarEntry[]> {
+  const { data: auth } = await supabase.auth.getUser();
+  const uid = auth.user?.id;
+  if (!uid) return [];
+  const day = (iso: string) => {
+    const d = new Date(iso);
     d.setHours(0, 0, 0, 0);
     return d;
   };
-  return [
-    {
-      id: "a1",
+  const time = (iso: string) =>
+    new Date(iso).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+  const out: CalendarEntry[] = [];
+  const [jobsRes, eventsRes, visitsRes] = await Promise.all([
+    supabase.rpc("my_active_jobs"),
+    supabase.from("calendar_events").select("id,title,starts_at,ends_at").eq("owner_id", uid),
+    supabase
+      .from("site_visits")
+      .select("id,dates,slot,jobs(title,city)")
+      .eq("contractor_id", uid),
+  ]);
+  for (const j of jobsRes.data ?? []) {
+    if (!j.scheduled_start) continue;
+    out.push({
+      id: `b-${j.booking_id}`,
       kind: "approved",
-      date: mk(1),
-      title: "Bathroom retile — Fischer",
-      location: "Stuttgart-West",
-      homeowner: "M. Fischer",
-      window: "08:00 – 12:00",
-    },
-    {
-      id: "v1",
-      kind: "available",
-      date: mk(2),
-      title: "Kitchen faucet swap",
-      location: "Bad Cannstatt",
-      homeowner: "S. Bauer",
-      window: "Any morning",
-    },
-    {
-      id: "v2",
-      kind: "available",
-      date: mk(4),
-      title: "Balcony railing repair",
-      location: "Vaihingen",
-      homeowner: "T. Keller",
-      window: "Afternoons",
-    },
-    {
-      id: "a2",
+      date: day(j.scheduled_start),
+      title: j.job_title ?? "Job",
+      location: j.job_city ?? undefined,
+      homeowner: j.client_name ?? undefined,
+      window: j.scheduled_end
+        ? `${time(j.scheduled_start)} – ${time(j.scheduled_end)}`
+        : time(j.scheduled_start),
+    });
+  }
+  for (const e of eventsRes.data ?? []) {
+    out.push({
+      id: `e-${e.id}`,
       kind: "approved",
-      date: mk(6),
-      title: "Radiator install — Weber",
-      location: "Feuerbach",
-      homeowner: "L. Weber",
-      window: "09:00 – 15:00",
-    },
-  ];
+      date: day(e.starts_at),
+      title: e.title,
+      window: `${time(e.starts_at)} – ${time(e.ends_at)}`,
+    });
+  }
+  for (const v of (visitsRes.data ?? []) as Array<{
+    id: string;
+    dates: string[];
+    slot: string;
+    jobs: { title: string | null; city: string | null } | null;
+  }>) {
+    for (const d of v.dates ?? []) {
+      out.push({
+        id: `v-${v.id}-${d}`,
+        kind: "available",
+        date: day(d),
+        title: v.jobs?.title ?? "Site visit",
+        location: v.jobs?.city ?? undefined,
+        window: v.slot,
+      });
+    }
+  }
+  return out;
 }
 
 function sameDay(a: Date, b: Date) {
@@ -91,7 +106,16 @@ function formatFullDate(d: Date) {
 }
 
 export function CalendarPage() {
-  const [entries] = useState<CalendarEntry[]>(() => seedEntries());
+  const [entries, setEntries] = useState<CalendarEntry[]>([]);
+  useEffect(() => {
+    let alive = true;
+    loadEntries()
+      .then((e) => alive && setEntries(e))
+      .catch(() => alive && setEntries([]));
+    return () => {
+      alive = false;
+    };
+  }, []);
   const [selected, setSelected] = useState<Date | undefined>(() => new Date());
 
   const approvedDates = useMemo(

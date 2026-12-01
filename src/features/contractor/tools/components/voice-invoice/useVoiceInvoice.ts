@@ -20,7 +20,7 @@ import {
   downloadBlob,
 } from "@/features/contractor/profile/components/toolbelt/template-merge";
 import {
-  MARKETPLACE_CLIENTS,
+  useMarketplaceClients,
   suggestVatRateForClient,
   type MarketplaceClient,
 } from "@/features/contractor/profile/components/toolbelt/marketplace-clients";
@@ -35,6 +35,7 @@ import {
 } from "./voice-invoice-shared";
 
 export function useVoiceInvoice(open: boolean, onOpenChange: (o: boolean) => void) {
+  const MARKETPLACE_CLIENTS = useMarketplaceClients();
   const [listening, setListening] = useState(false);
   const [transcript, setTranscript] = useState("");
   const [typedIdx, setTypedIdx] = useState(0);
@@ -257,7 +258,7 @@ export function useVoiceInvoice(open: boolean, onOpenChange: (o: boolean) => voi
         c.city?.toLowerCase().includes(q) ||
         c.postcode?.toLowerCase().includes(q),
     );
-  }, [clientQuery]);
+  }, [clientQuery, MARKETPLACE_CLIENTS]);
 
   useEffect(() => {
     if (!transcript.trim()) return;

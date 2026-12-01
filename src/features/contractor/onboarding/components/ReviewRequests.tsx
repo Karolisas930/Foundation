@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { Mail, Pencil, Send, Star } from "lucide-react";
 import { toast } from "sonner";
 
@@ -23,22 +24,29 @@ export function ReviewRequests() {
   const [template, setTemplate] = useState(
     "Hi {client},\n\nThanks again for trusting us with your job. Would you spend 30 seconds leaving a review? It really helps small trade businesses like ours.\n\n— Sent from the team",
   );
-  const [jobs, setJobs] = useState<CompletedJob[]>([
-    {
-      id: "j1",
-      client: "Anna Schmidt",
-      email: "anna@example.com",
-      finishedAt: "2026-06-25",
-      sent: false,
-    },
-    {
-      id: "j2",
-      client: "Luca Conti",
-      email: "luca@example.com",
-      finishedAt: "2026-06-20",
-      sent: true,
-    },
-  ]);
+  const [jobs, setJobs] = useState<CompletedJob[]>([]);
+  useEffect(() => {
+    let alive = true;
+    type Row = { booking_id: string; status: string; client_name: string | null; completed_at: string | null; created_at: string | null };
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (supabase.rpc as any)("my_active_jobs").then(({ data }: { data: Row[] | null }) => {
+      if (!alive || !data) return;
+      setJobs(
+        data
+          .filter((b: Row) => b.status === "completed")
+          .map((b: Row) => ({
+            id: b.booking_id,
+            client: b.client_name ?? "Client",
+            email: "",
+            finishedAt: (b.completed_at ?? b.created_at ?? "").slice(0, 10),
+            sent: false,
+          })),
+      );
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   function sendNow(id: string) {
     setJobs((c) => c.map((j) => (j.id === id ? { ...j, sent: true } : j)));
@@ -86,6 +94,9 @@ export function ReviewRequests() {
         />
       </div>
       <div className="mt-4 space-y-2">
+        {jobs.length === 0 && (
+          <p className="text-sm text-slate-400">No completed jobs yet.</p>
+        )}
         {jobs.map((j) => (
           <div
             key={j.id}

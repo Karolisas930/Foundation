@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 /**
  * Marketplace clients — lightweight in-memory directory of past/known
  * marketplace clients that the Voice-to-Invoice sheet can quickly pick
@@ -19,66 +21,62 @@ export type MarketplaceClient = {
   email?: string;
 };
 
-// Curated sample directory — represents recent marketplace bookings.
-export const MARKETPLACE_CLIENTS: MarketplaceClient[] = [
-  {
-    id: "mc-weber",
-    name: "Familie Weber",
-    street: "Lindenweg 12",
-    postcode: "70173",
-    city: "Stuttgart",
-    type: "private",
-    email: "weber@example.de",
-  },
-  {
-    id: "mc-mueller",
-    name: "Thomas Müller",
-    street: "Hauptstraße 4",
-    postcode: "80331",
-    city: "München",
-    type: "private",
-    email: "t.mueller@example.de",
-  },
-  {
-    id: "mc-schmidt-gmbh",
-    name: "Schmidt Bau GmbH",
-    street: "Industriestraße 22",
-    postcode: "10115",
-    city: "Berlin",
-    type: "business",
-    vatId: "DE123456789",
-    email: "einkauf@schmidt-bau.de",
-  },
-  {
-    id: "mc-hausverwaltung",
-    name: "Hausverwaltung Nord",
-    street: "Hafenring 5",
-    postcode: "20095",
-    city: "Hamburg",
-    type: "business",
-    vatId: "DE987654321",
-    email: "office@hv-nord.de",
-  },
-  {
-    id: "mc-eu-atelier",
-    name: "Atelier Dupont SARL",
-    street: "12 Rue de Rivoli",
-    postcode: "75001",
-    city: "Paris",
-    type: "eu_business",
-    vatId: "FR40303265045",
-    email: "contact@atelier-dupont.fr",
-  },
-  {
-    id: "mc-becker",
-    name: "Anna Becker",
-    street: "Rosenweg 8",
-    postcode: "50667",
-    city: "Köln",
-    type: "private",
-    email: "a.becker@example.de",
-  },
-];
+/** Live list of the signed-in contractor's saved clients (from the database). */
+export let MARKETPLACE_CLIENTS: MarketplaceClient[] = [];
+const listeners = new Set<() => void>();
+let loading: Promise<void> | null = null;
+
+const EU_VAT = /^(AT|BE|BG|CY|CZ|DK|EE|EL|ES|FI|FR|HR|HU|IE|IT|LT|LU|LV|MT|NL|PL|PT|RO|SE|SI|SK)/i;
+
+export function refreshMarketplaceClients(): Promise<void> {
+  loading = (async () => {
+    const { data: u } = await supabase.auth.getUser();
+    if (!u.user) {
+      MARKETPLACE_CLIENTS = [];
+    } else {
+      const { data } = await supabase
+        .from("clients")
+        .select("id, name, email, vat_id, address_line1, postal_code, city")
+        .eq("owner_id", u.user.id)
+        .order("name");
+      MARKETPLACE_CLIENTS = (data ?? []).map((c: { id: string; name: string; email: string | null; vat_id: string | null; address_line1: string | null; postal_code: string | null; city: string | null }) => {
+        const vat = c.vat_id?.trim() || undefined;
+        const type: MarketplaceClientType = vat
+          ? EU_VAT.test(vat)
+            ? "eu_business"
+            : "business"
+          : "private";
+        return {
+          id: c.id,
+          name: c.name,
+          street: c.address_line1 ?? undefined,
+          postcode: c.postal_code ?? undefined,
+          city: c.city ?? undefined,
+          type,
+          vatId: vat,
+          email: c.email ?? undefined,
+        };
+      });
+    }
+    listeners.forEach((l) => l());
+  })();
+  return loading;
+}
+
+/** React hook: returns the contractor's real clients and keeps them fresh. */
+export function useMarketplaceClients(): MarketplaceClient[] {
+  const [list, setList] = useState<MarketplaceClient[]>(MARKETPLACE_CLIENTS);
+  useEffect(() => {
+    const l = () => setList(MARKETPLACE_CLIENTS);
+    listeners.add(l);
+    if (!loading) void refreshMarketplaceClients();
+    else void loading.then(l);
+    return () => {
+      listeners.delete(l);
+    };
+  }, []);
+  return list;
+}
 
 /** Auto-suggest a default VAT rate for a client type.
  *  private / business  → 19% (standard DE VAT)

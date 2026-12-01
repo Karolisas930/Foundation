@@ -162,6 +162,13 @@
       "when": 1794730506874,
       "tag": "0022_profile_pin_persistence",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1794918490324,
+      "tag": "0023_verification_kinds_business_docs",
+      "breakpoints": true
     }
   ]
 }

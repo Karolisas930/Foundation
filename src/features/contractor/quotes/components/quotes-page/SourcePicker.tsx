@@ -5,7 +5,7 @@ import { Search, Sparkles, Users, PencilLine, MapPin, ArrowRight } from "lucide-
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
-  MARKETPLACE_CLIENTS,
+  useMarketplaceClients,
   type MarketplaceClient,
 } from "@/features/contractor/profile/components/toolbelt/marketplace-clients";
 import { listContractorJobFeed, type FeedJob } from "@/lib/job-feed.functions";
@@ -67,6 +67,7 @@ function PickerEmpty({
 }
 
 export function SourcePicker({ onPick }: { onPick: (s: QuoteSource, p?: Prefill) => void }) {
+  const MARKETPLACE_CLIENTS = useMarketplaceClients();
   const fetchFeed = useServerFn(listContractorJobFeed);
   const feedQuery = useQuery({
     queryKey: ["contractor-job-feed"],
@@ -101,7 +102,7 @@ export function SourcePicker({ onPick }: { onPick: (s: QuoteSource, p?: Prefill)
     return MARKETPLACE_CLIENTS.filter(
       (c) => c.name.toLowerCase().includes(t) || (c.city ?? "").toLowerCase().includes(t),
     );
-  }, [q]);
+  }, [q, MARKETPLACE_CLIENTS]);
 
   const pickLead = (p: FeedJob) =>
     onPick("lead", {

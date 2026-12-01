@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import {
   BadgeCheck,
   Lock,
@@ -15,15 +16,30 @@ import { cn } from "@/lib/utils";
 
 /* ---------------------------------------------------------------- Data ---- */
 
-/**
- * The logged-in pro's trade. In production this comes from the auth/profile
- * store; for the demo we default to "Elektro" so the smart-match surfaces
- * drywallers, painters and scaffolders at the top of the feed.
- */
-const CURRENT_PRO = {
-  trade: "Elektro",
-  city: "Ludwigsburg",
-} as const;
+type CurrentPro = { trade: string; city: string };
+
+function useCurrentPro(): CurrentPro {
+  const [me, setMe] = useState<CurrentPro>({ trade: "", city: "" });
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      const { data: u } = await supabase.auth.getUser();
+      if (!u.user) return;
+      const { data } = await supabase
+        .from("profiles")
+        .select("trades, city")
+        .eq("id", u.user.id)
+        .maybeSingle();
+      if (!alive || !data) return;
+      const first = (data.trades ?? [])[0] ?? "";
+      setMe({ trade: tradeToDe(first), city: data.city ?? "" });
+    })();
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return me;
+}
 
 /**
  * Complementary trade graph. When viewing the network as trade X, these
@@ -61,7 +77,7 @@ type Pro = {
   tradeEn: string;
   avatar: string;
   city: string;
-  distanceKm: number;
+  distanceKm: number | null;
   online: "online" | "away" | "offline";
   verified: boolean;
   yearsActive: number;
@@ -70,201 +86,62 @@ type Pro = {
   jobsDone: number;
 };
 
-const PROS: Pro[] = [
-  {
-    id: "p1",
-    company: "Bauer Trockenbau GmbH",
-    owner: "Lukas Bauer",
-    trade: "Trockenbau",
-    tradeEn: "Drywalling",
-    avatar: "https://i.pravatar.cc/160?img=52",
-    city: "Ludwigsburg",
-    distanceKm: 3,
-    online: "online",
-    verified: true,
-    yearsActive: 12,
-    availability: "Verfügbar für Subunternehmer-Aufträge",
-    rating: 4.9,
-    jobsDone: 214,
-  },
-  {
-    id: "p2",
-    company: "Meyer Malerbetrieb",
-    owner: "Sofia Meyer",
-    trade: "Maler",
-    tradeEn: "Painting",
-    avatar: "https://i.pravatar.cc/160?img=45",
-    city: "Kornwestheim",
-    distanceKm: 6,
-    online: "online",
-    verified: true,
-    yearsActive: 9,
-    availability: "Freie Kapazität ab nächster Woche",
-    rating: 4.8,
-    jobsDone: 168,
-  },
-  {
-    id: "p3",
-    company: "Wolf Gerüstbau UG",
-    owner: "Jonas Wolf",
-    trade: "Gerüstbau",
-    tradeEn: "Scaffolding",
-    avatar: "https://i.pravatar.cc/160?img=13",
-    city: "Bietigheim",
-    distanceKm: 9,
-    online: "away",
-    verified: true,
-    yearsActive: 15,
-    availability: "Gerüst verleihbar · schnelle Montage",
-    rating: 4.7,
-    jobsDone: 302,
-  },
-  {
-    id: "p4",
-    company: "Roth Sanitär & Heizung",
-    owner: "Mila Roth",
-    trade: "Sanitär",
-    tradeEn: "Plumbing",
-    avatar: "https://i.pravatar.cc/160?img=36",
-    city: "Ludwigsburg",
-    distanceKm: 4,
-    online: "online",
-    verified: true,
-    yearsActive: 11,
-    availability: "Notdienst-fähig · Werkzeug teilbar",
-    rating: 5.0,
-    jobsDone: 190,
-  },
-  {
-    id: "p5",
-    company: "König Dachdeckerei",
-    owner: "David König",
-    trade: "Dachdecker",
-    tradeEn: "Roofing",
-    avatar: "https://i.pravatar.cc/160?img=17",
-    city: "Marbach",
-    distanceKm: 12,
-    online: "offline",
-    verified: true,
-    yearsActive: 18,
-    availability: "Sucht Gerüstbau-Partner für Q3",
-    rating: 4.6,
-    jobsDone: 421,
-  },
-  {
-    id: "p6",
-    company: "Lang Malerwerkstatt",
-    owner: "Eva Lang",
-    trade: "Maler",
-    tradeEn: "Painting",
-    avatar: "https://i.pravatar.cc/160?img=40",
-    city: "Asperg",
-    distanceKm: 7,
-    online: "online",
-    verified: false,
-    yearsActive: 4,
-    availability: "Verfügbar für Subunternehmer-Aufträge",
-    rating: 4.9,
-    jobsDone: 58,
-  },
-  {
-    id: "p7",
-    company: "Krause Elektro",
-    owner: "Tim Krause",
-    trade: "Elektro",
-    tradeEn: "Electrical",
-    avatar: "https://i.pravatar.cc/160?img=68",
-    city: "Ludwigsburg",
-    distanceKm: 2,
-    online: "online",
-    verified: true,
-    yearsActive: 7,
-    availability: "Sucht Backup bei Großbaustelle",
-    rating: 4.8,
-    jobsDone: 133,
-  },
-  {
-    id: "p8",
-    company: "Fischer Fliesen",
-    owner: "Rea Fischer",
-    trade: "Fliesenleger",
-    tradeEn: "Tiling",
-    avatar: "https://i.pravatar.cc/160?img=48",
-    city: "Stuttgart-Nord",
-    distanceKm: 14,
-    online: "away",
-    verified: true,
-    yearsActive: 13,
-    availability: "Kann Material mitliefern",
-    rating: 4.9,
-    jobsDone: 276,
-  },
-  {
-    id: "p9",
-    company: "Neumann Bodenleger",
-    owner: "Alex Neumann",
-    trade: "Bodenleger",
-    tradeEn: "Flooring",
-    avatar: "https://i.pravatar.cc/160?img=60",
-    city: "Bietigheim",
-    distanceKm: 10,
-    online: "offline",
-    verified: true,
-    yearsActive: 8,
-    availability: "Verfügbar ab KW 34",
-    rating: 4.7,
-    jobsDone: 121,
-  },
-  // ---- Guaranteed local BW fallback profiles (render even when Supabase is offline) ----
-  {
-    id: "fallback-mueller",
-    company: "Müller Gerüstbau GmbH",
-    owner: "Hans Müller",
-    trade: "Gerüstbau",
-    tradeEn: "Scaffolding",
-    avatar: "https://i.pravatar.cc/160?img=12",
-    city: "Ludwigsburg",
-    distanceKm: 8,
-    online: "online",
-    verified: true,
-    yearsActive: 22,
-    availability: "Verfügbar · Gerüst kurzfristig lieferbar",
-    rating: 4.9,
-    jobsDone: 512,
-  },
-  {
-    id: "fallback-maler",
-    company: "Stuttgart Maler & Lackierer",
-    owner: "Andrea Vogt",
-    trade: "Maler",
-    tradeEn: "Painting",
-    avatar: "https://i.pravatar.cc/160?img=32",
-    city: "Stuttgart Mitte",
-    distanceKm: 3,
-    online: "away",
-    verified: true,
-    yearsActive: 17,
-    availability: "Beschäftigt · Anfragen ab nächster Woche",
-    rating: 4.8,
-    jobsDone: 388,
-  },
-  {
-    id: "fallback-kunz",
-    company: "Kunz Bedachungen",
-    owner: "Peter Kunz",
-    trade: "Dachdecker",
-    tradeEn: "Roofing",
-    avatar: "https://i.pravatar.cc/160?img=15",
-    city: "Esslingen",
-    distanceKm: 14,
-    online: "online",
-    verified: true,
-    yearsActive: 25,
-    availability: "Verfügbar für Subunternehmer-Aufträge",
-    rating: 4.9,
-    jobsDone: 604,
-  },
-];
+/** Map a stored trade value (code, German or English label) to the German label used here. */
+function tradeToDe(raw: string | null | undefined): string {
+  const t = (raw ?? "").trim().toLowerCase();
+  if (!t) return "";
+  const hit = TRADES.find(
+    (x) => x.de.toLowerCase() === t || x.en.toLowerCase() === t || t.includes(x.en.toLowerCase()),
+  );
+  if (hit) return hit.de;
+  if (t.includes("electric")) return "Elektro";
+  if (t.includes("plumb")) return "Sanitär";
+  if (t.includes("paint")) return "Maler";
+  if (t.includes("roof")) return "Dachdecker";
+  if (t.includes("tile") || t.includes("tiling")) return "Fliesenleger";
+  if (t.includes("floor")) return "Bodenleger";
+  if (t.includes("drywall")) return "Trockenbau";
+  if (t.includes("scaffold")) return "Gerüstbau";
+  return raw ?? "";
+}
+
+function usePros(): { pros: Pro[]; loading: boolean } {
+  const [state, setState] = useState<{ pros: Pro[]; loading: boolean }>({ pros: [], loading: true });
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      const { data: u } = await supabase.auth.getUser();
+      const { data } = await supabase.rpc("list_public_profiles", { _search: null, _limit: 200 });
+      type Row = { id: string; business_name: string | null; trade: string | null; city: string | null };
+      const pros = ((data as Row[] | null) ?? [])
+        .filter((r) => r.id !== u.user?.id)
+        .map((r): Pro => {
+          const de = tradeToDe(r.trade);
+          return {
+            id: r.id,
+            company: r.business_name?.trim() || "Registrierter Betrieb",
+            owner: r.business_name?.trim() || "",
+            trade: de || "—",
+            tradeEn: TRADES.find((x) => x.de === de)?.en ?? r.trade ?? "",
+            avatar: "",
+            city: r.city ?? "",
+            distanceKm: null,
+            online: "offline",
+            verified: false,
+            yearsActive: 0,
+            availability: "",
+            rating: 0,
+            jobsDone: 0,
+          };
+        });
+      if (alive) setState({ pros, loading: false });
+    })();
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return state;
+}
 
 /* ---------------------------------------------------------- Component ---- */
 
@@ -272,6 +149,8 @@ export function NetworkDirectory() {
   const [activeTrade, setActiveTrade] = useState<string>("Alle");
   const [query, setQuery] = useState("");
   const [chatPro, setChatPro] = useState<Pro | null>(null);
+  const CURRENT_PRO = useCurrentPro();
+  const { pros: PROS } = usePros();
 
   const complementary = COMPLEMENTARY[CURRENT_PRO.trade] ?? [];
 
@@ -306,7 +185,7 @@ export function NetworkDirectory() {
       console.warn("[NetworkDirectory] filter/sort failed, using raw list:", err);
       return PROS ?? [];
     }
-  }, [activeTrade, query, complementary]);
+  }, [activeTrade, query, complementary, PROS, CURRENT_PRO.city]);
 
   // Group by trade for section headings when viewing "Alle".
   const grouped = useMemo(() => {
@@ -330,7 +209,7 @@ export function NetworkDirectory() {
         </div>
         <div className="min-w-0 flex-1">
           <p className="truncate text-xs font-bold text-slate-100">
-            Smart-Match für {CURRENT_PRO.trade} · {CURRENT_PRO.city}
+            Smart-Match{CURRENT_PRO.trade ? ` für ${CURRENT_PRO.trade}` : ""}{CURRENT_PRO.city ? ` · ${CURRENT_PRO.city}` : ""}
           </p>
           <p className="truncate text-[11px] text-slate-400">
             Ergänzende Gewerke zuerst: {complementary.join(" · ") || "—"}
@@ -446,11 +325,17 @@ function ProCard({ pro, onMessage }: { pro: Pro; onMessage: () => void }) {
       )}
     >
       <div className="relative shrink-0">
-        <img
-          src={pro.avatar}
-          alt={pro.owner}
-          className="h-14 w-14 rounded-2xl object-cover ring-1 ring-white/10"
-        />
+        {pro.avatar ? (
+          <img
+            src={pro.avatar}
+            alt={pro.owner}
+            className="h-14 w-14 rounded-2xl object-cover ring-1 ring-white/10"
+          />
+        ) : (
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-800 text-lg font-bold text-slate-200 ring-1 ring-white/10">
+            {pro.company.charAt(0).toUpperCase()}
+          </div>
+        )}
         <span
           className={cn(
             "absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full ring-2 ring-slate-900",
@@ -474,14 +359,16 @@ function ProCard({ pro, onMessage }: { pro: Pro; onMessage: () => void }) {
           </span>
           <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-400">
             <MapPin className="h-3 w-3" />
-            {pro.city} • {pro.distanceKm} km entfernt
+            {pro.city || "—"}{pro.distanceKm != null ? ` • ${pro.distanceKm} km entfernt` : ""}
           </span>
         </div>
 
-        <p className="mt-1 flex items-center gap-1 truncate text-[11px] text-slate-300">
-          <Zap className="h-3 w-3 shrink-0 text-orange-glow" />
-          {pro.availability}
-        </p>
+        {pro.availability && (
+          <p className="mt-1 flex items-center gap-1 truncate text-[11px] text-slate-300">
+            <Zap className="h-3 w-3 shrink-0 text-orange-glow" />
+            {pro.availability}
+          </p>
+        )}
       </div>
 
       <button
@@ -507,14 +394,7 @@ type ChatMsg = { id: string; from: "me" | "them"; text: string; time: string };
 
 function B2BChatOverlay({ pro, onClose }: { pro: Pro; onClose: () => void }) {
   const [input, setInput] = useState("");
-  const [msgs, setMsgs] = useState<ChatMsg[]>([
-    {
-      id: "s1",
-      from: "them",
-      text: `Servus! ${pro.owner} hier von ${pro.company}. Womit kann ich helfen?`,
-      time: "jetzt",
-    },
-  ]);
+  const [msgs, setMsgs] = useState<ChatMsg[]>([]);
 
   const send = () => {
     const text = input.trim();

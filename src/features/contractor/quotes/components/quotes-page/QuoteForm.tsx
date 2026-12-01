@@ -25,7 +25,7 @@ import {
 } from "@/features/contractor/quotes/quote-model";
 import { saveMyBid } from "@/lib/job-bids.functions";
 import { listContractorJobFeed, type FeedJob } from "@/lib/job-feed.functions";
-import { MARKETPLACE_CLIENTS } from "@/features/contractor/profile/components/toolbelt/marketplace-clients";
+import { useMarketplaceClients } from "@/features/contractor/profile/components/toolbelt/marketplace-clients";
 import { eur, type Prefill, type FormState } from "./constants";
 
 /** Query key shared with QuotesPage so a saved quote shows up immediately. */
@@ -40,6 +40,7 @@ export function QuoteForm({
   prefill?: Prefill | null;
   onDone: () => void;
 }) {
+  const MARKETPLACE_CLIENTS = useMarketplaceClients();
   const queryClient = useQueryClient();
   const save = useServerFn(saveMyBid);
   const fetchFeed = useServerFn(listContractorJobFeed);

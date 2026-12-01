@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { FieldLabel, ModalShell, inputCls } from "./ModalShell";
-import { KEYS, readJSON, writeJSON, type PayoutState } from "./types";
+import { notifyBusinessSettingsChanged } from "./types";
 
 // Minimal German BLZ → (BIC, bank name) map for auto-suggest.
 const GERMAN_BANKS: Record<string, { bic: string; name: string }> = {
@@ -74,7 +74,7 @@ export function PayoutModal({
   open: boolean;
   onOpenChange: (o: boolean) => void;
 }) {
-  const current = readJSON<PayoutState>(KEYS.payout);
+  const current = null as { holder?: string; iban?: string; bic?: string; bank?: string } | null;
   const [holder, setHolder] = useState(current?.holder ?? "");
   const [iban, setIban] = useState(current?.iban ? formatIban(current.iban) : "");
   const [bic, setBic] = useState(current?.bic ?? "");
@@ -136,11 +136,15 @@ export function PayoutModal({
     setSaving(true);
     const clean = iban.replace(/\s+/g, "").toUpperCase();
     const bicClean = bic.trim().toUpperCase() || undefined;
-    writeJSON(KEYS.payout, { holder, iban: clean, bic: bicClean, bank });
 
     const { data: u } = await supabase.auth.getUser();
     const uid = u.user?.id;
-    if (uid) {
+    if (!uid) {
+      setSaving(false);
+      toast.error("Please sign in to save bank details");
+      return;
+    }
+    {
       const { error } = await supabase
         .from("profiles")
         .update({
@@ -152,11 +156,12 @@ export function PayoutModal({
         .eq("id", uid);
       if (error) {
         setSaving(false);
-        toast.error(`Saved locally, but profile sync failed: ${error.message}`);
+        toast.error(`Could not save bank details: ${error.message}`);
         return;
       }
     }
     setSaving(false);
+    notifyBusinessSettingsChanged();
     setSavedAt(Date.now());
     toast.success("Bank details saved successfully", {
       description: "Your invoices will now pre-fill with this account.",

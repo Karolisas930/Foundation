@@ -67,7 +67,6 @@ import {
   downloadBlob,
 } from "@/features/contractor/profile/components/toolbelt/template-merge";
 import {
-  MARKETPLACE_CLIENTS,
   suggestVatRateForClient,
   type MarketplaceClient,
 } from "@/features/contractor/profile/components/toolbelt/marketplace-clients";

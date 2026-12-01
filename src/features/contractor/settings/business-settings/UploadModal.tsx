@@ -1,10 +1,11 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { FileText, ShieldCheck, UploadCloud } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ModalShell } from "./ModalShell";
 import { StatusBadge } from "./StatusBadge";
-import { readJSON, writeJSON, type UploadState } from "./types";
+import { DOC_KIND, loadLatestDoc, notifyBusinessSettingsChanged } from "./types";
 
 export function UploadModal({
   open,
@@ -23,34 +24,70 @@ export function UploadModal({
   helper: string;
   accept: string;
 }) {
-  const existing = readJSON<UploadState>(storageKey);
+  const kind = DOC_KIND[storageKey] ?? "other";
+  const [existing, setExisting] = useState<Awaited<ReturnType<typeof loadLatestDoc>>>(null);
   const [file, setFile] = useState<File | null>(null);
+  const [busy, setBusy] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  function submit(e: React.FormEvent) {
+  useEffect(() => {
+    if (!open) return;
+    setFile(null);
+    void loadLatestDoc(kind).then(setExisting);
+  }, [open, kind]);
+
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!file && !existing) {
-      toast.error("Select a file to upload");
+    if (!file) {
+      if (!existing) toast.error("Select a file to upload");
+      else onOpenChange(false);
       return;
     }
-    if (file) {
-      writeJSON(storageKey, {
-        name: file.name,
-        size: file.size,
-        uploadedAt: new Date().toISOString(),
-        status: "pending",
-      } satisfies UploadState);
-      toast.success("Document uploaded", {
-        description: "We'll review it shortly.",
-      });
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error("File is over 10 MB");
+      return;
     }
-    onOpenChange(false);
+    setBusy(true);
+    try {
+      const { data: u } = await supabase.auth.getUser();
+      if (!u.user) throw new Error("Please sign in to upload documents");
+      const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+      const path = `${u.user.id}/${kind}/${Date.now()}-${safe}`;
+      const up = await supabase.storage.from("verifications").upload(path, file, { contentType: file.type });
+      if (up.error) throw new Error(up.error.message);
+      const { error } = await supabase.from("verification_documents").insert({
+        owner_id: u.user.id,
+        kind,
+        file_name: file.name,
+        mime: file.type || "application/octet-stream",
+        size: file.size,
+        media_key: path,
+      });
+      if (error) {
+        await supabase.storage.from("verifications").remove([path]);
+        throw new Error(error.message);
+      }
+      notifyBusinessSettingsChanged();
+      toast.success("Document uploaded", { description: "We'll review it shortly." });
+      onOpenChange(false);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Upload failed");
+    } finally {
+      setBusy(false);
+    }
   }
 
-  function remove() {
-    localStorage.removeItem(storageKey);
-    window.dispatchEvent(new StorageEvent("storage", { key: storageKey }));
+  async function remove() {
+    if (!existing) return;
+    const { error } = await supabase.from("verification_documents").delete().eq("id", existing.id);
+    if (error) {
+      toast.error("Could not remove document");
+      return;
+    }
+    await supabase.storage.from("verifications").remove([existing.path]);
+    setExisting(null);
     setFile(null);
+    notifyBusinessSettingsChanged();
     toast.message("Document removed");
   }
 
@@ -120,8 +157,8 @@ export function UploadModal({
             >
               Cancel
             </Button>
-            <Button type="submit" variant="default">
-              {file ? "Upload" : "Done"}
+            <Button type="submit" variant="default" disabled={busy}>
+              {busy ? "Uploading…" : file ? "Upload" : "Done"}
             </Button>
           </div>
         </div>

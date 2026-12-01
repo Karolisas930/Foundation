@@ -12,4 +12,5 @@
 - [x] 10. Quote details and bid guards — implemented in applied migrations 0019–0020, including serialized award/decline/cancel operations.
 - [x] 11. Verified tables, grants, policies, signup trigger, confirmed-email claiming and private receipts/verification buckets; public homepage/sign-in smoke checks passed. Deployed registration is NOT tested.
 - [ ] 12. Job photo/voice uploads require existing Cloudflare R2 credentials; configured secret values are not available in this sandbox.
+- [x] 14. Step 3: network directory + client picker use real data.
 - [ ] 13. Authenticated homeowner/contractor registration testing requires an account; the current database has zero auth users. External Vercel database/configuration is not accessible here.

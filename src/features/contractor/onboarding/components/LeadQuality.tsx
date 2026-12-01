@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useMemo } from "react";
+import { useLeadFeed } from "@/features/contractor/leads/use-lead-feed";
 import { Flame, ThermometerSnowflake, ThermometerSun } from "lucide-react";
 
 import { ProSection } from "./HandymanProSection";
@@ -33,36 +34,25 @@ function scoreLead(l: Lead): {
 }
 
 export function LeadQuality() {
-  const [leads] = useState<Lead[]>([
-    {
-      id: "l1",
-      client: "Familie Berger",
-      trade: "Bathroom retile",
-      budget: 4200,
-      description:
-        "Complete retile of 8 m² bathroom incl. demolition and new drain. Need quote by Friday.",
-      urgency: "Urgent",
-      verified: true,
-    },
-    {
-      id: "l2",
-      client: "Mira Kovač",
-      trade: "Paint apartment",
-      budget: 800,
-      description: "2 rooms, white walls.",
-      urgency: "This week",
-      verified: true,
-    },
-    {
-      id: "l3",
-      client: "Anonymous",
-      trade: "General repair",
-      budget: 0,
-      description: "Some stuff broken.",
-      urgency: "Flexible",
-      verified: false,
-    },
-  ]);
+  const { feed } = useLeadFeed();
+  const leads = useMemo<Lead[]>(
+    () =>
+      [...feed.priority, ...feed.alerts].map(({ job: j }) => ({
+        id: j.id,
+        client: j.title || "Job",
+        trade: [j.trade, j.city].filter(Boolean).join(" · ") || "—",
+        budget: j.budgetTotal,
+        description: j.description,
+        urgency:
+          j.urgency === "urgent" || j.urgency === "emergency"
+            ? "Urgent"
+            : j.urgency === "this_week" || j.urgency === "soon"
+              ? "This week"
+              : "Flexible",
+        verified: true,
+      })),
+    [feed],
+  );
 
   return (
     <ProSection
@@ -72,6 +62,9 @@ export function LeadQuality() {
       subtitle="Simple signals (budget, urgency, profile verified, brief detail) help you focus on the best leads."
     >
       <div className="space-y-2">
+        {leads.length === 0 && (
+          <p className="text-sm text-slate-400">No open jobs match your trades yet.</p>
+        )}
         {leads.map((l) => {
           const q = scoreLead(l);
           const Icon = q.icon;
