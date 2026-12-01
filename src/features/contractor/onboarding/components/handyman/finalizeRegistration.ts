@@ -9,11 +9,14 @@ import { authDisplayName } from "@/lib/auth-display-name";
 import { supabase } from "@/integrations/supabase/client";
 import { isSupabaseConfigured } from "@/integrations/supabase/config";
 import { persistOnboardingProfile } from "@/components/shared/shared";
+import { buildLegalInfo, mergeLegalInfo } from "@/lib/company-legal";
 
 export interface OnboardingProfileInput {
   firstName: string;
   lastName: string;
   businessName: string;
+  vatId?: string;
+  registerNumber?: string;
   businessEmail: string;
   mobilePhone: string;
   streetAddress: string;
@@ -51,10 +54,27 @@ export async function finalizeHandymanRegistration(
 
   persistOnboardingProfile("handyman", profile);
 
+  const legalInfo = buildLegalInfo({
+    companyName: profile.businessName || `${profile.firstName} ${profile.lastName}`,
+    directorName: `${profile.firstName} ${profile.lastName}`,
+    vatId: input.vatId,
+    register: input.registerNumber,
+    address: profile.streetAddress,
+    postalCode: profile.postalCode,
+    city: profile.city,
+    email: profile.businessEmail,
+    phone: profile.mobilePhone,
+  });
+
   let signedIn = false;
   let surfacedError: string | undefined;
 
   const saveProfileRow = async (uid: string) => {
+    const { data: existing } = await supabase
+      .from("profiles")
+      .select("legal_info")
+      .eq("id", uid)
+      .maybeSingle();
     const { error } = await supabase.from("profiles").upsert(
       {
         id: uid,
@@ -71,6 +91,7 @@ export async function finalizeHandymanRegistration(
         trades: profile.trades ?? [],
         languages: profile.languages ?? [],
         bio: profile.bio || null,
+        legal_info: mergeLegalInfo((existing as { legal_info?: unknown } | null)?.legal_info, legalInfo),
       } as never,
       { onConflict: "id" },
     );
@@ -97,6 +118,7 @@ export async function finalizeHandymanRegistration(
     trades: profile.trades ?? [],
     languages: profile.languages ?? [],
     bio: profile.bio,
+    legal_info: legalInfo,
   };
 
   // Already signed in (e.g. a homeowner adding a trade profile): never ask for

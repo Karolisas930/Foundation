@@ -11,6 +11,8 @@ import { Label } from "@/components/ui/label";
 import { FormShell } from "@/components/shared/FormShell";
 import { persistOnboardingProfile } from "@/components/shared/shared";
 import { CompanyLookup } from "./CompanyLookup";
+import { supabase } from "@/integrations/supabase/client";
+import { buildLegalInfo, mergeLegalInfo } from "@/lib/company-legal";
 
 const TEAM_SIZE_OPTIONS = ["1", "2 – 5", "6 – 10", "11 – 20", "21 – 50", "50+"];
 
@@ -49,6 +51,39 @@ export function BusinessForm() {
     }
     setSubmitting(true);
     persistOnboardingProfile("business", profile);
+    try {
+      const { data: u } = await supabase.auth.getUser();
+      const uid = u?.user?.id;
+      if (uid) {
+        const director = `${profile.managingDirectorFirstName} ${profile.managingDirectorLastName}`.trim();
+        const { data: existing } = await supabase.from("profiles").select("legal_info").eq("id", uid).maybeSingle();
+        await supabase.from("profiles").upsert(
+          {
+            id: uid,
+            company_name: profile.legalCompanyName,
+            phone: profile.companyPhone || null,
+            city: profile.headquartersCity || null,
+            postal_code: profile.headquartersPostalCode || null,
+            address_line1: profile.headquartersStreetAddress || null,
+            legal_info: mergeLegalInfo((existing as { legal_info?: unknown } | null)?.legal_info, buildLegalInfo({
+              companyName: profile.legalCompanyName,
+              directorName: director,
+              vatId: profile.vatId,
+              register: profile.commercialRegistryNumber,
+              taxNumber: profile.taxId,
+              address: profile.headquartersStreetAddress,
+              postalCode: profile.headquartersPostalCode,
+              city: profile.headquartersCity,
+              email: profile.corporateEmail,
+              phone: profile.companyPhone,
+            })),
+          } as never,
+          { onConflict: "id" },
+        );
+      }
+    } catch (err) {
+      console.error("[business onboarding] profile save failed", err);
+    }
     toast.success("Corporate profile saved.");
     await navigate({ to: "/contractor/profile", replace: true });
   }

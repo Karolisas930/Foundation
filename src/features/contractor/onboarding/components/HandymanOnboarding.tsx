@@ -52,6 +52,8 @@ export function HandymanOnboarding() {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [businessName, setBusinessName] = useState("");
+  const [vatId, setVatId] = useState("");
+  const [registerNumber, setRegisterNumber] = useState("");
   const [selectedCompany, setSelectedCompany] = useState<CompanySuggestion | null>(null);
 
   // Trades
@@ -416,6 +418,8 @@ export function HandymanOnboarding() {
         firstName,
         lastName,
         businessName,
+        vatId,
+        registerNumber,
         businessEmail,
         mobilePhone,
         streetAddress,
@@ -497,6 +501,10 @@ export function HandymanOnboarding() {
               firstName={firstName}
               lastName={lastName}
               businessName={businessName}
+              vatId={vatId}
+              registerNumber={registerNumber}
+              setVatId={setVatId}
+              setRegisterNumber={setRegisterNumber}
               selectedCompany={selectedCompany}
               errors={errors}
               touched={touched}

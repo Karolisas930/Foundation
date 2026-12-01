@@ -16,6 +16,7 @@ import {
   updateActiveHandymanProfile,
 } from "@/features/contractor/profile/profile-gate";
 import { currentUserId, db, onSignedIn } from "@/lib/cloud-sync";
+import type { LegalInfo } from "@/lib/company-legal";
 
 export type InvoiceStatus = "draft" | "sent" | "paid" | "overdue";
 
@@ -167,6 +168,30 @@ onSignedIn(async (uid) => {
   emit();
 });
 
+// Company details saved at registration (profiles.legal_info).
+let accountLegal: CompanyLegalInfo = {};
+onSignedIn(async (uid) => {
+  try {
+    const { data } = await db.from("profiles").select("legal_info").eq("id", uid).maybeSingle();
+    const li = (data?.legal_info ?? {}) as LegalInfo;
+    accountLegal = {
+      companyName: li.company,
+      managingDirector: li.director,
+      companyRegistration: li.register,
+      vatId: li.vat,
+      taxNumber: li.taxNumber,
+      address: li.address,
+      postalCode: li.postalCode,
+      city: li.city,
+      email: li.email,
+      phone: li.phone,
+    };
+    emit();
+  } catch {
+    /* offline or not configured: fall back to local data */
+  }
+});
+
 function useSubscribe() {
   const [, force] = useState(0);
   useEffect(() => {
@@ -289,6 +314,7 @@ export function useCompanyLegalInfo(): CompanyLegalInfo {
   // finally the onboarding profile fallback.
   const merged: CompanyLegalInfo = {
     ...fromProfile,
+    ...Object.fromEntries(Object.entries(accountLegal).filter(([, v]) => v)),
     ...fromPayout,
     ...fromHandwerkskarte,
     ...templateStore.companyExtras,

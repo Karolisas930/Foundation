@@ -17,6 +17,10 @@ interface Props {
   firstName: string;
   lastName: string;
   businessName: string;
+  vatId: string;
+  registerNumber: string;
+  setVatId: (v: string) => void;
+  setRegisterNumber: (v: string) => void;
   selectedCompany?: CompanySuggestion | null;
   errors: Record<string, string>;
   touched: Record<string, boolean>;
@@ -31,6 +35,10 @@ export function IdentityStep({
   firstName,
   lastName,
   businessName,
+  vatId,
+  registerNumber,
+  setVatId,
+  setRegisterNumber,
   selectedCompany,
   errors,
   touched,
@@ -115,6 +123,39 @@ export function IdentityStep({
           </p>
         )}
       </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <Label htmlFor="vatId" className="text-white">
+            VAT ID (USt-IdNr, optional)
+          </Label>
+          <Input
+            id="vatId"
+            name="vatId"
+            maxLength={20}
+            placeholder="DE123456789"
+            value={vatId}
+            onChange={(e) => setVatId(e.target.value)}
+            className="intake-input mt-2"
+          />
+        </div>
+        <div>
+          <Label htmlFor="registerNumber" className="text-white">
+            Commercial register no. (optional)
+          </Label>
+          <Input
+            id="registerNumber"
+            name="registerNumber"
+            maxLength={80}
+            placeholder="HRB 12345, Amtsgericht Mannheim"
+            value={registerNumber}
+            onChange={(e) => setRegisterNumber(e.target.value)}
+            className="intake-input mt-2"
+          />
+        </div>
+      </div>
+      <p className="text-[11px] text-white/40">
+        Used automatically on your profile imprint and your invoices. You can change it later.
+      </p>
     </section>
   );
 }

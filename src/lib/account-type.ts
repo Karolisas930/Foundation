@@ -116,7 +116,11 @@ export async function syncContractorMetadataToProfile(): Promise<void> {
     if (!m.business_name && !Array.isArray(m.trades) && !m.service_radius_km) return;
     const { data: row } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle();
     const cur = (row ?? {}) as Record<string, unknown>;
-    const empty = (v: unknown) => v == null || v === "" || (Array.isArray(v) && v.length === 0);
+    const empty = (v: unknown) =>
+      v == null ||
+      v === "" ||
+      (Array.isArray(v) && v.length === 0) ||
+      (typeof v === "object" && !Array.isArray(v) && Object.keys(v as object).length === 0);
     const wanted: Record<string, unknown> = {
       full_name: m.full_name,
       company_name: m.business_name,
@@ -130,6 +134,7 @@ export async function syncContractorMetadataToProfile(): Promise<void> {
       trades: m.trades,
       languages: m.languages,
       bio: m.bio,
+      legal_info: m.legal_info,
     };
     const patch: Record<string, unknown> = { id: user.id };
     for (const [k, v] of Object.entries(wanted)) {
