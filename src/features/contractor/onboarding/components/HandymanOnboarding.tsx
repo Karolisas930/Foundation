@@ -8,6 +8,9 @@
  */
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { checkCompanyTaken } from "@/lib/company-duplicate.functions";
+
 import { toast } from "sonner";
 
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -41,6 +44,7 @@ import { ProfileStep } from "./handyman/steps/ProfileStep";
 
 export function HandymanOnboarding() {
   const navigate = useNavigate();
+  const checkTaken = useServerFn(checkCompanyTaken);
   const [submitting, setSubmitting] = useState(false);
   const [alreadySignedIn, setAlreadySignedIn] = useState(false);
   const [sessionEmail, setSessionEmail] = useState<string | null>(null);
@@ -396,8 +400,22 @@ export function HandymanOnboarding() {
     // Only the explicit "Finish" button opens the password modal.
   }
 
-  function openPasswordModal() {
+  async function openPasswordModal() {
     if (!validateAllAndScroll()) return;
+    if (vatId.trim() || registerNumber.trim()) {
+      try {
+        const { data: u } = await supabase.auth.getUser();
+        const res = await checkTaken({
+          data: { vatId, register: registerNumber, excludeUserId: u?.user?.id ?? null },
+        });
+        if (res.taken) {
+          toast.error("This company is already registered on HANDWERK. If you work there, ask your company administrator to invite you.", { duration: 10000 });
+          return;
+        }
+      } catch {
+        /* check unavailable: don't block sign-up */
+      }
+    }
     // Already signed in? Save straight onto the current account — never ask an
     // existing user to create a second one.
     if (alreadySignedIn) {

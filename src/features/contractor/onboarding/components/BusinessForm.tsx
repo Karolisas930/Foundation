@@ -4,6 +4,8 @@
  */
 import { FormEvent, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { checkCompanyTaken } from "@/lib/company-duplicate.functions";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,6 +20,7 @@ const TEAM_SIZE_OPTIONS = ["1", "2 – 5", "6 – 10", "11 – 20", "21 – 50",
 
 export function BusinessForm() {
   const navigate = useNavigate();
+  const checkTaken = useServerFn(checkCompanyTaken);
   const [submitting, setSubmitting] = useState(false);
   const [companyName, setCompanyName] = useState("");
   const [details, setDetails] = useState({ headquartersStreetAddress: "", headquartersCity: "", headquartersPostalCode: "", corporateEmail: "", companyPhone: "" });
@@ -50,6 +53,19 @@ export function BusinessForm() {
       return;
     }
     setSubmitting(true);
+    try {
+      const { data: me } = await supabase.auth.getUser();
+      const res = await checkTaken({
+        data: { vatId: profile.vatId, register: profile.commercialRegistryNumber, excludeUserId: me?.user?.id ?? null },
+      });
+      if (res.taken) {
+        toast.error("This company is already registered on HANDWERK. If you work there, ask your company administrator to invite you.", { duration: 10000 });
+        setSubmitting(false);
+        return;
+      }
+    } catch {
+      /* check unavailable: don't block sign-up */
+    }
     persistOnboardingProfile("business", profile);
     try {
       const { data: u } = await supabase.auth.getUser();
