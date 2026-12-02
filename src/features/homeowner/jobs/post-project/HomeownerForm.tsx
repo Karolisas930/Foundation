@@ -193,7 +193,12 @@ export function HomeownerForm() {
       if (blobs.length) mediaKeys = await uploadMedia(blobs);
     } catch (upErr) {
       console.error("[media] upload failed", upErr);
-      toast.warning("Your photos or voice memo couldn't be uploaded. The project is still posted.");
+      toast.error(
+        "Your photos or voice memo couldn't be uploaded. Please check your connection and try again.",
+        { duration: 10000 },
+      );
+      setSubmitting(false);
+      return;
     }
 
     const newProject: EcosystemProject = {
@@ -240,9 +245,9 @@ export function HomeownerForm() {
           .select("id")
           .single();
         if (jobErr) {
-          toast.warning(
-            `Project saved locally, but couldn't reach the matching feed (${jobErr.message}).`,
-          );
+          toast.error(`We couldn't post your project (${jobErr.message}). Please try again.`);
+          setSubmitting(false);
+          return;
         } else if (jobRow?.id) {
           newProject.id = jobRow.id;
         }
@@ -275,9 +280,11 @@ export function HomeownerForm() {
           toast.error(
             `We couldn't store "${newProject.title}" for your new account${
               pendingErr instanceof Error ? ` (${pendingErr.message})` : ""
-            }. Please post it again once you're signed in.`,
+            }. No account was created — please try again.`,
             { duration: 12000 },
           );
+          setSubmitting(false);
+          return;
         }
 
         // Create the account now with the password chosen in step 2, so the
@@ -302,6 +309,8 @@ export function HomeownerForm() {
         });
         if (suErr) {
           toast.error(`We couldn't create your account: ${suErr.message}`);
+          setSubmitting(false);
+          return;
         } else if (su?.user && (su.user.identities?.length ?? 0) === 0) {
           // Email already registered — sign in with the password instead.
           const { error: inErr } = await supabase.auth.signInWithPassword({
@@ -310,6 +319,8 @@ export function HomeownerForm() {
           });
           if (inErr) {
             toast.error("This email already has an account. Please sign in to see your project.");
+            setSubmitting(false);
+            return;
           } else {
             setSubmitting(false);
             window.location.assign("/auth/callback?sector=homeowner&pw=1");
@@ -318,11 +329,13 @@ export function HomeownerForm() {
         }
       }
     } catch (err) {
-      toast.warning(
-        `Project saved locally — matching feed sync will retry later${
+      toast.error(
+        `We couldn't post your project${
           err instanceof Error ? ` (${err.message})` : ""
-        }.`,
+        }. Please try again.`,
       );
+      setSubmitting(false);
+      return;
     }
 
     setSuccess({

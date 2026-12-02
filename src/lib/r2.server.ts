@@ -6,11 +6,23 @@ export function getR2() {
   const accessKeyId = process.env["R2_ACCESS_KEY_ID"];
   const secretAccessKey = process.env["R2_SECRET_ACCESS_KEY"];
   const bucket = process.env["R2_BUCKET_NAME"];
-  if (!accountId || !accessKeyId || !secretAccessKey || !bucket) {
+  const endpoint = process.env["R2_ENDPOINT"]?.trim();
+  const jurisdiction = (process.env["R2_JURISDICTION"] ?? "eu").trim().toLowerCase();
+  if ((!accountId && !endpoint) || !accessKeyId || !secretAccessKey || !bucket) {
     throw new Error("Cloudflare R2 is not configured (R2_* env vars missing)");
   }
   const client = new AwsClient({ accessKeyId, secretAccessKey, service: "s3", region: "auto" });
-  const base = `https://${accountId}.r2.cloudflarestorage.com/${bucket}`;
+  // Prefer the explicit S3 API endpoint from Cloudflare (e.g. https://<id>.eu.r2.cloudflarestorage.com).
+  // Strip a trailing bucket segment if the endpoint was copied with it.
+  let host: string;
+  if (endpoint) {
+    host = endpoint.replace(/^https?:\/\//, "").replace(/\/+$/, "");
+    if (host.endsWith(`/${bucket}`)) host = host.slice(0, -(bucket.length + 1));
+  } else {
+    const sub = jurisdiction && jurisdiction !== "default" ? `.${jurisdiction}` : "";
+    host = `${accountId}${sub}.r2.cloudflarestorage.com`;
+  }
+  const base = `https://${host}/${bucket}`;
   return {
     async put(key: string, body: ArrayBuffer, contentType: string) {
       const res = await client.fetch(`${base}/${key}`, {

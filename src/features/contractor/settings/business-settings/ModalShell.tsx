@@ -23,6 +23,7 @@ export function ModalShell({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="bottom"
+        hideClose
         className="flex max-h-[92vh] flex-col gap-0 rounded-t-3xl border-t border-white/10 bg-[#0f172a] p-0 text-slate-50"
       >
         <SheetTitle className="sr-only">{title}</SheetTitle>
