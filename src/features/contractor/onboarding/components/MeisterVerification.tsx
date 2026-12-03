@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, CheckCircle2, FileText, ShieldCheck, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { currentUserId, db } from "@/lib/cloud-sync";
-import { mediaUrl, uploadMedia } from "@/lib/media-upload";
+import { deleteVerificationDoc, uploadVerificationDoc, verificationDocLinks } from "@/lib/verification-docs";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -43,7 +43,7 @@ type DocRow = {
 const fromRow = (r: DocRow): MeisterDoc => ({
   id: r.id, kind: r.kind, fileName: r.file_name, mime: r.mime, size: r.size,
   issuer: r.issuer ?? "", issuedOn: r.issued_on ?? "", uploadedAt: r.created_at,
-  dataUrl: mediaUrl(r.media_key), status: r.status,
+  dataUrl: "", status: r.status,
 });
 
 const KEY = "handyman.meisterDocs.v1";
@@ -66,7 +66,11 @@ export function MeisterVerification() {
         .eq("owner_id", uid)
         .order("created_at", { ascending: false });
       if (error) console.error("Failed to load documents:", error);
-      else setDocs(((data ?? []) as DocRow[]).map(fromRow));
+      else {
+        const rows = ((data ?? []) as DocRow[]).map(fromRow);
+        const links = await verificationDocLinks(rows.map((r) => r.id)).catch(() => ({} as Record<string, string>));
+        setDocs(rows.map((r) => ({ ...r, dataUrl: links[r.id] ?? "" })));
+      }
     })();
   }, []);
 
@@ -97,23 +101,10 @@ export function MeisterVerification() {
       try {
         const owner = await currentUserId();
         if (!owner) throw new Error("Please sign in to upload documents.");
-        const [key] = await uploadMedia([f]);
-        const { data, error } = await db
-          .from("verification_documents")
-          .insert({
-            owner_id: owner,
-            kind,
-            file_name: f.name,
-            mime: f.type,
-            size: f.size,
-            media_key: key,
-            issuer: issuer.trim() || null,
-            issued_on: issuedOn || null,
-          })
-          .select("*")
-          .single();
-        if (error) throw new Error(error.message);
-        accepted.push(fromRow(data as DocRow));
+        const row = await uploadVerificationDoc(f, kind, { issuer: issuer.trim(), issuedOn });
+        const doc = fromRow(row as DocRow);
+        const links = await verificationDocLinks([doc.id]).catch(() => ({} as Record<string, string>));
+        accepted.push({ ...doc, dataUrl: links[doc.id] ?? "" });
       } catch (err) {
         toast.error(err instanceof Error ? err.message : "Upload failed.");
       }
@@ -129,7 +120,7 @@ export function MeisterVerification() {
   }
 
   async function remove(id: string) {
-    const { error } = await db.from("verification_documents").delete().eq("id", id);
+    const error = await deleteVerificationDoc(id).then(() => null, (e: unknown) => e);
     if (error) {
       toast.error("Could not remove document.");
       return;

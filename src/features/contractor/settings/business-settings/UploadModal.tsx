@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { deleteVerificationDoc, uploadVerificationDoc } from "@/lib/verification-docs";
 import { FileText, ShieldCheck, UploadCloud } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -49,24 +50,8 @@ export function UploadModal({
     }
     setBusy(true);
     try {
-      const { data: u } = await supabase.auth.getUser();
-      if (!u.user) throw new Error("Please sign in to upload documents");
-      const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-      const path = `${u.user.id}/${kind}/${Date.now()}-${safe}`;
-      const up = await supabase.storage.from("verifications").upload(path, file, { contentType: file.type });
-      if (up.error) throw new Error(up.error.message);
-      const { error } = await supabase.from("verification_documents").insert({
-        owner_id: u.user.id,
-        kind,
-        file_name: file.name,
-        mime: file.type || "application/octet-stream",
-        size: file.size,
-        media_key: path,
-      });
-      if (error) {
-        await supabase.storage.from("verifications").remove([path]);
-        throw new Error(error.message);
-      }
+      // Private storage: Cloudflare R2 under private/verification/<user>/, via an authenticated route.
+      await uploadVerificationDoc(file, kind);
       notifyBusinessSettingsChanged();
       toast.success("Document uploaded", { description: "We'll review it shortly." });
       onOpenChange(false);
@@ -79,12 +64,19 @@ export function UploadModal({
 
   async function remove() {
     if (!existing) return;
-    const { error } = await supabase.from("verification_documents").delete().eq("id", existing.id);
-    if (error) {
+    try {
+      if (existing.path.startsWith("private/") || existing.path.startsWith("jobs/")) {
+        await deleteVerificationDoc(existing.id);
+      } else {
+        // Older uploads kept in the Supabase "verifications" bucket.
+        const { error } = await supabase.from("verification_documents").delete().eq("id", existing.id);
+        if (error) throw error;
+        await supabase.storage.from("verifications").remove([existing.path]);
+      }
+    } catch {
       toast.error("Could not remove document");
       return;
     }
-    await supabase.storage.from("verifications").remove([existing.path]);
     setExisting(null);
     setFile(null);
     notifyBusinessSettingsChanged();
