@@ -25,6 +25,7 @@ import {
 } from "@/features/contractor/profile/profile-gate";
 import type { HandymanProfile } from "@/features/contractor/profile/profile-gate";
 import { clearDemoUser } from "@/lib/demo-auth";
+import { persistPhoto } from "./persistPhoto";
 import { supabase } from "@/integrations/supabase/client";
 import { syncContractorMetadataToProfile } from "@/lib/account-type";
 import { getTradeSpecialtyBySlug, type TradeSpecialtyDef } from "@/api/db/schema";
@@ -171,13 +172,21 @@ export function HandymanProfilePage({
             postalCode: str(r.postal_code, m.postal_code, prev.postalCode),
             country: str(r.country, m.country, prev.country),
             bio: str(r.bio, m.bio, prev.bio),
-            avatar: str(r.avatar_url, prev.avatar) || null,
+            avatar: str(r.avatar_url, m.avatar_url, prev.avatar) || null,
+            cover: str(m.cover_url, prev.cover) || null,
             radiusKm: Number(r.service_radius_km ?? m.service_radius_km) || prev.radiusKm,
             minProjectSize: Number(r.min_project_size ?? m.min_project_size) || prev.minProjectSize,
             languages: arr(r.languages, m.languages, prev.languages),
             joinedDate: prev.joinedDate || (user.created_at ?? "").slice(0, 7),
           };
         });
+        // Sign-up photo is kept on the device until the account is confirmed;
+        // upload it once so it follows the user to every device.
+        const local = (getActiveHandymanProfile() as { avatarDataUrl?: unknown } | null)?.avatarDataUrl;
+        if (!r.avatar_url && !m.avatar_url && typeof local === "string" && local.startsWith("data:")) {
+          const blob = await (await fetch(local)).blob();
+          await persistPhoto("avatar", new File([blob], "avatar.jpg", { type: blob.type || "image/jpeg" }));
+        }
       } catch {
         /* non-fatal — local values remain in place */
       }
@@ -188,6 +197,19 @@ export function HandymanProfilePage({
   }, []);
 
   const [editDirty, setEditDirty] = useState(false);
+
+  // Upload a profile/banner photo to storage and save its address right away.
+  const pickPhoto = async (kind: "avatar" | "cover", file: File) => {
+    const preview = await readFile(file);
+    setProfile((prev) => ({ ...prev, [kind]: preview }));
+    try {
+      const url = await persistPhoto(kind, file);
+      setProfile((prev) => ({ ...prev, [kind]: url }));
+      toast.success(kind === "avatar" ? "Profile photo saved" : "Banner saved");
+    } catch (e) {
+      toast.error(`Couldn't save the photo: ${e instanceof Error ? e.message : "upload failed"}`);
+    }
+  };
   const [saving, setSaving] = useState(false);
   const [tab, setTab] = useState<FullPageTab>(initialPage);
 
@@ -291,10 +313,10 @@ export function HandymanProfilePage({
             readOnly={isPublicView}
             dirty={editDirty}
             onPickAvatar={async (file) => {
-              if (file) updateProfile({ avatar: await readFile(file) });
+              if (file) await pickPhoto("avatar", file);
             }}
             onPickCover={async (file) => {
-              if (file) updateProfile({ cover: await readFile(file) });
+              if (file) await pickPhoto("cover", file);
             }}
             onRemoveLanguage={
               tab === "edit"
@@ -411,10 +433,10 @@ export function HandymanProfilePage({
               avatar={profile.avatar}
               cover={profile.cover}
               onPickAvatar={async (file) => {
-                if (file) updateProfile({ avatar: await readFile(file) });
+                if (file) await pickPhoto("avatar", file);
               }}
               onPickCover={async (file) => {
-                if (file) updateProfile({ cover: await readFile(file) });
+                if (file) await pickPhoto("cover", file);
               }}
               dirty={editDirty && !saving}
               setFirstName={(v) => updateProfile({ firstName: v })}
