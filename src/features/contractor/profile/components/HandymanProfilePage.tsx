@@ -115,11 +115,11 @@ export function HandymanProfilePage({
   initialPage = "overview",
   initialSpecialtySlug,
 }: { initialPage?: FullPageTab; initialSpecialtySlug?: string } = {}) {
-  const { t } = useTranslation();
   const activeSpecialty: TradeSpecialtyDef | undefined = initialSpecialtySlug
     ? getTradeSpecialtyBySlug(initialSpecialtySlug)
     : undefined;
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const [profile, setProfile] = useState(() => buildProfileState(getActiveHandymanProfile()));
 
@@ -157,8 +157,8 @@ export function HandymanProfilePage({
           const trades = arr(r.trades, m.trades, prev.trades);
           return {
             ...prev,
-            firstName: str(m.first_name, fn, prev.firstName),
-            lastName: str(m.last_name, rest.join(" "), prev.lastName),
+            firstName: str(r.full_name ? fn : "", m.first_name, prev.firstName),
+            lastName: r.full_name ? rest.join(" ") : str(m.last_name, prev.lastName),
             businessName: str(r.company_name, m.business_name, prev.businessName),
             trades,
             trade: trades[0] ?? prev.trade,
@@ -174,7 +174,7 @@ export function HandymanProfilePage({
             avatar: str(r.avatar_url, prev.avatar) || null,
             radiusKm: Number(r.service_radius_km ?? m.service_radius_km) || prev.radiusKm,
             minProjectSize: Number(r.min_project_size ?? m.min_project_size) || prev.minProjectSize,
-            languages: arr(m.languages, r.languages, prev.languages),
+            languages: arr(r.languages, m.languages, prev.languages),
             joinedDate: prev.joinedDate || (user.created_at ?? "").slice(0, 7),
           };
         });
@@ -188,6 +188,7 @@ export function HandymanProfilePage({
   }, []);
 
   const [editDirty, setEditDirty] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [tab, setTab] = useState<FullPageTab>(initialPage);
 
   const fullName = useMemo(
@@ -201,40 +202,68 @@ export function HandymanProfilePage({
   }, []);
 
   const saveProfile = useCallback(async () => {
-    updateActiveHandymanProfile(profile);
-    // Persist the matching-critical preferences to Supabase so they follow
-    // the account across devices. Silently no-op when signed out (demo mode).
+    if (saving) return;
+    setSaving(true);
     try {
       const { data: sessionData } = await supabase.auth.getSession();
       const uid = sessionData?.session?.user?.id;
-      if (uid) {
-        await supabase.from("profiles").upsert(
-          {
-            id: uid,
-            service_radius_km: profile.radiusKm,
-            min_project_size: profile.minProjectSize,
-            // Persist trades + languages so the server-side matching
-            // engine can filter/score jobs against the contractor's
-            // saved profile.
-            trades: profile.trades ?? [],
-            languages: profile.languages ?? [],
-            full_name: fullName || null,
-            company_name: profile.businessName || null,
-            bio: profile.bio || null,
-            phone: profile.phone || null,
-            city: profile.city || null,
-            address_line1: profile.street || null,
-            postal_code: profile.postalCode || null,
-          } as never,
-          { onConflict: "id" },
-        );
+      if (!uid) {
+        toast.error("Please sign in again to save your profile.");
+        return;
       }
-    } catch {
-      /* non-fatal — local ledger already updated */
+      const trades = profile.trade
+        ? [profile.trade, ...(profile.trades ?? []).filter((t) => t !== profile.trade)]
+        : profile.trades ?? [];
+      const { error } = await supabase.from("profiles").upsert(
+        {
+          id: uid,
+          service_radius_km: profile.radiusKm,
+          min_project_size: profile.minProjectSize,
+          trades,
+          languages: profile.languages ?? [],
+          full_name: fullName || null,
+          display_name: profile.businessName || fullName || null,
+          company_name: profile.businessName || null,
+          bio: profile.bio || null,
+          phone: profile.phone || null,
+          city: profile.city || null,
+          address_line1: profile.street || null,
+          postal_code: profile.postalCode || null,
+          country: profile.country || null,
+        } as never,
+        { onConflict: "id" },
+      );
+      if (error) {
+        toast.error(`Couldn't save your profile: ${error.message}`);
+        return;
+      }
+      // Keep sign-up details in step so they never resurface over edits.
+      await supabase.auth
+        .updateUser({
+          data: {
+            full_name: fullName,
+            first_name: profile.firstName,
+            last_name: profile.lastName,
+            business_name: profile.businessName,
+            bio: profile.bio,
+            city: profile.city,
+            languages: profile.languages,
+            trades,
+          },
+        })
+        .catch(() => undefined);
+      updateActiveHandymanProfile(profile);
+      setProfile((prev) => ({ ...prev, trades }));
+      toast.success("Profile saved — visible to homeowners");
+      setEditDirty(false);
+      setTab("overview");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (err) {
+      toast.error(`Couldn't save your profile: ${err instanceof Error ? err.message : "network error"}`);
+    } finally {
+      setSaving(false);
     }
-    toast.success("Profile saved — visible to homeowners");
-    setEditDirty(false);
-  }, [profile, fullName]);
+  }, [profile, fullName, saving]);
 
   const specialties = useMemo(
     () =>
@@ -387,7 +416,7 @@ export function HandymanProfilePage({
               onPickCover={async (file) => {
                 if (file) updateProfile({ cover: await readFile(file) });
               }}
-              dirty={editDirty}
+              dirty={editDirty && !saving}
               setFirstName={(v) => updateProfile({ firstName: v })}
               setLastName={(v) => updateProfile({ lastName: v })}
               setBusinessName={(v) => updateProfile({ businessName: v })}
