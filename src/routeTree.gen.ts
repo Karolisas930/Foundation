@@ -33,6 +33,7 @@ import { Route as DashboardSecurityRouteImport } from './routes/_dashboard/secur
 import { Route as DashboardSettingsRouteImport } from './routes/_dashboard/settings'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as ApiTranscribeStreamRouteImport } from './routes/api/transcribe-stream'
+import { Route as ApiVerificationDocsRouteImport } from './routes/api/verification-docs'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as OnboardingIndexRouteImport } from './routes/onboarding.index'
 import { Route as OnboardingProfileRouteImport } from './routes/onboarding/profile'
@@ -174,6 +175,11 @@ const ApiHealthRoute = ApiHealthRouteImport.update({
 const ApiTranscribeStreamRoute = ApiTranscribeStreamRouteImport.update({
   id: '/api/transcribe-stream',
   path: '/api/transcribe-stream',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiVerificationDocsRoute = ApiVerificationDocsRouteImport.update({
+  id: '/api/verification-docs',
+  path: '/api/verification-docs',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthCallbackRoute = AuthCallbackRouteImport.update({
@@ -330,6 +336,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof DashboardSettingsRoute
   '/api/health': typeof ApiHealthRoute
   '/api/transcribe-stream': typeof ApiTranscribeStreamRoute
+  '/api/verification-docs': typeof ApiVerificationDocsRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/onboarding/profile': typeof OnboardingProfileRoute
   '/p/$profileId': typeof PProfileIdRoute
@@ -375,6 +382,7 @@ export interface FileRoutesByTo {
   '/settings': typeof DashboardSettingsRoute
   '/api/health': typeof ApiHealthRoute
   '/api/transcribe-stream': typeof ApiTranscribeStreamRoute
+  '/api/verification-docs': typeof ApiVerificationDocsRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/onboarding/profile': typeof OnboardingProfileRoute
   '/p/$profileId': typeof PProfileIdRoute
@@ -424,6 +432,7 @@ export interface FileRoutesById {
   '/_dashboard/settings': typeof DashboardSettingsRoute
   '/api/health': typeof ApiHealthRoute
   '/api/transcribe-stream': typeof ApiTranscribeStreamRoute
+  '/api/verification-docs': typeof ApiVerificationDocsRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/onboarding/profile': typeof OnboardingProfileRoute
   '/p/$profileId': typeof PProfileIdRoute
@@ -473,6 +482,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/api/health'
     | '/api/transcribe-stream'
+    | '/api/verification-docs'
     | '/auth/callback'
     | '/onboarding/profile'
     | '/p/$profileId'
@@ -518,6 +528,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/api/health'
     | '/api/transcribe-stream'
+    | '/api/verification-docs'
     | '/auth/callback'
     | '/onboarding/profile'
     | '/p/$profileId'
@@ -566,6 +577,7 @@ export interface FileRouteTypes {
     | '/_dashboard/settings'
     | '/api/health'
     | '/api/transcribe-stream'
+    | '/api/verification-docs'
     | '/auth/callback'
     | '/onboarding/profile'
     | '/p/$profileId'
@@ -606,6 +618,7 @@ export interface RootRouteChildren {
   TermsOfServiceRoute: typeof TermsOfServiceRoute
   ApiHealthRoute: typeof ApiHealthRoute
   ApiTranscribeStreamRoute: typeof ApiTranscribeStreamRoute
+  ApiVerificationDocsRoute: typeof ApiVerificationDocsRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
   OnboardingProfileRoute: typeof OnboardingProfileRoute
   PProfileIdRoute: typeof PProfileIdRoute
@@ -782,6 +795,13 @@ declare module '@tanstack/react-router' {
       path: '/api/transcribe-stream'
       fullPath: '/api/transcribe-stream'
       preLoaderRoute: typeof ApiTranscribeStreamRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/verification-docs': {
+      id: '/api/verification-docs'
+      path: '/api/verification-docs'
+      fullPath: '/api/verification-docs'
+      preLoaderRoute: typeof ApiVerificationDocsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth/callback': {
@@ -1088,6 +1108,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsOfServiceRoute: TermsOfServiceRoute,
   ApiHealthRoute: ApiHealthRoute,
   ApiTranscribeStreamRoute: ApiTranscribeStreamRoute,
+  ApiVerificationDocsRoute: ApiVerificationDocsRoute,
   AuthCallbackRoute: AuthCallbackRoute,
   OnboardingProfileRoute: OnboardingProfileRoute,
   PProfileIdRoute: PProfileIdRoute,
