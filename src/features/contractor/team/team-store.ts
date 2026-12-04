@@ -205,7 +205,26 @@ export type TeamMember = {
   photos: JobPhoto[];
 };
 
-const KEY = "hw:team:v1";
+/**
+ * Roster cache is scoped per signed-in account so team members added under
+ * one login never show up under another on the same device.
+ */
+let scope: { id: string; name: string; email: string } = {
+  id: "anon",
+  name: "You (Owner)",
+  email: "",
+};
+const keyFor = () => `hw:team:v2:${scope.id}`;
+
+export function setTeamScope(next: { id: string; name?: string; email?: string } | null) {
+  if (typeof window !== "undefined") localStorage.removeItem("hw:team:v1");
+  const id = next?.id ?? "anon";
+  const changed = id !== scope.id;
+  scope = { id, name: next?.name?.trim() || "You (Owner)", email: next?.email ?? "" };
+  if (changed && typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("hw:team:update"));
+  }
+}
 
 function uid() {
   return Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
@@ -215,8 +234,8 @@ function seed(): TeamMember[] {
   return [
     {
       id: "owner",
-      name: "You (Owner)",
-      email: "you@handwerk.local",
+      name: scope.name,
+      email: scope.email,
       role: "Owner",
       title: "Owner",
       permissionLevel: "full",
@@ -234,10 +253,10 @@ function seed(): TeamMember[] {
 export function loadTeam(): TeamMember[] {
   if (typeof window === "undefined") return seed();
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = localStorage.getItem(keyFor());
     if (!raw) {
       const s = seed();
-      localStorage.setItem(KEY, JSON.stringify(s));
+      localStorage.setItem(keyFor(), JSON.stringify(s));
       return s;
     }
     const parsed = JSON.parse(raw) as TeamMember[];
@@ -251,7 +270,7 @@ export function loadTeam(): TeamMember[] {
 export function saveTeam(list: TeamMember[]) {
   if (typeof window === "undefined") return;
   try {
-    localStorage.setItem(KEY, JSON.stringify(list));
+    localStorage.setItem(keyFor(), JSON.stringify(list));
     window.dispatchEvent(new CustomEvent("hw:team:update"));
   } catch {
     /* ignore */

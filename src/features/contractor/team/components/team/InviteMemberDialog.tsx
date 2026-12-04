@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { AlertTriangle, CheckCircle2, Info, UserPlus } from "lucide-react";
 import { toast } from "sonner";
+import { useServerFn } from "@tanstack/react-start";
+import { sendStaffInvite } from "@/lib/staff-invite.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -44,6 +46,7 @@ export function InviteMemberDialog({
   const [title, setTitle] = useState<ExtendedRole>("Journeyman");
   const [level, setLevel] = useState<PermissionLevel>("limited");
   const [sending, setSending] = useState(false);
+  const sendInvite = useServerFn(sendStaffInvite);
 
   useEffect(() => {
     if (title === "Owner") setLevel("full");
@@ -82,7 +85,20 @@ export function InviteMemberDialog({
         return;
       }
     }
-    toast.success("Invite sent", { description: `${email} will receive an invitation email.` });
+    if (ownerId) {
+      try {
+        const res = await sendInvite({
+          data: { email: email.trim(), name: name.trim(), origin: window.location.origin },
+        });
+        if (res.sent) toast.success("Invite sent", { description: `${email} will receive a sign-in email.` });
+        else toast.error("Member saved, but the email could not be sent.", { description: res.error });
+      } catch (err) {
+        console.warn("[team] sendStaffInvite failed:", err);
+        toast.error("Member saved, but the email could not be sent.");
+      }
+    } else {
+      toast.error("Sign in to send invitation emails.");
+    }
     reset();
     setSending(false);
     onOpenChange(false);

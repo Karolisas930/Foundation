@@ -2,6 +2,7 @@
  * TeamPage — Staff overview. Thin orchestrator; heavy lifting lives in
  * ./team/ (TeamMembersList, InviteMemberDialog, EditMemberDialog, pills).
  */
+import { useTeamScope } from "@/features/contractor/team/hooks/useTeamScope";
 import { useEffect, useMemo, useState } from "react";
 import { Search, Shield, UserPlus, UsersRound } from "lucide-react";
 import { toast } from "sonner";
@@ -47,6 +48,7 @@ export function TeamPage() {
   const [statusFilter, setStatusFilter] = useState<"all" | TeamMember["status"]>("all");
   const [roleFilter, setRoleFilter] = useState<"all" | ExtendedRole>("all");
   const { user } = useAuth();
+  useTeamScope();
   const perms = useTeamPermissions();
   const ownerId = user?.id && !user.id.startsWith("demo:") ? user.id : null;
 
