@@ -1,5 +1,8 @@
 # Roadmap — Supabase migration finishing work
 
+- [x] Publish the generated verification-document route registration to GitHub without overwriting other changes (795e2fc).
+- [ ] Copy GitHub migration files 0017–0023 and their journal into the workspace — blocked by platform protection of migration files; do not apply or replay SQL just to copy history.
+
 - [x] 1. Active Jobs page, job cards, detail sheet → `src/lib/active-jobs.functions.ts`
 - [x] 2. Contractor Quotes + lead picker → real job feed instead of demo ledger
 - [x] 3. Homeowner Edit project, Chat with bidder, bid list → real server functions
