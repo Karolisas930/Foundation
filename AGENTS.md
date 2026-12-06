@@ -12,3 +12,4 @@
 <!-- LOVABLE:END -->
 
 - Reconcile the actual database before importing legacy SQL; apply additive migrations through the database migration tool rather than replaying reset/bootstrap history, because imported history may not represent this database.
+- Every Cloudflare R2 object key is built by `src/lib/storage-tree.ts` (public/contractors|jobs, private/companies/<companyId>/<folder>, team/<staffId>/<folder>/<date>); never hand-write keys, so files stay traceable to company, worker, type and date.

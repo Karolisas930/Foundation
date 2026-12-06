@@ -107,7 +107,7 @@ export function ReceiptsPanel({ userId, receipts, onChange, autoOpenScanner }: P
       let fileMime: string | null = null;
       if (draft.file) {
         const ext = draft.file.name.split(".").pop() || "bin";
-        filePath = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+        filePath = `${userId}/${draft.date.slice(0, 7) || new Date().toISOString().slice(0, 7)}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
         const fd = new FormData();
         fd.append("bucket", "receipts");
         fd.append("path", filePath);

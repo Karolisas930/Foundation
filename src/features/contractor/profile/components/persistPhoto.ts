@@ -10,7 +10,7 @@ export async function persistPhoto(kind: "avatar" | "cover", file: File): Promis
   const { data } = await supabase.auth.getSession();
   const uid = data?.session?.user?.id;
   if (!uid) throw new Error("please sign in again");
-  const [key] = await uploadMedia([file]);
+  const [key] = await uploadMedia([file], kind === "avatar" ? "avatar" : "banner");
   if (!key) throw new Error("upload failed");
   const url = mediaUrl(key);
   if (kind === "avatar") {

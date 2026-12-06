@@ -1,33 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { createClient } from "@supabase/supabase-js";
 import { getR2 } from "@/lib/r2.server";
+import { asCaller } from "@/lib/supabase-caller.server";
+import { companyKey, safeName, verificationFolder } from "@/lib/storage-tree";
 
 const MAX_BYTES = 10 * 1024 * 1024;
 const ALLOWED = /^(image\/(jpeg|png|webp|heic|heif)|application\/pdf)$/;
 const KINDS = ["meister", "meisterbrief", "handwerksrolle", "insurance", "handwerkskarte", "freistellung", "other"];
 
-/** Supabase client acting as the caller (RLS applies), or null when the token is invalid. */
-async function asCaller(request: Request) {
-  const token = request.headers.get("Authorization")?.replace(/^Bearer\s+/i, "");
-  const url = process.env["SUPABASE_URL"] ?? process.env["VITE_SUPABASE_URL"] ?? process.env["NEXT_PUBLIC_SUPABASE_URL"];
-  const key =
-    process.env["SUPABASE_PUBLISHABLE_KEY"] ?? process.env["SUPABASE_ANON_KEY"] ??
-    process.env["VITE_SUPABASE_PUBLISHABLE_KEY"] ?? process.env["VITE_SUPABASE_ANON_KEY"] ??
-    process.env["NEXT_PUBLIC_SUPABASE_ANON_KEY"] ?? process.env["NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"];
-  if (!token || !url || !key) return null;
-  const sb = createClient(url, key, {
-    global: { headers: { Authorization: `Bearer ${token}` } },
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-  const { data } = await sb.auth.getUser(token);
-  return data.user ? { sb, uid: data.user.id } : null;
-}
-
 const fail = (msg: string, status: number) => Response.json({ error: msg }, { status });
 
 /**
  * Private contractor verification documents (Meisterbrief, insurance, § 48b ...).
- * Files live in R2 under private/verification/<uid>/ and are never served by the
+ * Files live in R2 under private/companies/<uid>/<verification|insurance|tax-exemptions>/ and are never served by the
  * public media route. Every call needs the user's Supabase access token.
  * POST multipart {file, kind, issuer?, issuedOn?} → stored row
  * GET ?ids=a,b → { links: { id: shortLivedUrl } } for rows the caller may read
@@ -49,8 +33,8 @@ export const Route = createFileRoute("/api/verification-docs")({
           const type = file.type.split(";")[0];
           if (!ALLOWED.test(type)) return fail("Only PDF or photo files are accepted.", 415);
           if (file.size > MAX_BYTES) return fail("File larger than 10 MB.", 413);
-          const safe = (file.name || "file").replace(/[^A-Za-z0-9._-]/g, "_").slice(-100) || "file";
-          key = `private/verification/${me.uid}/${crypto.randomUUID()}/${safe}`;
+          const { folder, sub } = verificationFolder(kind);
+          key = companyKey(me.uid, folder, [...sub, `${Date.now()}_${safeName(file.name)}`]);
           await getR2().put(key, await file.arrayBuffer(), type);
           const issuer = String(form.get("issuer") ?? "").trim() || null;
           const issuedOn = String(form.get("issuedOn") ?? "").trim() || null;
