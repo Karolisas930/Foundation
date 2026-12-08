@@ -74,6 +74,7 @@ export function HomeownerForm() {
   // Address (controlled so DE/BW postcode lookup can auto-fill city)
   const [postalCode, setPostalCode] = useState("");
   const [city, setCity] = useState("");
+  const [country, setCountry] = useState("DE");
   const [cityAutoFilled, setCityAutoFilled] = useState(false);
 
   // AI spec: voice memo + media
@@ -237,6 +238,7 @@ export function HomeownerForm() {
             estimated_budget: budget,
             location_zip: profile.postalCode || null,
             city: profile.city || null,
+            country,
             language: newProject.language ?? null,
             urgency: timeline === "asap" ? "urgent" : "normal",
             status: "open",
@@ -413,6 +415,8 @@ export function HomeownerForm() {
               setCity={setCity}
               cityAutoFilled={cityAutoFilled}
               setCityAutoFilled={setCityAutoFilled}
+              country={country}
+              setCountry={setCountry}
             />
             {!signedIn && (
               <div className="intake-card mt-4 rounded-2xl p-5">

@@ -17,6 +17,8 @@
  * Visual language: dark navy, glass cards, orange accents — matches the
  * rest of the profile pages.
  */
+import { CountrySelect } from "@/components/CountrySelect";
+import { normalizeCountry } from "@/lib/geo/countries";
 import { useRef, useState } from "react";
 import { ProfileInfoBox } from "@/features/shared/profile/components/ProfileInfoBox";
 import { RadiusSlider } from "./RadiusSlider";
@@ -312,12 +314,17 @@ export function EditProfilePanel(p: EditProfilePanelProps) {
             onChange={setPostal}
             placeholder="10115"
           />
-          <ProfileInfoBox
-            label="Country"
-            value={country}
-            onChange={setCountry}
-            placeholder="Germany"
-          />
+          <label className="block">
+            <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-400">
+              Country
+            </span>
+            <CountrySelect
+              id="profile-country"
+              value={normalizeCountry(country)}
+              onChange={setCountry}
+              className="h-11 w-full rounded-xl border border-white/10 bg-white/5 px-3 text-base text-white"
+            />
+          </label>
         </div>
       </SectionCard>
 

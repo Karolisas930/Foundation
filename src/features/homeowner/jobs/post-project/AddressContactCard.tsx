@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Card, Field } from "./parts";
 import { lookupGermanPostcode } from "@/regions";
 import { lookupPostalCodeOpenPLZ } from "@/regions";
+import { CountrySelect } from "@/components/CountrySelect";
 import { StreetAutocomplete } from "@/features/contractor/onboarding/components/StreetAutocomplete";
 
 export function AddressContactCard({
@@ -22,6 +23,8 @@ export function AddressContactCard({
   setCity,
   cityAutoFilled,
   setCityAutoFilled,
+  country = "DE",
+  setCountry,
 }: {
   postalCode: string;
   setPostalCode: (v: string) => void;
@@ -29,14 +32,17 @@ export function AddressContactCard({
   setCity: (v: string) => void;
   cityAutoFilled: boolean;
   setCityAutoFilled: (v: boolean) => void;
+  country?: string;
+  setCountry?: (v: string) => void;
 }) {
+  const isDE = country === "DE";
   const [stateRegion, setStateRegion] = useState("");
   const [street, setStreet] = useState("");
   const [houseNumber, setHouseNumber] = useState("");
 
   // Instantly resolve City + State when a valid 5-digit PLZ is entered.
   useEffect(() => {
-    const local = lookupGermanPostcode(postalCode);
+    const local = isDE ? lookupGermanPostcode(postalCode) : null;
     if (local) {
       setCity(local.city);
       setStateRegion(local.state);
@@ -47,7 +53,7 @@ export function AddressContactCard({
       setCityAutoFilled(false);
     }
 
-    if (!/^\d{5}$/.test(postalCode)) return;
+    if (!isDE || !/^\d{5}$/.test(postalCode)) return;
     const controller = new AbortController();
     lookupPostalCodeOpenPLZ(postalCode, { signal: controller.signal })
       .then((hit) => {
@@ -61,7 +67,7 @@ export function AddressContactCard({
       });
     return () => controller.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [postalCode]);
+  }, [postalCode, isDE]);
 
   const plzValid = /^\d{5}$/.test(postalCode);
   const combinedStreet = [street.trim(), houseNumber.trim()].filter(Boolean).join(" ");
@@ -108,16 +114,26 @@ export function AddressContactCard({
           />
         </Field>
 
+        {setCountry && (
+          <Field id="country" label="Country" required>
+            <CountrySelect value={country} onChange={setCountry} />
+          </Field>
+        )}
+
         <div className="grid gap-4 sm:grid-cols-3">
           <Field id="postalCode" label="Postal code" required>
             <Input
               id="postalCode"
               name="postalCode"
-              inputMode="numeric"
-              maxLength={5}
-              placeholder="68159"
+              inputMode={isDE ? "numeric" : "text"}
+              maxLength={isDE ? 5 : 10}
+              placeholder={isDE ? "68159" : ""}
               value={postalCode}
-              onChange={(e) => setPostalCode(e.target.value.replace(/\D/g, ""))}
+              onChange={(e) =>
+                setPostalCode(
+                  isDE ? e.target.value.replace(/\D/g, "") : e.target.value.toUpperCase(),
+                )
+              }
               className="intake-input"
             />
           </Field>
