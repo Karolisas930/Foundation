@@ -17,3 +17,5 @@
 - [ ] 12. Job photo/voice uploads require existing Cloudflare R2 credentials; configured secret values are not available in this sandbox.
 - [x] 14. Step 3: network directory + client picker use real data.
 - [ ] 13. Authenticated homeowner/contractor registration testing requires an account; the current database has zero auth users. External Vercel database/configuration is not accessible here.
+- [x] 15. Permanent Team & Staff records: roster and edits use `team_members`; invite acceptance links the employee to the inviting company with server-side checks.
+- [ ] 16. Test a real staff invitation end to end on the deployed site; requires a real inbox and the deployed backend.

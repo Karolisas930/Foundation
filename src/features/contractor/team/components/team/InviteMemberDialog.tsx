@@ -25,8 +25,6 @@ import {
   EXTENDED_ROLES,
   PERMISSION_LEVELS,
   PERMISSION_PRESETS,
-  inviteMember,
-  inviteMemberRemote,
   type ExtendedRole,
   type PermissionLevel,
 } from "@/features/contractor/team/team-store";
@@ -34,11 +32,11 @@ import {
 export function InviteMemberDialog({
   open,
   onOpenChange,
-  ownerId,
+  onInvited,
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
-  ownerId: string | null;
+  onInvited: () => Promise<void>;
 }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -70,38 +68,31 @@ export function InviteMemberDialog({
       return;
     }
     setSending(true);
-    const role = title === "Owner" ? "Owner" : "Staff";
-    const permissions = PERMISSION_PRESETS[level];
-    inviteMember({ name, email, role, title, permissionLevel: level, phone, permissions });
-    if (ownerId) {
-      try {
-        await inviteMemberRemote({ ownerId, name, email, role, permissions });
-      } catch (err) {
-        console.warn("[team] inviteMemberRemote failed:", err);
-        toast.error("Could not save invite to the database.", {
-          description: err instanceof Error ? err.message : String(err),
-        });
-        setSending(false);
-        return;
+    try {
+      const res = await sendInvite({
+        data: {
+          email: email.trim(),
+          name: name.trim(),
+          phone: phone.trim(),
+          extendedRole: title === "Owner" ? "Other" : title,
+          permissions: PERMISSION_PRESETS[level],
+          origin: window.location.origin,
+        },
+      });
+      await onInvited();
+      if (res.sent) {
+        toast.success("Invite sent", { description: `${email} will receive a sign-in email.` });
+        reset();
+        onOpenChange(false);
+      } else {
+        toast.error("Member saved, but the email could not be sent.", { description: res.error });
       }
+    } catch (err) {
+      console.warn("[team] sendStaffInvite failed:", err);
+      toast.error(err instanceof Error ? err.message : "The invitation could not be sent.");
+    } finally {
+      setSending(false);
     }
-    if (ownerId) {
-      try {
-        const res = await sendInvite({
-          data: { email: email.trim(), name: name.trim(), origin: window.location.origin },
-        });
-        if (res.sent) toast.success("Invite sent", { description: `${email} will receive a sign-in email.` });
-        else toast.error("Member saved, but the email could not be sent.", { description: res.error });
-      } catch (err) {
-        console.warn("[team] sendStaffInvite failed:", err);
-        toast.error("Member saved, but the email could not be sent.");
-      }
-    } else {
-      toast.error("Sign in to send invitation emails.");
-    }
-    reset();
-    setSending(false);
-    onOpenChange(false);
   }
 
   const roleInfo = EXTENDED_ROLES.find((r) => r.value === title);

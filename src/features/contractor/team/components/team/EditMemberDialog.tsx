@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { AlertTriangle, CheckCircle2, Info, UserPlus } from "lucide-react";
 import { toast } from "sonner";
+import { useServerFn } from "@tanstack/react-start";
+import { updateTeamMember } from "@/lib/team-members.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -23,7 +25,6 @@ import {
   EXTENDED_ROLES,
   PERMISSION_LEVELS,
   PERMISSION_PRESETS,
-  updateMember,
   type ExtendedRole,
   type PermissionLevel,
   type StaffPermissions,
@@ -34,11 +35,15 @@ export function EditMemberDialog({
   member,
   open,
   onOpenChange,
+  onSaved,
 }: {
   member: TeamMember;
   open: boolean;
   onOpenChange: (v: boolean) => void;
+  onSaved: () => Promise<void>;
 }) {
+  const saveMember = useServerFn(updateTeamMember);
+  const [saving, setSaving] = useState(false);
   const [name, setName] = useState(member.name);
   const [phone, setPhone] = useState(member.phone ?? "");
   const [title, setTitle] = useState<ExtendedRole>(member.title ?? "Journeyman");
@@ -53,19 +58,27 @@ export function EditMemberDialog({
 
   const isOwnerRow = member.id === "owner";
 
-  function save() {
-    const role = title === "Owner" ? "Owner" : "Staff";
+  async function save() {
     const permissions: StaffPermissions = PERMISSION_PRESETS[level];
-    updateMember(member.id, {
-      name: name.trim() || member.name,
-      phone: phone.trim() || undefined,
-      title,
-      role,
-      permissionLevel: level,
-      permissions,
-    });
-    toast.success("Member updated");
-    onOpenChange(false);
+    setSaving(true);
+    try {
+      await saveMember({
+        data: {
+          id: member.id,
+          name: name.trim() || member.name,
+          phone: phone.trim(),
+          extendedRole: title === "Owner" ? "Other" : title,
+          permissions,
+        },
+      });
+      await onSaved();
+      toast.success("Member updated");
+      onOpenChange(false);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not update the staff member.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   const roleInfo = EXTENDED_ROLES.find((r) => r.value === title);
@@ -204,8 +217,8 @@ export function EditMemberDialog({
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button onClick={save} className="bg-orange-500 hover:bg-orange-600">
-            Save
+          <Button onClick={() => void save()} disabled={saving} className="bg-orange-500 hover:bg-orange-600">
+            {saving ? "Saving…" : "Save"}
           </Button>
         </DialogFooter>
       </DialogContent>

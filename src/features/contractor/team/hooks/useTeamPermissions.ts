@@ -13,7 +13,9 @@
  */
 
 import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
+import { getMyTeamMembership } from "@/lib/team-members.functions";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 
 export type EffectivePermissions = {
@@ -80,6 +82,7 @@ export function useTeamPermissions(): {
   permissions: EffectivePermissions;
 } {
   const { user } = useAuth();
+  const fetchMembership = useServerFn(getMyTeamMembership);
   const [state, setState] = useState<{
     loading: boolean;
     isRestrictedStaff: boolean;
@@ -122,26 +125,31 @@ export function useTeamPermissions(): {
         }
       }
 
-      // Real signed-in staff invitee?
+      // Real signed-in staff invitee: resolve the membership on the server so
+      // employee access never depends on a browser-supplied company id.
       if (user?.id && !user.id.startsWith("demo:")) {
-        const { data } = await supabase
-          .from("team_members")
-          .select(
-            "id,name,email,team_role,can_see_invoices,can_see_bank_details,can_see_financials,can_log_time,can_upload_receipts,can_upload_photos",
-          )
-          .eq("member_user_id", user.id)
-          .neq("team_role", "owner")
-          .maybeSingle();
-        if (cancelled) return;
-        if (data) {
-          setState({
-            loading: false,
-            isRestrictedStaff: true,
-            impersonating: false,
-            memberName: (data as Row).name ?? (data as Row).email,
-            permissions: rowToPerms(data as Row),
-          });
-          return;
+        try {
+          const { member } = await fetchMembership();
+          if (cancelled) return;
+          if (member) {
+            setState({
+              loading: false,
+              isRestrictedStaff: true,
+              impersonating: false,
+              memberName: member.name || member.email,
+              permissions: member.status === "active" ? member.permissions : {
+                canSeeInvoices: false,
+                canSeeBankDetails: false,
+                canSeeFinancials: false,
+                canLogTime: false,
+                canUploadReceipts: false,
+                canUploadPhotos: false,
+              },
+            });
+            return;
+          }
+        } catch (error) {
+          console.warn("[team] membership resolution failed", error);
         }
       }
 
@@ -164,7 +172,7 @@ export function useTeamPermissions(): {
       window.removeEventListener("hw:impersonate:update", handler);
       window.removeEventListener("storage", handler);
     };
-  }, [user?.id]);
+  }, [user?.id, fetchMembership]);
 
   return state;
 }

@@ -23,11 +23,12 @@ import {
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { toast } from "sonner";
+import { useServerFn } from "@tanstack/react-start";
+import { updateTeamMember } from "@/lib/team-members.functions";
 import {
   PERMISSION_LEVELS,
   PERMISSION_PRESETS,
   hoursThisMonth,
-  updateMember,
   type PermissionLevel,
   type StaffPermissions,
   type TeamMember,
@@ -57,10 +58,12 @@ export function MemberDetail({
   member,
   onBack,
   onEdit,
+  onChanged,
 }: {
   member: TeamMember;
   onBack: () => void;
   onEdit: () => void;
+  onChanged: () => Promise<void>;
 }) {
   const totalHours = member.timeLogs.reduce((s, l) => s + (Number(l.hours) || 0), 0);
   const monthHours = hoursThisMonth(member);
@@ -155,7 +158,7 @@ export function MemberDetail({
           <ActivityTab member={member} />
         </TabsContent>
         <TabsContent value="permissions" className="mt-4">
-          <PermissionsTab member={member} />
+          <PermissionsTab member={member} onChanged={onChanged} />
         </TabsContent>
       </Tabs>
     </div>
@@ -292,22 +295,36 @@ function ActivityTab({ member }: { member: TeamMember }) {
   );
 }
 
-function PermissionsTab({ member }: { member: TeamMember }) {
+function PermissionsTab({ member, onChanged }: { member: TeamMember; onChanged: () => Promise<void> }) {
+  const saveMember = useServerFn(updateTeamMember);
+  const [saving, setSaving] = useState(false);
   const [level, setLevel] = useState<PermissionLevel>(
     member.permissionLevel ?? (member.role === "Owner" ? "full" : "limited"),
   );
   const isOwnerRow = member.id === "owner";
 
-  function apply(next: PermissionLevel) {
-    if (isOwnerRow) return;
-    setLevel(next);
+  async function apply(next: PermissionLevel) {
+    if (isOwnerRow || saving) return;
+    setSaving(true);
     const permissions: StaffPermissions = PERMISSION_PRESETS[next];
-    updateMember(member.id, {
-      permissionLevel: next,
-      permissions,
-      role: next === "full" ? "Owner" : "Staff",
-    });
-    toast.success(`Access updated to ${PERMISSION_LEVELS.find((l) => l.value === next)?.label}`);
+    try {
+      await saveMember({
+        data: {
+          id: member.id,
+          name: member.name,
+          phone: member.phone ?? "",
+          extendedRole: member.title && member.title !== "Owner" ? member.title : "Other",
+          permissions,
+        },
+      });
+      await onChanged();
+      setLevel(next);
+      toast.success(`Access updated to ${PERMISSION_LEVELS.find((l) => l.value === next)?.label}`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not update permissions.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -324,8 +341,8 @@ function PermissionsTab({ member }: { member: TeamMember }) {
           <button
             key={opt.value}
             type="button"
-            disabled={isOwnerRow}
-            onClick={() => apply(opt.value)}
+            disabled={isOwnerRow || saving}
+            onClick={() => void apply(opt.value)}
             className={
               "block w-full rounded-2xl border p-4 text-left transition " +
               (active

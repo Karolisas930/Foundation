@@ -7,7 +7,7 @@
  * in localStorage; those artefacts get their own tables later.
  */
 
-import { supabase } from "@/integrations/supabase/client";
+import type { TeamMemberRecord } from "@/lib/team-members.shared";
 
 export type TeamRole = "Owner" | "Staff";
 
@@ -277,6 +277,50 @@ export function saveTeam(list: TeamMember[]) {
   }
 }
 
+/** Permanent roster fields come from Supabase; only activity is merged from the scoped device cache. */
+export function teamMemberFromRecord(record: TeamMemberRecord): TeamMember {
+  const cached = loadTeam().find(
+    (member) =>
+      member.id === record.id || member.email.toLowerCase() === record.email.toLowerCase(),
+  );
+  const level = detectPermissionLevel(record.permissions);
+  return {
+    id: record.id,
+    name: record.name,
+    email: record.email,
+    role: "Staff",
+    ...(record.extendedRole ? { title: record.extendedRole } : {}),
+    ...(level === "custom" ? {} : { permissionLevel: level }),
+    ...(record.phone ? { phone: record.phone } : {}),
+    ...(record.joinedAt ? { joinedAt: record.joinedAt } : {}),
+    status: record.status,
+    invitedAt: record.invitedAt,
+    permissions: record.permissions,
+    timeLogs: cached?.timeLogs ?? [],
+    receipts: cached?.receipts ?? [],
+    photos: cached?.photos ?? [],
+  };
+}
+
+export function ownerTeamMember(name: string, email: string): TeamMember {
+  const cached = loadTeam().find((member) => member.id === "owner");
+  return {
+    id: "owner",
+    name: name.trim() || "You (Owner)",
+    email,
+    role: "Owner",
+    title: "Owner",
+    permissionLevel: "full",
+    status: "active",
+    joinedAt: cached?.joinedAt ?? new Date().toISOString(),
+    invitedAt: cached?.invitedAt ?? new Date().toISOString(),
+    permissions: OWNER_PERMISSIONS,
+    timeLogs: cached?.timeLogs ?? [],
+    receipts: cached?.receipts ?? [],
+    photos: cached?.photos ?? [],
+  };
+}
+
 export function subscribeTeam(cb: () => void): () => void {
   if (typeof window === "undefined") return () => undefined;
   const handler = () => cb();
@@ -321,133 +365,6 @@ export function inviteMember(input: {
   };
   saveTeam([...list, member]);
   return member;
-}
-
-/* ------------------------------------------------------------------ *
- * Supabase-backed roster
- * ------------------------------------------------------------------ */
-
-function permsToRow(p: StaffPermissions) {
-  return {
-    can_see_invoices: p.canSeeInvoices,
-    can_see_bank_details: p.canSeeBankDetails,
-    can_see_financials: p.canSeeFinancials,
-    can_log_time: p.canLogTime,
-    can_upload_receipts: p.canUploadReceipts,
-    can_upload_photos: p.canUploadPhotos,
-  };
-}
-
-export type RemoteTeamMember = {
-  id: string;
-  owner_id: string;
-  member_user_id: string | null;
-  email: string;
-  name: string | null;
-  team_role: string;
-  status: string;
-  invited_at: string;
-  permissions: StaffPermissions;
-};
-
-function rowToRemote(row: {
-  id: string;
-  owner_id: string;
-  member_user_id: string | null;
-  email: string;
-  name: string | null;
-  team_role: string;
-  status: string;
-  invited_at: string;
-  can_see_invoices: boolean;
-  can_see_bank_details: boolean;
-  can_see_financials: boolean;
-  can_log_time: boolean;
-  can_upload_receipts: boolean;
-  can_upload_photos: boolean;
-}): RemoteTeamMember {
-  return {
-    id: row.id,
-    owner_id: row.owner_id,
-    member_user_id: row.member_user_id,
-    email: row.email,
-    name: row.name,
-    team_role: row.team_role,
-    status: row.status,
-    invited_at: row.invited_at,
-    permissions: {
-      canSeeInvoices: row.can_see_invoices,
-      canSeeBankDetails: row.can_see_bank_details,
-      canSeeFinancials: row.can_see_financials,
-      canLogTime: row.can_log_time,
-      canUploadReceipts: row.can_upload_receipts,
-      canUploadPhotos: row.can_upload_photos,
-    },
-  };
-}
-
-/**
- * Insert or upsert an invite into public.team_members. RLS scopes rows to
- * the current owner (auth.uid()). Returns the persisted row.
- */
-export async function inviteMemberRemote(input: {
-  ownerId: string;
-  name: string;
-  email: string;
-  role: TeamRole;
-  permissions: StaffPermissions;
-}): Promise<RemoteTeamMember> {
-  const payload = {
-    owner_id: input.ownerId,
-    email: input.email.trim().toLowerCase(),
-    name: input.name.trim() || null,
-    team_role: input.role === "Owner" ? "owner" : "staff",
-    status: "invited" as const,
-    ...permsToRow(input.permissions),
-  };
-  const { data, error } = await supabase
-    .from("team_members")
-    .upsert(payload, { onConflict: "owner_id,email" })
-    .select(
-      "id,owner_id,member_user_id,email,name,team_role,status,invited_at,can_see_invoices,can_see_bank_details,can_see_financials,can_log_time,can_upload_receipts,can_upload_photos",
-    )
-    .single();
-  if (error) throw error;
-  return rowToRemote(data as Parameters<typeof rowToRemote>[0]);
-}
-
-export async function listTeamRemote(ownerId: string): Promise<RemoteTeamMember[]> {
-  const { data, error } = await supabase
-    .from("team_members")
-    .select(
-      "id,owner_id,member_user_id,email,name,team_role,status,invited_at,can_see_invoices,can_see_bank_details,can_see_financials,can_log_time,can_upload_receipts,can_upload_photos",
-    )
-    .eq("owner_id", ownerId)
-    .order("invited_at", { ascending: false });
-  if (error) throw error;
-  return (data ?? []).map((r: any) => rowToRemote(r as Parameters<typeof rowToRemote>[0]));
-}
-
-/**
- * Ensure a restricted-staff test account (anna.schmidt@handwerk-test.local)
- * exists for `ownerId`, with only "Log working hours" + "Upload receipts"
- * enabled. Idempotent — reuses the row on conflict.
- */
-export async function seedRestrictedStaff(ownerId: string): Promise<RemoteTeamMember> {
-  return inviteMemberRemote({
-    ownerId,
-    name: "Anna Schmidt",
-    email: "anna.schmidt@handwerk-test.local",
-    role: "Staff",
-    permissions: {
-      canSeeInvoices: false,
-      canSeeBankDetails: false,
-      canSeeFinancials: false,
-      canLogTime: true,
-      canUploadReceipts: true,
-      canUploadPhotos: false,
-    },
-  });
 }
 
 export function updateMember(id: string, patch: Partial<TeamMember>) {

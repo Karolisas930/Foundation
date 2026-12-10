@@ -1,11 +1,8 @@
-/**
- * TeamPage — Staff overview. Thin orchestrator; heavy lifting lives in
- * ./team/ (TeamMembersList, InviteMemberDialog, EditMemberDialog, pills).
- */
-import { useTeamScope } from "@/features/contractor/team/hooks/useTeamScope";
-import { useEffect, useMemo, useState } from "react";
-import { Search, Shield, UserPlus, UsersRound } from "lucide-react";
+/** Team & Staff overview backed by permanent, owner-scoped staff records. */
+import { useMemo, useState } from "react";
+import { AlertCircle, Search, Shield, UserPlus, UsersRound } from "lucide-react";
 import { toast } from "sonner";
+import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -15,20 +12,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  EXTENDED_ROLES,
-  loadTeam,
-  removeMember,
-  setMemberStatus,
-  subscribeTeam,
-  type ExtendedRole,
-  type TeamMember,
-} from "@/features/contractor/team/team-store";
-import { useAuth } from "@/features/auth/hooks/useAuth";
+import { EXTENDED_ROLES, type ExtendedRole, type TeamMember } from "@/features/contractor/team/team-store";
+import { deleteTeamMember, setTeamMemberStatus } from "@/lib/team-members.functions";
 import {
   setImpersonatedMember,
   useTeamPermissions,
 } from "@/features/contractor/team/hooks/useTeamPermissions";
+import { useTeamMembers } from "@/features/contractor/team/hooks/useTeamMembers";
 import { MemberDetail } from "@/features/contractor/team/components/MemberDetail";
 import { TeamStatsGrid } from "./team/TeamStats";
 import { TeamMembersList } from "./team/TeamMembersList";
@@ -36,26 +26,20 @@ import { InviteMemberDialog } from "./team/InviteMemberDialog";
 import { EditMemberDialog } from "./team/EditMemberDialog";
 import { roleLabel } from "./team/TeamPills";
 
-// Re-export public helpers that other modules (e.g. MemberDetail) rely on.
 export { initials, roleLabel, RolePill, StatusPill } from "./team/TeamPills";
 
 export function TeamPage() {
-  const [team, setTeam] = useState<TeamMember[]>(() => loadTeam());
+  const { members: team, loading, error, refresh } = useTeamMembers();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [inviteOpen, setInviteOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | TeamMember["status"]>("all");
   const [roleFilter, setRoleFilter] = useState<"all" | ExtendedRole>("all");
-  const { user } = useAuth();
-  useTeamScope();
+  const [busyId, setBusyId] = useState<string | null>(null);
   const perms = useTeamPermissions();
-  const ownerId = user?.id && !user.id.startsWith("demo:") ? user.id : null;
-
-  useEffect(() => {
-    const unsub = subscribeTeam(() => setTeam(loadTeam()));
-    return unsub;
-  }, []);
+  const changeStatus = useServerFn(setTeamMemberStatus);
+  const removeStaff = useServerFn(deleteTeamMember);
 
   const selected = useMemo(() => team.find((m) => m.id === selectedId) ?? null, [team, selectedId]);
   const editing = useMemo(() => team.find((m) => m.id === editingId) ?? null, [team, editingId]);
@@ -64,10 +48,7 @@ export function TeamPage() {
     const q = query.trim().toLowerCase();
     return team.filter((m) => {
       if (statusFilter !== "all" && m.status !== statusFilter) return false;
-      if (
-        roleFilter !== "all" &&
-        (m.title ?? (m.role === "Owner" ? "Owner" : "Journeyman")) !== roleFilter
-      )
+      if (roleFilter !== "all" && (m.title ?? (m.role === "Owner" ? "Owner" : "Journeyman")) !== roleFilter)
         return false;
       if (!q) return true;
       return (
@@ -80,26 +61,69 @@ export function TeamPage() {
 
   const stats = useMemo(() => {
     const now = new Date();
-    const y = now.getFullYear();
-    const mo = now.getMonth();
     const activeThisMonth = team.filter(
       (m) =>
         m.status === "active" &&
-        m.timeLogs.some((l) => {
-          const d = new Date(l.date);
-          return d.getFullYear() === y && d.getMonth() === mo;
+        m.timeLogs.some((entry) => {
+          const date = new Date(entry.date);
+          return date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth();
         }),
     ).length;
-    const pending = team.filter((m) => m.status === "pending").length;
-    return { total: team.length, activeThisMonth, pending };
+    return {
+      total: team.length,
+      activeThisMonth,
+      pending: team.filter((m) => m.status === "pending").length,
+    };
   }, [team]);
+
+  function editMember(member: TeamMember) {
+    if (member.id === "owner") {
+      toast.info("Edit your own contact details from your Profile page.");
+      return;
+    }
+    setEditingId(member.id);
+  }
+
+  async function toggleMember(member: TeamMember) {
+    if (member.status === "pending") {
+      toast.info("This invitation is still waiting to be accepted.");
+      return;
+    }
+    const next = member.status === "inactive" ? "active" : "inactive";
+    setBusyId(member.id);
+    try {
+      await changeStatus({ data: { id: member.id, status: next } });
+      await refresh();
+      toast.success(next === "inactive" ? "Member deactivated" : "Member reactivated");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not update the staff member.");
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function removeMember(member: TeamMember) {
+    if (member.id === "owner" || busyId) return;
+    if (!confirm(`Remove ${member.name}? For active staff, consider deactivating instead.`)) return;
+    setBusyId(member.id);
+    try {
+      await removeStaff({ data: { id: member.id } });
+      await refresh();
+      toast.success("Member removed");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not remove the staff member.");
+    } finally {
+      setBusyId(null);
+    }
+  }
 
   if (selected) {
     return (
       <MemberDetail
         member={selected}
         onBack={() => setSelectedId(null)}
-        onEdit={() => setEditingId(selected.id)}
+        onEdit={() => editMember(selected)}
+        onChanged={refresh}
       />
     );
   }
@@ -127,42 +151,29 @@ export function TeamPage() {
         </Button>
       </div>
 
-      <TeamStatsGrid
-        total={stats.total}
-        activeThisMonth={stats.activeThisMonth}
-        pending={stats.pending}
-      />
+      <TeamStatsGrid total={stats.total} activeThisMonth={stats.activeThisMonth} pending={stats.pending} />
+
+      {error && (
+        <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-red-400/30 bg-red-500/10 px-4 py-3 text-sm text-red-100">
+          <span className="flex items-center gap-2"><AlertCircle className="h-4 w-4 shrink-0" />{error}</span>
+          <Button size="sm" variant="outline" onClick={() => void refresh()}>Retry</Button>
+        </div>
+      )}
 
       <div className="mt-5 flex flex-col gap-2 sm:flex-row">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" />
-          <Input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search by name, email, or role…"
-            className="pl-9"
-          />
+          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by name, email, or role…" className="pl-9" />
         </div>
         <Select value={roleFilter} onValueChange={(v) => setRoleFilter(v as typeof roleFilter)}>
-          <SelectTrigger className="sm:w-44">
-            <SelectValue placeholder="All roles" />
-          </SelectTrigger>
+          <SelectTrigger className="sm:w-44"><SelectValue placeholder="All roles" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All roles</SelectItem>
-            {EXTENDED_ROLES.map((r) => (
-              <SelectItem key={r.value} value={r.value}>
-                {r.label}
-              </SelectItem>
-            ))}
+            {EXTENDED_ROLES.map((role) => <SelectItem key={role.value} value={role.value}>{role.label}</SelectItem>)}
           </SelectContent>
         </Select>
-        <Select
-          value={statusFilter}
-          onValueChange={(v) => setStatusFilter(v as typeof statusFilter)}
-        >
-          <SelectTrigger className="sm:w-36">
-            <SelectValue placeholder="Status" />
-          </SelectTrigger>
+        <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as typeof statusFilter)}>
+          <SelectTrigger className="sm:w-36"><SelectValue placeholder="Status" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All statuses</SelectItem>
             <SelectItem value="active">Active</SelectItem>
@@ -172,22 +183,13 @@ export function TeamPage() {
         </Select>
       </div>
 
+      {loading && <p className="mt-4 text-center text-sm text-white/50">Loading your team…</p>}
       <TeamMembersList
         members={filtered}
-        onOpen={(m) => setSelectedId(m.id)}
-        onEdit={(m) => setEditingId(m.id)}
-        onToggleActive={(m) => {
-          const next = m.status === "inactive" ? "active" : "inactive";
-          setMemberStatus(m.id, next);
-          toast.success(next === "inactive" ? "Member deactivated" : "Member reactivated");
-        }}
-        onRemove={(m) => {
-          if (m.id === "owner") return;
-          if (confirm(`Remove ${m.name}? For active staff, consider deactivating instead.`)) {
-            removeMember(m.id);
-            toast.success("Member removed");
-          }
-        }}
+        onOpen={(member) => setSelectedId(member.id)}
+        onEdit={editMember}
+        onToggleActive={(member) => void toggleMember(member)}
+        onRemove={(member) => void removeMember(member)}
       />
 
       {perms.impersonating && (
@@ -196,20 +198,13 @@ export function TeamPage() {
             <Shield className="h-4 w-4 text-amber-300" />
             <span>Previewing workspace as {perms.memberName ?? "restricted staff"}.</span>
           </div>
-          <Button size="sm" variant="outline" onClick={() => setImpersonatedMember(null)}>
-            Return to owner view
-          </Button>
+          <Button size="sm" variant="outline" onClick={() => setImpersonatedMember(null)}>Return to owner view</Button>
         </div>
       )}
 
-      <InviteMemberDialog open={inviteOpen} onOpenChange={setInviteOpen} ownerId={ownerId} />
-
+      <InviteMemberDialog open={inviteOpen} onOpenChange={setInviteOpen} onInvited={refresh} />
       {editing && (
-        <EditMemberDialog
-          member={editing}
-          open={!!editing}
-          onOpenChange={(o) => !o && setEditingId(null)}
-        />
+        <EditMemberDialog member={editing} open={!!editing} onOpenChange={(open) => !open && setEditingId(null)} onSaved={refresh} />
       )}
     </div>
   );

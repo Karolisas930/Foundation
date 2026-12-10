@@ -19,6 +19,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { stampAccountTypeIfMissing, applyPendingProfileFieldsIfAny, syncContractorMetadataToProfile } from "@/lib/account-type";
 import { claimPendingProjects } from "@/lib/pending-projects.functions";
+import { acceptStaffInvite } from "@/lib/team-members.functions";
 import { dashboardPathFor, readProfileRole } from "@/lib/account-role";
 import { ResendConfirmationForm } from "@/features/auth/components/ResendConfirmationForm";
 import { toast } from "sonner";
@@ -72,6 +73,8 @@ function AuthCallbackPage() {
     // `pw=1` means the person already chose a password when they signed up (or
     // came in through a social provider) — no reason to ask again.
     const alreadyHasPassword = params.get("pw") === "1";
+    const isStaffInvite = params.get("type") === "staff_invite";
+    const inviteOwner = params.get("owner") ?? undefined;
 
     async function routeToDashboard() {
       let dashboard = "/homeowner";
@@ -90,6 +93,29 @@ function AuthCallbackPage() {
           } catch {
             // non-fatal
           }
+        }
+
+        if (isStaffInvite) {
+          try {
+            await acceptStaffInvite({ data: { ownerId: inviteOwner } });
+            dashboard = "/contractor";
+            toast.success("You've joined the team.");
+          } catch (inviteErr) {
+            console.error("[auth-callback] staff invite link failed", inviteErr);
+            toast.error(
+              inviteErr instanceof Error ? inviteErr.message : "We couldn't connect you to the team.",
+            );
+          }
+          if (cancelled) return;
+          const { data: u } = await supabase.auth.getUser();
+          const meta = (u.user?.user_metadata ?? {}) as { has_password?: boolean };
+          if (meta.has_password) {
+            await navigate({ to: dashboard });
+          } else {
+            setTarget(dashboard);
+            setState("password");
+          }
+          return;
         }
 
         await syncContractorMetadataToProfile();
