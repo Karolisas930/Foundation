@@ -24,7 +24,7 @@
 - [x] Step 1: Daily Log hours to staff_hours with account-scoped offline queue, automatic reconnect retries, and pending/synced state.
 - [x] Step 2: Staff receipt files to private Cloudflare R2 folders and expense metadata to contractor_invoices; preserve uploads on failure and retry using stable ids.
 - [x] Verify unit tests and preview: 41 tests pass and the preview build is clean; authenticated/live R2 paths remain unverified.
-- [ ] Push changed files to GitHub main without overwriting newer repository work.
+- [x] Push changed files to GitHub main without overwriting newer repository work (1d35364).
 - [ ] Live verification: use real owner and invited employee accounts, log hours offline, reconnect, verify owner Timesheets, upload an expense receipt, reload Daily Log and open the private receipt. Blocked by external live accounts and R2 credentials unavailable here.
 
 ## Next work (not included in this request)
