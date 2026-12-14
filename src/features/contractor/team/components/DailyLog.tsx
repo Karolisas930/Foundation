@@ -7,7 +7,19 @@
  * roster management.
  */
 import { useEffect, useMemo, useState } from "react";
-import { BookMarked, Clock, Receipt, Camera, Plus, X, ChevronDown } from "lucide-react";
+import {
+  BookMarked,
+  Camera,
+  CheckCircle2,
+  ChevronDown,
+  Clock,
+  CloudOff,
+  ExternalLink,
+  Plus,
+  Receipt,
+  RefreshCw,
+  X,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -28,19 +40,54 @@ import {
   loadTeam,
   readFileAsDataUrl,
   removePhoto,
-  removeReceipt,
-  removeTimeLog,
   subscribeTeam,
   type TeamMember,
 } from "@/features/contractor/team/team-store";
+import { useTeamMembers } from "@/features/contractor/team/hooks/useTeamMembers";
+import { useTeamPermissions } from "@/features/contractor/team/hooks/useTeamPermissions";
+import { useStaffActivitySync } from "@/features/contractor/team/hooks/useStaffActivitySync";
+
+type StaffActivitySync = ReturnType<typeof useStaffActivitySync>;
 
 export function DailyLog() {
-  const [team, setTeam] = useState<TeamMember[]>(() => loadTeam());
+  const { members: roster } = useTeamMembers();
+  const permissions = useTeamPermissions();
+  const activitySync = useStaffActivitySync();
+  const [cached, setCached] = useState<TeamMember[]>(() => loadTeam());
   const [selectedId, setSelectedId] = useState<string>("owner");
 
-  useEffect(() => subscribeTeam(() => setTeam(loadTeam())), []);
+  useEffect(() => subscribeTeam(() => setCached(loadTeam())), []);
+
+  const team = useMemo(() => {
+    if (permissions.isRestrictedStaff && permissions.memberId) {
+      const base =
+        cached.find((item) => item.id === permissions.memberId) ?? roster[0] ?? cached[0];
+      if (!base) return [];
+      return [
+        {
+          ...base,
+          id: permissions.memberId,
+          name: permissions.memberName ?? base.name,
+          role: "Staff" as const,
+          permissionLevel: "limited" as const,
+        },
+      ];
+    }
+    return roster.map((item) => {
+      const local = cached.find((candidate) => candidate.id === item.id);
+      return local
+        ? { ...item, timeLogs: local.timeLogs, receipts: local.receipts, photos: local.photos }
+        : item;
+    });
+  }, [cached, permissions.isRestrictedStaff, permissions.memberId, permissions.memberName, roster]);
 
   const activeStaff = useMemo(() => team.filter((m) => m.status !== "inactive"), [team]);
+
+  useEffect(() => {
+    if (activeStaff.length > 0 && !activeStaff.some((item) => item.id === selectedId)) {
+      setSelectedId(activeStaff[0]?.id ?? "owner");
+    }
+  }, [activeStaff, selectedId]);
 
   const member = useMemo(
     () => team.find((m) => m.id === selectedId) ?? team[0],
@@ -80,6 +127,27 @@ export function DailyLog() {
         </div>
       </div>
 
+      {(activitySync.pendingCount > 0 || activitySync.lastError) && (
+        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-amber-300/25 bg-amber-300/10 px-4 py-3 text-sm text-amber-100">
+          <CloudOff className="h-4 w-4 shrink-0" />
+          <span className="min-w-0 flex-1">
+            {activitySync.pendingCount > 0
+              ? `${activitySync.pendingCount} ${activitySync.pendingCount === 1 ? "entry" : "entries"} saved on this device and waiting to sync.`
+              : activitySync.lastError}
+          </span>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={activitySync.syncing}
+            onClick={() => void activitySync.flush().then(activitySync.refreshRemote)}
+          >
+            <RefreshCw className={`mr-1.5 h-3.5 w-3.5 ${activitySync.syncing ? "animate-spin" : ""}`} />
+            Retry now
+          </Button>
+        </div>
+      )}
+
       <Tabs defaultValue="time" className="mt-6">
         <TabsList className="w-full justify-start bg-white/[0.03]">
           <TabsTrigger value="time">
@@ -93,10 +161,10 @@ export function DailyLog() {
           </TabsTrigger>
         </TabsList>
         <TabsContent value="time" className="mt-4">
-          <TimeTrackingSection member={member} />
+          <TimeTrackingSection member={member} activitySync={activitySync} />
         </TabsContent>
         <TabsContent value="receipts" className="mt-4">
-          <ReceiptsSection member={member} />
+          <ReceiptsSection member={member} activitySync={activitySync} />
         </TabsContent>
         <TabsContent value="photos" className="mt-4">
           <PhotosSection member={member} />
@@ -108,23 +176,55 @@ export function DailyLog() {
 
 /* ---------------------------- Time ---------------------------- */
 
-function TimeTrackingSection({ member }: { member: TeamMember }) {
+function TimeTrackingSection({
+  member,
+  activitySync,
+}: {
+  member: TeamMember;
+  activitySync: StaffActivitySync;
+}) {
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [hours, setHours] = useState("");
   const [jobRef, setJobRef] = useState("");
   const [note, setNote] = useState("");
 
-  function submit() {
+  async function submit() {
     const h = parseFloat(hours);
-    if (!date || !Number.isFinite(h) || h <= 0) {
-      toast.error("Enter a valid date and hours.");
+    if (!date || !Number.isFinite(h) || h <= 0 || h > 24) {
+      toast.error("Enter a valid date and hours between 0.01 and 24.");
       return;
     }
-    addTimeLog(member.id, { date, hours: h, jobRef: jobRef || undefined, note: note || undefined });
+    const entry = addTimeLog(member.id, {
+      date,
+      hours: h,
+      jobRef: jobRef || undefined,
+      note: note || undefined,
+    });
+    let queued = false;
+    try { queued = await activitySync.enqueueHours(member.id, member.name, entry); }
+    catch (error) { toast.error(error instanceof Error ? error.message : "Could not save offline."); return; }
     setHours("");
     setJobRef("");
     setNote("");
-    toast.success("Time logged");
+    if (!queued) {
+      toast.info("Saved on this device. Sign in to sync it to your company.");
+      return;
+    }
+    toast.success(
+      navigator.onLine
+        ? "Time logged — syncing now."
+        : "Time saved offline. It will sync when you reconnect.",
+    );
+    if (navigator.onLine) await activitySync.flush();
+  }
+
+  async function deleteEntry(entryId: string) {
+    try {
+      await activitySync.removeHours(member.id, entryId);
+      toast.success("Time entry deleted");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not delete this entry.");
+    }
   }
 
   return (
@@ -194,9 +294,21 @@ function TimeTrackingSection({ member }: { member: TeamMember }) {
                   {l.jobRef && <span className="text-white/60">· {l.jobRef}</span>}
                 </p>
                 {l.note && <p className="truncate text-xs text-white/60">{l.note}</p>}
+                <p
+                  className={`mt-0.5 inline-flex items-center gap-1 text-[10px] ${
+                    l.syncStatus === "synced" ? "text-emerald-300" : "text-amber-200"
+                  }`}
+                >
+                  {l.syncStatus === "synced" ? (
+                    <CheckCircle2 className="h-3 w-3" />
+                  ) : (
+                    <CloudOff className="h-3 w-3" />
+                  )}
+                  {l.syncStatus === "synced" ? "Synced" : "Waiting to sync"}
+                </p>
               </div>
               <button
-                onClick={() => removeTimeLog(member.id, l.id)}
+                onClick={() => void deleteEntry(l.id)}
                 className="grid h-8 w-8 place-items-center rounded-full text-white/50 hover:bg-red-500/10 hover:text-red-400"
                 aria-label="Delete entry"
               >
@@ -211,12 +323,20 @@ function TimeTrackingSection({ member }: { member: TeamMember }) {
 
 /* -------------------------- Receipts -------------------------- */
 
-function ReceiptsSection({ member }: { member: TeamMember }) {
+function ReceiptsSection({
+  member,
+  activitySync,
+}: {
+  member: TeamMember;
+  activitySync: StaffActivitySync;
+}) {
   const [label, setLabel] = useState("");
   const [amount, setAmount] = useState("");
   const [vendor, setVendor] = useState("");
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [dataUrl, setDataUrl] = useState<string | undefined>(undefined);
+  const [fileName, setFileName] = useState<string | undefined>(undefined);
+  const [fileType, setFileType] = useState<string | undefined>(undefined);
 
   async function onFile(e: React.ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0];
@@ -224,30 +344,65 @@ function ReceiptsSection({ member }: { member: TeamMember }) {
     try {
       const url = await readFileAsDataUrl(f);
       setDataUrl(url);
+      setFileName(f.name);
+      setFileType(f.type);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Upload failed");
     }
     e.target.value = "";
   }
 
-  function submit() {
+  async function submit() {
     const amt = parseFloat(amount);
-    if (!label.trim() || !Number.isFinite(amt)) {
-      toast.error("Enter a label and amount.");
+    if (!label.trim() || !Number.isFinite(amt) || amt <= 0 || !date) {
+      toast.error("Enter a label, a positive amount, and a date.");
       return;
     }
-    addReceipt(member.id, {
+    const entry = addReceipt(member.id, {
       label: label.trim(),
       amount: amt,
       vendor: vendor || undefined,
       date,
       dataUrl,
+      fileName,
+      fileType,
     });
+    let queued = false;
+    try { queued = await activitySync.enqueueReceipt(member.id, member.name, entry); }
+    catch (error) { toast.error(error instanceof Error ? error.message : "Could not save offline."); return; }
     setLabel("");
     setAmount("");
     setVendor("");
     setDataUrl(undefined);
-    toast.success("Receipt added");
+    setFileName(undefined);
+    setFileType(undefined);
+    if (!queued) {
+      toast.info("Saved on this device. Sign in to sync it to your company.");
+      return;
+    }
+    toast.success(
+      navigator.onLine
+        ? "Receipt added — syncing now."
+        : "Receipt saved offline. It will sync when you reconnect.",
+    );
+    if (navigator.onLine) await activitySync.flush();
+  }
+
+  async function deleteEntry(entryId: string) {
+    try {
+      await activitySync.removeReceipt(member.id, entryId);
+      toast.success("Receipt deleted");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not delete this receipt.");
+    }
+  }
+
+  async function openReceipt(entryId: string) {
+    try {
+      await activitySync.openReceipt(entryId);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not open this receipt.");
+    }
   }
 
   return (
@@ -292,8 +447,8 @@ function ReceiptsSection({ member }: { member: TeamMember }) {
         </div>
         <div className="sm:col-span-2">
           <Label>Photo (optional)</Label>
-          <Input type="file" accept="image/*" onChange={onFile} className="mt-1" />
-          {dataUrl && (
+          <Input type="file" accept="image/*,application/pdf" onChange={onFile} className="mt-1" />
+          {dataUrl?.startsWith("data:image/") && (
             <img
               src={dataUrl}
               alt="Receipt preview"
@@ -318,7 +473,7 @@ function ReceiptsSection({ member }: { member: TeamMember }) {
               key={r.id}
               className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2"
             >
-              {r.dataUrl ? (
+              {r.dataUrl?.startsWith("data:image/") ? (
                 <img src={r.dataUrl} alt="" className="h-10 w-10 rounded-lg object-cover" />
               ) : (
                 <div className="grid h-10 w-10 place-items-center rounded-lg bg-white/10">
@@ -332,9 +487,31 @@ function ReceiptsSection({ member }: { member: TeamMember }) {
                 <p className="truncate text-xs text-white/60">
                   {r.date} {r.vendor ? `· ${r.vendor}` : ""}
                 </p>
+                <p
+                  className={`mt-0.5 inline-flex items-center gap-1 text-[10px] ${
+                    r.syncStatus === "synced" ? "text-emerald-300" : "text-amber-200"
+                  }`}
+                >
+                  {r.syncStatus === "synced" ? (
+                    <CheckCircle2 className="h-3 w-3" />
+                  ) : (
+                    <CloudOff className="h-3 w-3" />
+                  )}
+                  {r.syncStatus === "synced" ? "Synced" : "Waiting to sync"}
+                </p>
               </div>
+              {r.mediaKey && (
+                <button
+                  type="button"
+                  onClick={() => void openReceipt(r.id)}
+                  className="grid h-8 w-8 place-items-center rounded-full text-white/50 hover:bg-white/10 hover:text-white"
+                  aria-label="Open receipt"
+                >
+                  <ExternalLink className="h-4 w-4" />
+                </button>
+              )}
               <button
-                onClick={() => removeReceipt(member.id, r.id)}
+                onClick={() => void deleteEntry(r.id)}
                 className="grid h-8 w-8 place-items-center rounded-full text-white/50 hover:bg-red-500/10 hover:text-red-400"
                 aria-label="Delete receipt"
               >

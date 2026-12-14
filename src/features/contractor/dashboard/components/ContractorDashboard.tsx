@@ -6,6 +6,9 @@
  * live in ./components/*.
  */
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { listStaffActivityEntries } from "@/lib/staff-activity.functions";
 import { Link } from "@tanstack/react-router";
 import {
   ClipboardList,
@@ -42,9 +45,18 @@ export function ContractorDashboard() {
   const profile = getActiveHandymanProfile();
   const { user } = useAuth();
   const invoices = useAllInvoices();
+  const fetchStaffActivity = useServerFn(listStaffActivityEntries);
+  const staffExpenses = useQuery({
+    queryKey: ["staff-expenses", user?.id],
+    enabled: !!user?.id && !user.id.startsWith("demo:"),
+    queryFn: async () => (await fetchStaffActivity()).receipts,
+  });
 
   const now = new Date();
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+  const staffExpenseMonth = (staffExpenses.data ?? [])
+    .filter((entry) => entry.date.slice(0, 7) === `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`)
+    .reduce((total, entry) => total + entry.amount, 0);
   const revenueMonth = invoices
     .filter((i) => i.status === "paid" && (i.paidAt ?? i.createdAt) >= monthStart)
     .reduce((s, i) => s + i.amount, 0);
@@ -134,6 +146,14 @@ export function ContractorDashboard() {
           tint="violet"
         />
       </section>
+
+      <Link to="/contractor/daily-log" className="mt-4 flex items-center justify-between gap-3 border-y border-border py-3 text-sm text-foreground">
+        <span>Staff expenses · month</span>
+        <span className="flex items-center gap-2 font-semibold">
+          {staffExpenses.isError ? "Unavailable" : staffExpenses.isFetching ? "Loading…" : eur(staffExpenseMonth)}
+          <ArrowUpRight className="h-4 w-4" />
+        </span>
+      </Link>
 
       {/* Site Diary — flagship on-site workflow */}
       <section className="mt-6">

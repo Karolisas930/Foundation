@@ -3,8 +3,9 @@
  *
  * The team roster now persists to the Supabase `team_members` table
  * (owner-scoped by RLS) via `inviteMemberRemote` / `seedRestrictedStaff`.
- * Staff activity (time logs, receipts, before/after photos) still lives
- * in localStorage; those artefacts get their own tables later.
+ * Staff hours and receipts are cached on-device for offline use and sync
+ * through staff-activity.functions.ts. Before/after photos remain local
+ * until their dedicated sync step.
  */
 
 import type { TeamMemberRecord } from "@/lib/team-members.shared";
@@ -160,6 +161,8 @@ export function detectPermissionLevel(p: StaffPermissions): PermissionLevel | "c
   return "custom";
 }
 
+export type SyncStatus = "pending" | "synced";
+
 export type TimeLog = {
   id: string;
   date: string; // yyyy-mm-dd
@@ -167,6 +170,7 @@ export type TimeLog = {
   jobRef?: string;
   note?: string;
   createdAt: string;
+  syncStatus?: SyncStatus;
 };
 
 export type ReceiptEntry = {
@@ -176,7 +180,11 @@ export type ReceiptEntry = {
   date: string;
   vendor?: string;
   dataUrl?: string;
+  mediaKey?: string;
+  fileName?: string;
+  fileType?: string;
   createdAt: string;
+  syncStatus?: SyncStatus;
 };
 
 export type JobPhoto = {
@@ -227,7 +235,8 @@ export function setTeamScope(next: { id: string; name?: string; email?: string }
 }
 
 function uid() {
-  return Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+  return globalThis.crypto?.randomUUID?.() ??
+    Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 }
 
 function seed(): TeamMember[] {
@@ -381,16 +390,67 @@ export function getMember(id: string): TeamMember | undefined {
   return loadTeam().find((m) => m.id === id);
 }
 
-export function addTimeLog(id: string, log: Omit<TimeLog, "id" | "createdAt">) {
-  const list = loadTeam().map((m) =>
-    m.id === id
-      ? {
-          ...m,
-          timeLogs: [...m.timeLogs, { ...log, id: uid(), createdAt: new Date().toISOString() }],
-        }
-      : m,
+/** Activity-only placeholders never grant access or define the live roster. */
+function activityTeam(memberId: string): TeamMember[] {
+  const list = loadTeam();
+  if (list.some((member) => member.id === memberId)) return list;
+  const owner = seed()[0];
+  if (!owner) return list;
+  return [...list, {
+    ...owner,
+    id: memberId,
+    name: "Team member",
+    role: "Staff",
+    permissions: PERMISSION_PRESETS.view,
+    timeLogs: [], receipts: [], photos: [],
+  }];
+}
+
+export function addTimeLog(id: string, log: Omit<TimeLog, "id" | "createdAt">): TimeLog {
+  const entry: TimeLog = {
+    ...log,
+    id: uid(),
+    createdAt: new Date().toISOString(),
+    syncStatus: log.syncStatus ?? "pending",
+  };
+  const list = activityTeam(id).map((m) =>
+    m.id === id ? { ...m, timeLogs: [...m.timeLogs, entry] } : m,
   );
   saveTeam(list);
+  return entry;
+}
+
+export function markTimeLogSynced(memberId: string, entryId: string) {
+  saveTeam(
+    loadTeam().map((member) =>
+      member.id === memberId
+        ? {
+            ...member,
+            timeLogs: member.timeLogs.map((entry) =>
+              entry.id === entryId ? { ...entry, syncStatus: entry.syncStatus ?? "synced" as const } : entry,
+            ),
+          }
+        : member,
+    ),
+  );
+}
+
+export function upsertSyncedTimeLog(memberId: string, entry: TimeLog) {
+  const list = activityTeam(memberId);
+  saveTeam(
+    list.map((member) => {
+      if (member.id !== memberId) return member;
+      const exists = member.timeLogs.some((item) => item.id === entry.id);
+      return {
+        ...member,
+        timeLogs: exists
+          ? member.timeLogs.map((item) =>
+              item.id === entry.id ? { ...entry, syncStatus: entry.syncStatus ?? "synced" as const } : item,
+            )
+          : [...member.timeLogs, { ...entry, syncStatus: entry.syncStatus ?? "synced" as const }],
+      };
+    }),
+  );
 }
 
 export function removeTimeLog(memberId: string, logId: string) {
@@ -400,16 +460,63 @@ export function removeTimeLog(memberId: string, logId: string) {
   saveTeam(list);
 }
 
-export function addReceipt(id: string, r: Omit<ReceiptEntry, "id" | "createdAt">) {
-  const list = loadTeam().map((m) =>
-    m.id === id
-      ? {
-          ...m,
-          receipts: [...m.receipts, { ...r, id: uid(), createdAt: new Date().toISOString() }],
-        }
-      : m,
+export function addReceipt(id: string, r: Omit<ReceiptEntry, "id" | "createdAt">): ReceiptEntry {
+  const entry: ReceiptEntry = {
+    ...r,
+    id: uid(),
+    createdAt: new Date().toISOString(),
+    syncStatus: r.syncStatus ?? "pending",
+  };
+  const list = activityTeam(id).map((m) =>
+    m.id === id ? { ...m, receipts: [...m.receipts, entry] } : m,
   );
   saveTeam(list);
+  return entry;
+}
+
+export function markReceiptSynced(memberId: string, entryId: string, mediaKey: string | null) {
+  saveTeam(
+    loadTeam().map((member) =>
+      member.id === memberId
+        ? {
+            ...member,
+            receipts: member.receipts.map((entry) =>
+              entry.id === entryId
+                ? {
+                    ...entry,
+                    syncStatus: "synced" as const,
+                    ...(mediaKey ? { mediaKey } : {}),
+                  }
+                : entry,
+            ),
+          }
+        : member,
+    ),
+  );
+}
+
+export function upsertSyncedReceipt(memberId: string, entry: ReceiptEntry) {
+  const list = activityTeam(memberId);
+  saveTeam(
+    list.map((member) => {
+      if (member.id !== memberId) return member;
+      const exists = member.receipts.some((item) => item.id === entry.id);
+      return {
+        ...member,
+        receipts: exists
+          ? member.receipts.map((item) =>
+              item.id === entry.id
+                ? {
+                    ...entry,
+                    dataUrl: item.dataUrl,
+                    syncStatus: entry.syncStatus ?? "synced" as const,
+                  }
+                : item,
+            )
+          : [...member.receipts, { ...entry, syncStatus: entry.syncStatus ?? "synced" as const }],
+      };
+    }),
+  );
 }
 
 export function removeReceipt(memberId: string, rid: string) {

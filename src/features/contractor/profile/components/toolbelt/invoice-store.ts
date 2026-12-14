@@ -17,6 +17,7 @@ import {
 } from "@/features/contractor/profile/profile-gate";
 import { currentUserId, db, onSignedIn } from "@/lib/cloud-sync";
 import type { LegalInfo } from "@/lib/company-legal";
+import { isCustomerInvoiceData } from "@/lib/staff-activity.shared";
 
 export type InvoiceStatus = "draft" | "sent" | "paid" | "overdue";
 
@@ -162,7 +163,9 @@ onSignedIn(async (uid) => {
     console.error("Failed to load invoices:", error);
     return;
   }
-  const remote = ((data ?? []) as { data: InvoiceEntry }[]).map((r) => r.data);
+  const remote = ((data ?? []) as { data: unknown }[])
+    .map((row) => row.data)
+    .filter(isCustomerInvoiceData) as InvoiceEntry[];
   const ids = new Set(remote.map((e) => e.id));
   invoiceLedger.entries = [...remote, ...invoiceLedger.entries.filter((e) => !ids.has(e.id))];
   emit();

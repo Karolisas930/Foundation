@@ -79,6 +79,8 @@ export function useTeamPermissions(): {
   isRestrictedStaff: boolean;
   impersonating: boolean;
   memberName: string | null;
+  memberId: string | null;
+  ownerId: string | null;
   permissions: EffectivePermissions;
 } {
   const { user } = useAuth();
@@ -88,12 +90,16 @@ export function useTeamPermissions(): {
     isRestrictedStaff: boolean;
     impersonating: boolean;
     memberName: string | null;
+    memberId: string | null;
+    ownerId: string | null;
     permissions: EffectivePermissions;
   }>({
     loading: true,
     isRestrictedStaff: false,
     impersonating: false,
     memberName: null,
+    memberId: null,
+    ownerId: null,
     permissions: OWNER_ALL,
   });
 
@@ -119,6 +125,8 @@ export function useTeamPermissions(): {
             isRestrictedStaff: true,
             impersonating: true,
             memberName: (data as Row).name ?? (data as Row).email,
+            memberId: (data as Row).id,
+            ownerId: null,
             permissions: rowToPerms(data as Row),
           });
           return;
@@ -137,6 +145,8 @@ export function useTeamPermissions(): {
               isRestrictedStaff: true,
               impersonating: false,
               memberName: member.name || member.email,
+              memberId: member.id,
+              ownerId: member.ownerId,
               permissions: member.status === "active" ? member.permissions : {
                 canSeeInvoices: false,
                 canSeeBankDetails: false,
@@ -159,6 +169,8 @@ export function useTeamPermissions(): {
         isRestrictedStaff: false,
         impersonating: false,
         memberName: null,
+        memberId: null,
+        ownerId: null,
         permissions: OWNER_ALL,
       });
     }

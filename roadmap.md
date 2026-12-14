@@ -19,3 +19,15 @@
 - [ ] 13. Authenticated homeowner/contractor registration testing requires an account; the current database has zero auth users. External Vercel database/configuration is not accessible here.
 - [x] 15. Permanent Team & Staff records: roster and edits use `team_members`; invite acceptance links the employee to the inviting company with server-side checks.
 - [ ] 16. Test a real staff invitation end to end on the deployed site; requires a real inbox and the deployed backend.
+
+## Staff activity sync — current request
+- [x] Step 1: Daily Log hours to staff_hours with account-scoped offline queue, automatic reconnect retries, and pending/synced state.
+- [x] Step 2: Staff receipt files to private Cloudflare R2 folders and expense metadata to contractor_invoices; preserve uploads on failure and retry using stable ids.
+- [x] Verify unit tests and preview: 41 tests pass and the preview build is clean; authenticated/live R2 paths remain unverified.
+- [ ] Push changed files to GitHub main without overwriting newer repository work.
+- [ ] Live verification: use real owner and invited employee accounts, log hours offline, reconnect, verify owner Timesheets, upload an expense receipt, reload Daily Log and open the private receipt. Blocked by external live accounts and R2 credentials unavailable here.
+
+## Next work (not included in this request)
+- [ ] Step 3: Before/after photos from Daily Log to site_diary_entries and private R2 staff diary keys, with offline thumbnails and stable-id upload retries.
+- [ ] Step 4: Contractor onboarding country selector on Service Area, sharing the EU country options and persisting country with the profile.
+- [ ] Deployment checklist: real staff invite email and acceptance, owner read-back of employee hours/expenses, homeowner job posting and notifications.

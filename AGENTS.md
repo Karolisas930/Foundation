@@ -15,3 +15,6 @@
 - Every Cloudflare R2 object key is built by `src/lib/storage-tree.ts` (public/contractors|jobs, private/companies/<companyId>/<folder>, team/<staffId>/<folder>/<date>); never hand-write keys, so files stay traceable to company, worker, type and date.
 - Staff roster identity and permissions live in `public.team_members` and change only through authenticated server functions; browser storage may cache device-local activity but never roster or access, so companies cannot leak staff between accounts.
 - Staff invitations are accepted only when the signed-in account email matches a pending row for the invite's company, so employees cannot attach themselves to another company.
+
+- Staff hours and receipt writes use authenticated server functions with membership-derived ownership, stable client ids, and insert-only retries; this prevents cross-company access and resetting approved hours.
+- Daily Log hours and receipts use an account-scoped IndexedDB outbox; expense JSON is tagged staff_expense and excluded from customer invoices so expense totals cannot become revenue.

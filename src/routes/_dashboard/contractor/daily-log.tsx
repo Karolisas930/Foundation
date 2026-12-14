@@ -7,6 +7,10 @@ export const Route = createFileRoute("/_dashboard/contractor/daily-log")({
   head: () => ({
     meta: [
       { title: "Daily Log — HANDWERK" },
+      { property: "og:title", content: "Daily Log — HANDWERK" },
+      { property: "og:description", content: "Working hours and private staff receipts with offline syncing for your HANDWERK crew." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       {
         name: "description",
         content:

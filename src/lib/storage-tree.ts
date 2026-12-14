@@ -19,7 +19,7 @@ export const COMPANY_FOLDERS = [
 ] as const;
 export type CompanyFolder = (typeof COMPANY_FOLDERS)[number];
 
-export const STAFF_FOLDERS = ["certificates", "diary", "clock-in"] as const;
+export const STAFF_FOLDERS = ["certificates", "diary", "receipts", "clock-in"] as const;
 export type StaffFolder = (typeof STAFF_FOLDERS)[number];
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -49,6 +49,15 @@ export const contractorPublicKey = (companyId: string, kind: "avatars" | "banner
 
 export const jobAttachmentKey = (jobId: string, fileName: string) =>
   ["public", "jobs", seg(jobId), "attachments", `${Date.now()}_${safeName(fileName)}`].join("/");
+
+/** Staff expense receipt: .../team/<staff>/receipts/<YYYY-MM-DD>/<entry>_<file> */
+export const staffReceiptKey = (
+  companyId: string,
+  staffId: string,
+  entryId: string,
+  date: string,
+  fileName: string,
+) => staffKey(companyId, staffId, "receipts", [date, `${seg(entryId)}_${safeName(fileName, "receipt")}`]);
 
 /** Staff clock-in proof: .../team/<staff>/clock-in/<YYYY-MM-DD>/<HH-MM-SS>_location-snap.<ext> */
 export const clockInKey = (companyId: string, staffId: string, at: Date, ext = "jpg") =>

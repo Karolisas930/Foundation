@@ -98,8 +98,17 @@ export function useStaffHoursData(userId: string | null) {
       setLoading(false);
     }
     void load();
+    const refresh = () => void load();
+    window.addEventListener("hw:staff-sync", refresh);
+    const channel = userId && isUuid(userId)
+      ? supabase.channel(`staff-hours-dashboard:${userId}`)
+          .on("postgres_changes", { event: "*", schema: "public", table: "staff_hours", filter: `owner_id=eq.${userId}` }, refresh)
+          .subscribe()
+      : null;
     return () => {
       alive = false;
+      window.removeEventListener("hw:staff-sync", refresh);
+      if (channel) void supabase.removeChannel(channel);
     };
   }, [userId]);
 
