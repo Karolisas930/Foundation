@@ -18,3 +18,5 @@
 
 - Staff hours and receipt writes use authenticated server functions with membership-derived ownership, stable client ids, and insert-only retries; this prevents cross-company access and resetting approved hours.
 - Daily Log hours and receipts use an account-scoped IndexedDB outbox; expense JSON is tagged staff_expense and excluded from customer invoices so expense totals cannot become revenue.
+
+- Contractor Service Area uses the shared country list and ISO codes in drafts, auth metadata and profiles; German address lookups run only for DE so other countries cannot receive German addresses.

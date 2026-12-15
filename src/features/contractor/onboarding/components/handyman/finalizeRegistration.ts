@@ -1,3 +1,4 @@
+import { normalizeCountry } from "@/lib/geo/countries";
 import { authDisplayName } from "@/lib/auth-display-name";
 /**
  * finalizeHandymanRegistration — persists the completed onboarding profile
@@ -21,6 +22,7 @@ export interface OnboardingProfileInput {
   mobilePhone: string;
   streetAddress: string;
   houseNumber: string;
+  country: string;
   postalCode: string;
   city: string;
   stateName: string;
@@ -39,6 +41,7 @@ export async function finalizeHandymanRegistration(
 ): Promise<{ signedIn: boolean; error?: string }> {
   const profile = {
     ...input,
+    country: normalizeCountry(input.country),
     firstName: input.firstName.trim(),
     lastName: input.lastName.trim(),
     businessName: input.businessName.trim(),
@@ -83,6 +86,7 @@ export async function finalizeHandymanRegistration(
         company_name: profile.businessName || null,
         account_type: "handyman",
         phone: profile.mobilePhone || null,
+        country: profile.country,
         postal_code: profile.postalCode || null,
         city: profile.city || null,
         address_line1: profile.streetAddress || null,
@@ -111,6 +115,7 @@ export async function finalizeHandymanRegistration(
     business_name: profile.businessName,
     city: profile.city,
     state: profile.state,
+    country: profile.country,
     postal_code: profile.postalCode,
     street_address: profile.streetAddress,
     service_radius_km: profile.radiusKm,

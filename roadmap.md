@@ -29,5 +29,5 @@
 
 ## Next work (not included in this request)
 - [ ] Step 3: Before/after photos from Daily Log to site_diary_entries and private R2 staff diary keys, with offline thumbnails and stable-id upload retries.
-- [ ] Step 4: Contractor onboarding country selector on Service Area, sharing the EU country options and persisting country with the profile.
+- [x] Step 4: Contractor Service Area country picker, international postcode entry, draft/metadata/profile persistence; desktop/mobile preview checked and all 45 tests pass. Live signup waits on the deployed account and country-column SQL.
 - [ ] Deployment checklist: real staff invite email and acceptance, owner read-back of employee hours/expenses, homeowner job posting and notifications.

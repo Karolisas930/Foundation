@@ -9,6 +9,7 @@ import { lookupPostalCodeOpenPLZ } from "@/regions";
 
 interface Params {
   postalCode: string;
+  country?: string;
   resolvedPostalCode?: string;
   cityAutoFilled: boolean;
   setCity: (v: string) => void;
@@ -19,6 +20,7 @@ interface Params {
 
 export function usePostcodeLookup({
   postalCode,
+  country = "DE",
   resolvedPostalCode,
   cityAutoFilled,
   setCity,
@@ -27,6 +29,7 @@ export function usePostcodeLookup({
   setStateAutoFilled,
 }: Params) {
   useEffect(() => {
+    if (country !== "DE") return;
     if (postalCode && postalCode === resolvedPostalCode) return;
     const hit = lookupGermanPostcode(postalCode);
     if (hit) {
@@ -56,5 +59,5 @@ export function usePostcodeLookup({
       });
     return () => controller.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [postalCode, resolvedPostalCode]);
+  }, [postalCode, resolvedPostalCode, country]);
 }

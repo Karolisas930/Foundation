@@ -128,6 +128,7 @@ export async function syncContractorMetadataToProfile(): Promise<void> {
       phone: m.phone,
       city: m.city,
       postal_code: m.postal_code,
+      ...(typeof m.country === "string" ? { country: m.country } : {}),
       address_line1: m.street_address,
       service_radius_km: m.service_radius_km,
       min_project_size: m.min_project_size,
@@ -138,7 +139,7 @@ export async function syncContractorMetadataToProfile(): Promise<void> {
     };
     const patch: Record<string, unknown> = { id: user.id };
     for (const [k, v] of Object.entries(wanted)) {
-      if (!empty(v) && (empty(cur[k]) || (k === "languages" && JSON.stringify(cur[k]) === '["de"]'))) patch[k] = v;
+      if (!empty(v) && (empty(cur[k]) || (k === "country" && empty(cur.company_name) && empty(cur.address_line1)) || (k === "languages" && JSON.stringify(cur[k]) === '["de"]'))) patch[k] = v;
     }
     if (Object.keys(patch).length > 1) {
       await supabase.from("profiles").upsert(patch as never, { onConflict: "id" });

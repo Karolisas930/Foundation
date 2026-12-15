@@ -2,6 +2,7 @@
  * ServiceAreaStep — Step 3. Postcode + auto-detected city/state, street
  * with autocomplete, house number, and travel radius slider.
  */
+import { CountrySelect } from "@/components/CountrySelect";
 import { Sparkles } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,6 +15,8 @@ import {
 import { StreetAutocomplete } from "@/features/contractor/onboarding/components/StreetAutocomplete";
 
 interface Props {
+  country: string;
+  setCountry: (v: string) => void;
   postalCode: string;
   city: string;
   stateName: string;
@@ -36,6 +39,8 @@ interface Props {
 
 export function ServiceAreaStep(props: Props) {
   const {
+    country,
+    setCountry,
     postalCode,
     city,
     stateName,
@@ -59,6 +64,10 @@ export function ServiceAreaStep(props: Props) {
   return (
     <section id="area" className={CARD_CLS}>
       <h2 className={HEADER_CLS}>Service area</h2>
+      <div>
+        <Label htmlFor="serviceCountry" className="text-white">Country</Label>
+        <div className="mt-2"><CountrySelect id="serviceCountry" value={country} onChange={setCountry} /></div>
+      </div>
       <div className="grid gap-4 sm:grid-cols-3">
         <div>
           <Label htmlFor="postalCode" className="text-white">
@@ -66,11 +75,11 @@ export function ServiceAreaStep(props: Props) {
           </Label>
           <Input
             id="postalCode"
-            inputMode="numeric"
-            maxLength={5}
-            placeholder="68159"
+            inputMode={country === "DE" ? "numeric" : "text"}
+            maxLength={country === "DE" ? 5 : 12}
+            placeholder={country === "DE" ? "68159" : "Postal code"}
             value={postalCode}
-            onChange={(e) => setPostalCode(e.target.value.replace(/\D/g, ""))}
+            onChange={(e) => setPostalCode(country === "DE" ? e.target.value.replace(/\D/g, "") : e.target.value.toUpperCase())}
             onBlur={() => onTouch("postalCode")}
             className={cn(
               "intake-input mt-2",
@@ -103,11 +112,11 @@ export function ServiceAreaStep(props: Props) {
           </Label>
           <Input
             id="state"
-            readOnly
-            tabIndex={-1}
-            placeholder="Auto-detected"
+            readOnly={country === "DE"}
+            onChange={(e) => setStateName(e.target.value)}
+            placeholder={country === "DE" ? "Auto-detected" : "State / region"}
             value={stateName}
-            aria-label="State (auto-detected from postcode)"
+            aria-label={country === "DE" ? "State (auto-detected from postcode)" : "State / region"}
             className="intake-input mt-2 cursor-default text-slate-300"
           />
         </div>
@@ -138,10 +147,10 @@ export function ServiceAreaStep(props: Props) {
               required
               maxLength={200}
               placeholder={
-                /^\d{5}$/.test(postalCode) ? "e.g. Hauptstraße" : "Enter postcode first…"
+                country !== "DE" ? "Street name" : /^\d{5}$/.test(postalCode) ? "e.g. Hauptstraße" : "Enter postcode first…"
               }
               value={streetAddress}
-              postalCode={postalCode}
+              postalCode={country === "DE" ? postalCode : undefined}
               onChange={(v) => setStreetAddress(v)}
               onSelectAddress={(addr) => {
                 if (addr.city) {
@@ -188,7 +197,7 @@ export function ServiceAreaStep(props: Props) {
         </div>
       </div>
       <p className="text-[11px] leading-5 text-slate-400">
-        Start typing your street — we'll suggest matches for your postcode.
+        {country === "DE" ? "Start typing your street — we'll suggest matches for your postcode." : "Enter your business address for the selected country."}
       </p>
       <div>
         <div className="mb-2 flex items-center justify-between">

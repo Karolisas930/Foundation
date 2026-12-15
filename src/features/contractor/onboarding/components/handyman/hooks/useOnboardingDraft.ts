@@ -5,6 +5,7 @@
  * successful submission.
  */
 import { useEffect, useRef } from "react";
+import { normalizeCountry } from "@/lib/geo/countries";
 
 export const DRAFT_KEY = "hw.handymanOnboarding.draft.v1";
 
@@ -14,6 +15,7 @@ export interface DraftState {
   businessName: string;
   trades: string[];
   customTrades: string[];
+  country: string;
   postalCode: string;
   city: string;
   stateName: string;
@@ -36,6 +38,7 @@ export interface DraftSetters {
   setBusinessName: (v: string) => void;
   setTrades: (v: string[]) => void;
   setCustomTrades: (v: string[]) => void;
+  setCountry: (v: string) => void;
   setPostalCode: (v: string) => void;
   setCity: (v: string) => void;
   setStateName: (v: string) => void;
@@ -65,6 +68,7 @@ export function useOnboardingDraft(state: DraftState, setters: DraftSetters) {
       if (typeof d.businessName === "string") setters.setBusinessName(d.businessName);
       if (Array.isArray(d.trades)) setters.setTrades(d.trades as string[]);
       if (Array.isArray(d.customTrades)) setters.setCustomTrades(d.customTrades as string[]);
+      setters.setCountry(normalizeCountry(typeof d.country === "string" ? d.country : undefined));
       if (typeof d.postalCode === "string") setters.setPostalCode(d.postalCode);
       if (typeof d.city === "string") setters.setCity(d.city);
       if (typeof d.stateName === "string") setters.setStateName(d.stateName);
@@ -105,6 +109,7 @@ export function useOnboardingDraft(state: DraftState, setters: DraftSetters) {
     state.businessName,
     state.trades,
     state.customTrades,
+    state.country,
     state.postalCode,
     state.city,
     state.stateName,

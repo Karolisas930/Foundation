@@ -48,3 +48,8 @@ export function normalizeCountry(code: string | null | undefined): string {
   const c = (code ?? "").trim().toUpperCase();
   return SERVICE_COUNTRIES.some((x) => x.code === c) ? c : DEFAULT_COUNTRY;
 }
+
+/** Germany uses five digits; other supported countries allow their local letters, spaces and hyphens. */
+export function isServicePostalCode(value: string, country: string): boolean {
+  return country === "DE" ? /^\d{5}$/.test(value) : /^[A-Z0-9][A-Z0-9 -]{1,11}$/i.test(value.trim());
+}

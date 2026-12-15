@@ -12,6 +12,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { checkCompanyTaken } from "@/lib/company-duplicate.functions";
 
 import { toast } from "sonner";
+import { DEFAULT_COUNTRY, normalizeCountry, isServicePostalCode } from "@/lib/geo/countries";
 
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { FormShell } from "@/components/shared/FormShell";
@@ -68,6 +69,7 @@ export function HandymanOnboarding() {
   const [tradeSearch, setTradeSearch] = useState("");
 
   // Service area
+  const [country, setCountry] = useState(DEFAULT_COUNTRY);
   const [postalCode, setPostalCode] = useState("");
   const [city, setCity] = useState("");
   const [cityAutoFilled, setCityAutoFilled] = useState(false);
@@ -93,6 +95,7 @@ export function HandymanOnboarding() {
 
   // Postcode → city + state.
   usePostcodeLookup({
+    country,
     postalCode,
     cityAutoFilled,
     setCity,
@@ -201,7 +204,7 @@ export function HandymanOnboarding() {
     if (firstName.trim().length < 2) e.firstName = "Enter your first name";
     if (lastName.trim().length < 2) e.lastName = "Enter your last name";
     if (trades.length === 0) e.trades = "Pick at least one trade";
-    if (!/^\d{5}$/.test(postalCode)) e.postalCode = "5-digit German postcode";
+    if (!isServicePostalCode(postalCode, country)) e.postalCode = country === "DE" ? "5-digit German postcode" : "Enter a valid postal code";
     if (!city.trim()) e.city = "City is required";
     if (!streetAddress.trim()) e.streetAddress = "Street name required";
     if (!houseNumber.trim()) e.houseNumber = "House number required";
@@ -212,6 +215,7 @@ export function HandymanOnboarding() {
     firstName,
     lastName,
     trades,
+    country,
     postalCode,
     city,
     streetAddress,
@@ -231,6 +235,7 @@ export function HandymanOnboarding() {
       businessName,
       trades,
       customTrades,
+      country,
       postalCode,
       city,
       stateName,
@@ -252,6 +257,7 @@ export function HandymanOnboarding() {
       setBusinessName,
       setTrades,
       setCustomTrades,
+      setCountry,
       setPostalCode,
       setCity,
       setStateName,
@@ -443,6 +449,7 @@ export function HandymanOnboarding() {
         streetAddress,
         houseNumber,
         postalCode,
+        country,
         city,
         stateName,
         teamSize: Number(teamSize) || 1,
@@ -557,6 +564,13 @@ export function HandymanOnboarding() {
 
           {currentStep === 3 && (
             <ServiceAreaStep
+              country={country}
+              setCountry={(value) => {
+                setCountry(normalizeCountry(value));
+                setCityAutoFilled(false);
+                setStateAutoFilled(false);
+                setStateName("");
+              }}
               postalCode={postalCode}
               city={city}
               stateName={stateName}
