@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -74,13 +75,13 @@ const INFRASTRUCTURE_TRADES = new Set<string>([
 ]);
 
 const LINEAR_TRADE_CONFIG: Record<string, { label: string; suffix: string }> = {
-  "Structural Building & Masonry": { label: "Estimated Length / Dimensions", suffix: "m / Lfdm" },
-  "Carpentry & Timber Framing": { label: "Estimated Length / Dimensions", suffix: "m / Lfdm" },
-  "Scaffolding Services": { label: "Height / Surface area", suffix: "m²" },
-  "Demolition, Excavation & Groundworks": { label: "Volume / Depth", suffix: "m³" },
-  "Metalworking, Gates & Fencing": { label: "Estimated Length / Dimensions", suffix: "m / Lfdm" },
+  "Structural Building & Masonry": { get label() { return translateUi("Estimated Length / Dimensions"); }, suffix: "m / Lfdm" },
+  "Carpentry & Timber Framing": { get label() { return translateUi("Estimated Length / Dimensions"); }, suffix: "m / Lfdm" },
+  "Scaffolding Services": { get label() { return translateUi("Height / Surface area"); }, suffix: "m²" },
+  "Demolition, Excavation & Groundworks": { get label() { return translateUi("Volume / Depth"); }, suffix: "m³" },
+  "Metalworking, Gates & Fencing": { get label() { return translateUi("Estimated Length / Dimensions"); }, suffix: "m / Lfdm" },
   "Concrete Core Drilling & Structural Cutting": {
-    label: "Estimated Length / Dimensions",
+    get label() { return translateUi("Estimated Length / Dimensions"); },
     suffix: "m / Lfdm",
   },
 };
@@ -90,37 +91,37 @@ const INFRASTRUCTURE_CONFIG: Record<
   { label: string; options: { value: CapacityScope; label: string }[] }
 > = {
   "Solar & Photovoltaic (PV) Installation": {
-    label: "Project Scale / Capacity Scope",
+    get label() { return translateUi("Project Scale / Capacity Scope"); },
     options: [
-      { value: "Small Residential", label: "Small Residential" },
-      { value: "Large Residential", label: "Large Residential" },
-      { value: "Commercial / Industrial", label: "Commercial / Industrial" },
+      { value: "Small Residential", get label() { return translateUi("Small Residential"); } },
+      { value: "Large Residential", get label() { return translateUi("Large Residential"); } },
+      { value: "Commercial / Industrial", get label() { return translateUi("Commercial / Industrial"); } },
     ],
   },
   "EV Charging Station & Heat Pump Power Hookups": {
-    label: "Installation Scope",
+    get label() { return translateUi("Installation Scope"); },
     options: [
-      { value: "1x Wallbox Unit", label: "1x Wallbox Unit" },
-      { value: "Multiple Charging Stations", label: "Multiple Charging Stations" },
-      { value: "Full Heat Pump Electrical Link", label: "Full Heat Pump Electrical Link" },
+      { value: "1x Wallbox Unit", get label() { return translateUi("1x Wallbox Unit"); } },
+      { value: "Multiple Charging Stations", get label() { return translateUi("Multiple Charging Stations"); } },
+      { value: "Full Heat Pump Electrical Link", get label() { return translateUi("Full Heat Pump Electrical Link"); } },
     ],
   },
   "Electrical Systems & Smart Home": {
-    label: "Project Scale",
+    get label() { return translateUi("Project Scale"); },
     options: [
-      { value: "Minor Repair / Single Room", label: "Minor Repair / Single Room" },
-      { value: "Complete Apartment Refit", label: "Complete Apartment Refit" },
-      { value: "Full House New Build Installation", label: "Full House New Build Installation" },
+      { value: "Minor Repair / Single Room", get label() { return translateUi("Minor Repair / Single Room"); } },
+      { value: "Complete Apartment Refit", get label() { return translateUi("Complete Apartment Refit"); } },
+      { value: "Full House New Build Installation", get label() { return translateUi("Full House New Build Installation"); } },
     ],
   },
   "Plumbing, Heating & HVAC": {
-    label: "Project Scope",
+    get label() { return translateUi("Project Scope"); },
     options: [
-      { value: "Maintenance / Small Fix", label: "Maintenance / Small Fix" },
-      { value: "Bathroom Renovation", label: "Bathroom Renovation" },
+      { value: "Maintenance / Small Fix", get label() { return translateUi("Maintenance / Small Fix"); } },
+      { value: "Bathroom Renovation", get label() { return translateUi("Bathroom Renovation"); } },
       {
         value: "Complete Heating System Replacement",
-        label: "Complete Heating System Replacement",
+        get label() { return translateUi("Complete Heating System Replacement"); },
       },
     ],
   },
@@ -168,10 +169,10 @@ function MetricInput({
 }
 
 function MetricsHeader() {
+  useUiLanguage();
   return (
     <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-orange-glow">
-      Project metrics
-    </p>
+      <UiText source={"Project metrics"} /></p>
   );
 }
 
@@ -184,6 +185,7 @@ export function TradeDetailsFields({
   details: TradeDetails;
   update: (patch: Partial<TradeDetails>) => void;
 }) {
+  useUiLanguage();
   if (!trade) return null;
 
   if (AREA_TRADES.has(trade)) {
@@ -192,7 +194,7 @@ export function TradeDetailsFields({
         <MetricsHeader />
         <MetricInput
           id="metric-area"
-          label="Estimated Surface Area"
+          label={translateUi("Estimated Surface Area")}
           suffix="m²"
           placeholder="e.g. 45"
           value={details.surfaceArea ?? ""}
@@ -204,7 +206,7 @@ export function TradeDetailsFields({
 
   if (LINEAR_TRADES.has(trade)) {
     const cfg = LINEAR_TRADE_CONFIG[trade] ?? {
-      label: "Estimated Length / Dimensions",
+      label: translateUi("Estimated Length / Dimensions"),
       suffix: "m / Lfdm",
     };
     return (
@@ -225,11 +227,11 @@ export function TradeDetailsFields({
 
   if (INFRASTRUCTURE_TRADES.has(trade)) {
     const cfg = INFRASTRUCTURE_CONFIG[trade] ?? {
-      label: "Project Scale / Capacity Scope",
+      label: translateUi("Project Scale / Capacity Scope"),
       options: [
-        { value: "Small Residential" as CapacityScope, label: "Small Residential" },
-        { value: "Large Residential" as CapacityScope, label: "Large Residential" },
-        { value: "Commercial / Industrial" as CapacityScope, label: "Commercial / Industrial" },
+        { value: "Small Residential" as CapacityScope, label: translateUi("Small Residential") },
+        { value: "Large Residential" as CapacityScope, label: translateUi("Large Residential") },
+        { value: "Commercial / Industrial" as CapacityScope, label: translateUi("Commercial / Industrial") },
       ],
     };
     return (
@@ -241,7 +243,7 @@ export function TradeDetailsFields({
             onValueChange={(v) => update({ capacityScope: v as CapacityScope })}
           >
             <SelectTrigger id="metric-scope" className="intake-input h-10">
-              <SelectValue placeholder="Select scope" />
+              <SelectValue placeholder={translateUi("Select scope")} />
             </SelectTrigger>
             <SelectContent>
               {cfg.options.map((opt) => (
@@ -263,7 +265,7 @@ export function TradeDetailsFields({
         <div className="grid gap-4 sm:grid-cols-2">
           <MetricInput
             id="metric-foundation-area"
-            label="Foundation Surface Area"
+            label={translateUi("Foundation Surface Area")}
             suffix="m²"
             placeholder="e.g. 120"
             value={details.foundationSurfaceArea ?? ""}
@@ -271,7 +273,7 @@ export function TradeDetailsFields({
           />
           <MetricInput
             id="metric-excavation-volume"
-            label="Excavation Volume / Depth"
+            label={translateUi("Excavation Volume / Depth")}
             suffix="m³"
             placeholder="e.g. 80"
             value={details.excavationVolume ?? ""}
@@ -288,7 +290,7 @@ export function TradeDetailsFields({
         <MetricsHeader />
         <MetricInput
           id="metric-loft-area"
-          label="Estimated Living/Floor Area"
+          label={translateUi("Estimated Living/Floor Area")}
           suffix="m²"
           placeholder="e.g. 35"
           value={details.loftFloorArea ?? ""}
@@ -304,7 +306,7 @@ export function TradeDetailsFields({
         <MetricsHeader />
         <MetricInput
           id="metric-newbuild-area"
-          label="Total Planned Living Area"
+          label={translateUi("Total Planned Living Area")}
           suffix="m²"
           placeholder="e.g. 220"
           value={details.newBuildLivingArea ?? ""}
@@ -318,10 +320,9 @@ export function TradeDetailsFields({
     return (
       <div className={wrapper}>
         <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-orange-glow">
-          Extension details
-        </p>
+          <UiText source={"Extension details"} /></p>
         <div className="grid gap-4 sm:grid-cols-3">
-          <Field id="ext-length" label="Length (m)">
+          <Field id="ext-length" label={translateUi("Length (m)")}>
             <Input
               id="ext-length"
               inputMode="decimal"
@@ -331,23 +332,23 @@ export function TradeDetailsFields({
               className="intake-input"
             />
           </Field>
-          <Field id="ext-shape" label="Shape">
+          <Field id="ext-shape" label={translateUi("Shape")}>
             <Select
               value={details.extensionShape}
               onValueChange={(v) => update({ extensionShape: v as TradeDetails["extensionShape"] })}
             >
               <SelectTrigger id="ext-shape" className="intake-input h-10">
-                <SelectValue placeholder="Select shape" />
+                <SelectValue placeholder={translateUi("Select shape")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="Rectangular">Rectangular</SelectItem>
-                <SelectItem value="L-shape">L-shape</SelectItem>
-                <SelectItem value="U-shape">U-shape</SelectItem>
-                <SelectItem value="Other">Other</SelectItem>
+                <SelectItem value="Rectangular"><UiText source={"Rectangular"} /></SelectItem>
+                <SelectItem value="L-shape"><UiText source={"L-shape"} /></SelectItem>
+                <SelectItem value="U-shape"><UiText source={"U-shape"} /></SelectItem>
+                <SelectItem value="Other"><UiText source={"Other"} /></SelectItem>
               </SelectContent>
             </Select>
           </Field>
-          <Field id="ext-floors" label="Floors">
+          <Field id="ext-floors" label={translateUi("Floors")}>
             <Input
               id="ext-floors"
               inputMode="numeric"
@@ -366,10 +367,9 @@ export function TradeDetailsFields({
     return (
       <div className={wrapper}>
         <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-orange-glow">
-          New build details
-        </p>
+          <UiText source={"New build details"} /></p>
         <div className="grid gap-4 sm:grid-cols-3">
-          <Field id="nb-size" label="Total size (m²)">
+          <Field id="nb-size" label={translateUi("Total size (m²)")}>
             <Input
               id="nb-size"
               inputMode="decimal"
@@ -379,7 +379,7 @@ export function TradeDetailsFields({
               className="intake-input"
             />
           </Field>
-          <Field id="nb-floors" label="Floors">
+          <Field id="nb-floors" label={translateUi("Floors")}>
             <Input
               id="nb-floors"
               inputMode="numeric"
@@ -389,17 +389,17 @@ export function TradeDetailsFields({
               className="intake-input"
             />
           </Field>
-          <Field id="nb-type" label="Type">
+          <Field id="nb-type" label={translateUi("Type")}>
             <Select
               value={details.newBuildType}
               onValueChange={(v) => update({ newBuildType: v as TradeDetails["newBuildType"] })}
             >
               <SelectTrigger id="nb-type" className="intake-input h-10">
-                <SelectValue placeholder="Select type" />
+                <SelectValue placeholder={translateUi("Select type")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="Single-family">Single-family</SelectItem>
-                <SelectItem value="Multi-family">Multi-family</SelectItem>
+                <SelectItem value="Single-family"><UiText source={"Single-family"} /></SelectItem>
+                <SelectItem value="Multi-family"><UiText source={"Multi-family"} /></SelectItem>
               </SelectContent>
             </Select>
           </Field>
@@ -412,10 +412,9 @@ export function TradeDetailsFields({
     return (
       <div className={wrapper}>
         <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-orange-glow">
-          Bathroom details
-        </p>
+          <UiText source={"Bathroom details"} /></p>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field id="bath-size" label="Size (m²)">
+          <Field id="bath-size" label={translateUi("Size (m²)")}>
             <Input
               id="bath-size"
               inputMode="decimal"
@@ -425,7 +424,7 @@ export function TradeDetailsFields({
               className="intake-input"
             />
           </Field>
-          <Field id="bath-count" label="Number of bathrooms">
+          <Field id="bath-count" label={translateUi("Number of bathrooms")}>
             <Input
               id="bath-count"
               inputMode="numeric"
@@ -444,10 +443,9 @@ export function TradeDetailsFields({
     return (
       <div className={wrapper}>
         <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-orange-glow">
-          Kitchen details
-        </p>
+          <UiText source={"Kitchen details"} /></p>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field id="kit-size" label="Size (m²)">
+          <Field id="kit-size" label={translateUi("Size (m²)")}>
             <Input
               id="kit-size"
               inputMode="decimal"
@@ -457,20 +455,20 @@ export function TradeDetailsFields({
               className="intake-input"
             />
           </Field>
-          <Field id="kit-type" label="Layout type">
+          <Field id="kit-type" label={translateUi("Layout type")}>
             <Select
               value={details.kitchenType}
               onValueChange={(v) => update({ kitchenType: v as TradeDetails["kitchenType"] })}
             >
               <SelectTrigger id="kit-type" className="intake-input h-10">
-                <SelectValue placeholder="Select layout" />
+                <SelectValue placeholder={translateUi("Select layout")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="Straight">Straight</SelectItem>
-                <SelectItem value="L-shape">L-shape</SelectItem>
-                <SelectItem value="U-shape">U-shape</SelectItem>
-                <SelectItem value="Island">Island</SelectItem>
-                <SelectItem value="Other">Other</SelectItem>
+                <SelectItem value="Straight"><UiText source={"Straight"} /></SelectItem>
+                <SelectItem value="L-shape"><UiText source={"L-shape"} /></SelectItem>
+                <SelectItem value="U-shape"><UiText source={"U-shape"} /></SelectItem>
+                <SelectItem value="Island"><UiText source={"Island"} /></SelectItem>
+                <SelectItem value="Other"><UiText source={"Other"} /></SelectItem>
               </SelectContent>
             </Select>
           </Field>

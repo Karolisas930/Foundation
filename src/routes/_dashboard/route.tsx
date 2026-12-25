@@ -1,3 +1,4 @@
+import { UiText, useUiLanguage } from "@/i18n/ui";
 /**
  * _dashboard layout — Supabase auth session gateway.
  *
@@ -71,6 +72,7 @@ export const Route = createFileRoute("/_dashboard")({
 });
 
 function DashboardGate() {
+  useUiLanguage();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   // The gate must re-evaluate after its own role-mismatch redirect: the
@@ -180,8 +182,7 @@ function DashboardGate() {
   if (status !== "authed") {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background text-sm text-muted-foreground">
-        Loading your dashboard…
-      </div>
+        <UiText source={"Loading your dashboard…"} /></div>
     );
   }
 

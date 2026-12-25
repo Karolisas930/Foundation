@@ -1,3 +1,4 @@
+import { translateUi } from "@/i18n/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import { ProfileAppPage } from "@/features/contractor/profile/components/ProfileAppPage";
 import { HomeownerSettingsPage } from "@/features/homeowner/settings/components/HomeownerSettingsPage";
@@ -6,7 +7,7 @@ import { useDashboard } from "@/routes/_dashboard/route";
 export const Route = createFileRoute("/_dashboard/settings")({
   head: () => ({
     meta: [
-      { title: "Settings & Privacy — HANDWERK" },
+      { title: translateUi("Settings & Privacy — HANDWERK") },
       {
         name: "description",
         content: "Manage your account, notifications and privacy preferences.",

@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { Brain, Handshake, type MapPin, Target, TrendingUp } from "lucide-react";
 import type { EcosystemProject, EcosystemProposal } from "@/core/demo-session";
 import { cn } from "@/lib/utils";
@@ -43,6 +44,7 @@ export function AISummaryCard({
   bidCount: number;
   bestMatch: { b: EcosystemProposal; s: number } | null;
 }) {
+  useUiLanguage();
   const avg = bestMatch
     ? Math.round(bestMatch.b.labor + bestMatch.b.materials + bestMatch.b.travel)
     : 0;
@@ -77,11 +79,9 @@ export function AISummaryCard({
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-orange/90">
-              AI smart summary
-            </p>
+              <UiText source={"AI smart summary"} /></p>
             <span className="inline-flex items-center gap-1 rounded-full border border-orange/30 bg-orange/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.18em] text-orange-glow">
-              <span className="live-dot !size-1.5" /> Live
-            </span>
+              <span className="live-dot !size-1.5" /> <UiText source={"Live"} /></span>
           </div>
           <h3 className="mt-1 font-display text-xl font-extrabold leading-tight text-white sm:text-2xl">
             {project.title}
@@ -91,20 +91,20 @@ export function AISummaryCard({
           <div className="mt-4 grid grid-cols-3 gap-2">
             <SummaryStat
               icon={Handshake}
-              label="Bids"
+              label={translateUi("Bids")}
               value={String(bidCount)}
               sub={bidCount ? "incoming" : "waiting"}
             />
             <SummaryStat
               icon={Target}
-              label="Top match"
+              label={translateUi("Top match")}
               value={bestMatch ? `${bestMatch.s}%` : "—"}
               sub={bestMatch?.b.company.split(" ")[0]}
               tone="emerald"
             />
             <SummaryStat
               icon={TrendingUp}
-              label="Best offer"
+              label={translateUi("Best offer")}
               value={avg ? `€${avg.toLocaleString("de-DE")}` : "—"}
               sub={avg ? "all-in" : undefined}
             />

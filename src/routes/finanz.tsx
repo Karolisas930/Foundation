@@ -1,3 +1,4 @@
+import { translateUi } from "@/i18n/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import { FinancialToolsPage } from "@/features/contractor/tools/components/FinancialToolsPage";
 import { AuthGuard } from "@/components/shared/AuthGuard";
@@ -7,7 +8,7 @@ type FinanzSearch = { scan?: string; tab?: "receipts" | "trips" };
 export const Route = createFileRoute("/finanz")({
   head: () => ({
     meta: [
-      { title: "Finanz — Contractor Financial Tools" },
+      { title: translateUi("Finanz — Contractor Financial Tools") },
       {
         name: "description",
         content:

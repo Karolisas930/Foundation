@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { Calendar as CalendarIcon, Euro, FileText, PlusCircle, Radar, X } from "lucide-react";
 import { toast } from "sonner";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
@@ -14,6 +15,7 @@ export function JobRadarSheet({
   open: boolean;
   onOpenChange: (o: boolean) => void;
 }) {
+  useUiLanguage();
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
@@ -21,23 +23,22 @@ export function JobRadarSheet({
         hideClose
         className="flex h-full w-full max-w-2xl flex-col gap-0 border-l border-white/10 bg-[#0f172a] p-0 text-slate-50 sm:w-[92%]"
       >
-        <SheetTitle className="sr-only">Job Radar</SheetTitle>
+        <SheetTitle className="sr-only"><UiText source={"Job Radar"} /></SheetTitle>
         <SheetDescription className="sr-only">
-          Trending jobs and opportunities in your area.
-        </SheetDescription>
+          <UiText source={"Trending jobs and opportunities in your area."} /></SheetDescription>
         <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
           <div className="flex items-center gap-3">
             <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/10">
               <Radar className="h-5 w-5 text-orange-glow" strokeWidth={1.5} />
             </div>
             <div>
-              <p className="text-[15px] font-bold leading-tight text-white">Job Radar</p>
-              <p className="text-xs text-white/55">Trending jobs in your area</p>
+              <p className="text-[15px] font-bold leading-tight text-white"><UiText source={"Job Radar"} /></p>
+              <p className="text-xs text-white/55"><UiText source={"Trending jobs in your area"} /></p>
             </div>
           </div>
           <button
             type="button"
-            aria-label="Close"
+            aria-label={translateUi("Close")}
             onClick={() => onOpenChange(false)}
             className="inline-flex h-9 w-9 items-center justify-center rounded-full text-white/70 hover:bg-white/10 hover:text-white"
           >
@@ -60,6 +61,7 @@ export function QuickFinanceSheet({
   open: boolean;
   onOpenChange: (o: boolean) => void;
 }) {
+  useUiLanguage();
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
@@ -67,10 +69,9 @@ export function QuickFinanceSheet({
         hideClose
         className="flex max-h-[92vh] flex-col gap-0 rounded-t-3xl border-t border-white/10 bg-[#0f172a] p-0 text-slate-50"
       >
-        <SheetTitle className="sr-only">Quick Financial Entry</SheetTitle>
+        <SheetTitle className="sr-only"><UiText source={"Quick Financial Entry"} /></SheetTitle>
         <SheetDescription className="sr-only">
-          Log an off-platform project or invoice for your books.
-        </SheetDescription>
+          <UiText source={"Log an off-platform project or invoice for your books."} /></SheetDescription>
 
         <div className="mx-auto mt-3 h-1.5 w-10 rounded-full bg-white/20" />
 
@@ -81,14 +82,13 @@ export function QuickFinanceSheet({
             </div>
             <div className="min-w-0">
               <p className="text-[15px] font-bold leading-tight text-white">
-                Quick Financial Entry
-              </p>
-              <p className="text-xs text-white/55">Off-platform project or invoice</p>
+                <UiText source={"Quick Financial Entry"} /></p>
+              <p className="text-xs text-white/55"><UiText source={"Off-platform project or invoice"} /></p>
             </div>
           </div>
           <button
             type="button"
-            aria-label="Close"
+            aria-label={translateUi("Close")}
             onClick={() => onOpenChange(false)}
             className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white/70 hover:bg-white/10 hover:text-white"
           >
@@ -108,11 +108,10 @@ export function QuickFinanceSheet({
         >
           <label className="flex flex-col gap-1.5">
             <span className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-white/45">
-              <FileText className="h-3.5 w-3.5" strokeWidth={1.5} /> Description
-            </span>
+              <FileText className="h-3.5 w-3.5" strokeWidth={1.5} /> <UiText source={"Description"} /></span>
             <Input
               required
-              placeholder="e.g. Kitchen renovation — Weber family"
+              placeholder={translateUi("e.g. Kitchen renovation — Weber family")}
               className="border-white/10 bg-white/[0.04] text-white placeholder:text-white/35"
             />
           </label>
@@ -120,8 +119,7 @@ export function QuickFinanceSheet({
           <div className="grid grid-cols-2 gap-3">
             <label className="flex flex-col gap-1.5">
               <span className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-white/45">
-                <Euro className="h-3.5 w-3.5" strokeWidth={1.5} /> Amount
-              </span>
+                <Euro className="h-3.5 w-3.5" strokeWidth={1.5} /> <UiText source={"Amount"} /></span>
               <Input
                 required
                 type="number"
@@ -133,8 +131,7 @@ export function QuickFinanceSheet({
             </label>
             <label className="flex flex-col gap-1.5">
               <span className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-white/45">
-                <CalendarIcon className="h-3.5 w-3.5" strokeWidth={1.5} /> Date
-              </span>
+                <CalendarIcon className="h-3.5 w-3.5" strokeWidth={1.5} /> <UiText source={"Date"} /></span>
               <Input
                 required
                 type="date"
@@ -145,11 +142,10 @@ export function QuickFinanceSheet({
 
           <label className="flex flex-col gap-1.5">
             <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-white/45">
-              Notes
-            </span>
+              <UiText source={"Notes"} /></span>
             <Textarea
               rows={3}
-              placeholder="Materials, hours, VAT class…"
+              placeholder={translateUi("Materials, hours, VAT class…")}
               className="border-white/10 bg-white/[0.04] text-white placeholder:text-white/35"
             />
           </label>
@@ -161,11 +157,9 @@ export function QuickFinanceSheet({
               onClick={() => onOpenChange(false)}
               className="text-white/70 hover:bg-white/10 hover:text-white"
             >
-              Cancel
-            </Button>
+              <UiText source={"Cancel"} /></Button>
             <Button type="submit" variant="default">
-              Save Entry
-            </Button>
+              <UiText source={"Save Entry"} /></Button>
           </div>
         </form>
       </SheetContent>

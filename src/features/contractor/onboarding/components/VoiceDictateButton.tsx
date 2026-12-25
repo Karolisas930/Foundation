@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * VoiceDictateButton — compact mic button for inline dictation.
  *
@@ -65,6 +66,7 @@ export function VoiceDictateButton({
   label = "Dictate",
   lang = "en-US",
 }: Props) {
+  useUiLanguage();
   const [recording, setRecording] = useState(false);
   const [levels, setLevels] = useState<number[]>(() => Array(WAVE_BARS).fill(0.12));
   const recogRef = useRef<SpeechRecognitionInstance | null>(null);
@@ -223,12 +225,11 @@ export function VoiceDictateButton({
           recording && "border-red-400/60 bg-red-500/15 text-red-200 hover:bg-red-500/25",
         )}
         aria-pressed={recording}
-        aria-label={recording ? "Stop dictation" : label}
+        aria-label={recording ? translateUi("Stop dictation") : label}
       >
         {recording ? (
           <>
-            <Square className="size-3.5 fill-current" /> Stop
-          </>
+            <Square className="size-3.5 fill-current" /> <UiText source={"Stop"} /></>
         ) : (
           <>
             <Mic className="size-3.5" /> {label}

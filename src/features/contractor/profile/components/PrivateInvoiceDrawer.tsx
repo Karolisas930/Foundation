@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * PrivateInvoiceDrawer — External Private Client Invoice Generator.
  *
@@ -61,6 +62,7 @@ export function PrivateInvoiceDrawer({
   prefill?: PrivateInvoicePrefill;
   onInvoiced: (record: PrivateInvoiceRecord) => void;
 }) {
+  useUiLanguage();
   const [clientName, setClientName] = useState("");
   const [clientEmail, setClientEmail] = useState("");
   const [laborStr, setLaborStr] = useState("");
@@ -140,12 +142,9 @@ export function PrivateInvoiceDrawer({
           <DrawerHeader className="pb-2">
             <DrawerTitle className="font-display flex items-center gap-2 text-xl text-white">
               <Mail className="size-5 text-orange" />
-              Rechnung an Privatkunden senden
-            </DrawerTitle>
+              <UiText source={"Rechnung an Privatkunden senden"} /></DrawerTitle>
             <DrawerDescription className="text-slate-400">
-              Erstellt eine § 35a-konforme Rechnung, versendet sie automatisch und aktualisiert Ihre
-              Finanzamt-Rücklage in Echtzeit.
-            </DrawerDescription>
+              <UiText source={"Erstellt eine § 35a-konforme Rechnung, versendet sie automatisch und aktualisiert Ihre Finanzamt-Rücklage in Echtzeit."} /></DrawerDescription>
           </DrawerHeader>
 
           <div className="flex-1 space-y-4 overflow-y-auto px-4 pb-2 sm:px-6">
@@ -153,30 +152,26 @@ export function PrivateInvoiceDrawer({
             <div className="flex items-start gap-2 rounded-xl border border-orange/30 bg-orange/[0.08] px-3 py-2.5 text-[12px] leading-snug text-orange-100">
               <Sparkles className="mt-0.5 size-4 shrink-0 text-orange" />
               <p>
-                Tipp: Sagen Sie z.B.{" "}
-                <em>„Rechnung an Thomas, 300 Euro Arbeit, 50 Euro Material“</em> — die Felder werden
-                automatisch ausgefüllt.
-              </p>
+                <UiText source={"Tipp: Sagen Sie z.B."} />{" "}
+                <em><UiText source={"„Rechnung an Thomas, 300 Euro Arbeit, 50 Euro Material“"} /></em> <UiText source={"— die Felder werden automatisch ausgefüllt."} /></p>
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <label className="block">
                 <span className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                  <User className="size-3.5" /> Kundenname
-                </span>
+                  <User className="size-3.5" /> <UiText source={"Kundenname"} /></span>
                 <input
                   type="text"
                   value={clientName}
                   onChange={(e) => setClientName(e.target.value)}
-                  placeholder="z.B. Thomas Müller"
+                  placeholder={translateUi("z.B. Thomas Müller")}
                   className={glassInput}
                   autoComplete="off"
                 />
               </label>
               <label className="block">
                 <span className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                  <Mail className="size-3.5" /> Kunden-E-Mail
-                </span>
+                  <Mail className="size-3.5" /> <UiText source={"Kunden-E-Mail"} /></span>
                 <input
                   type="email"
                   value={clientEmail}
@@ -192,8 +187,7 @@ export function PrivateInvoiceDrawer({
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <label className="block">
                 <span className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                  <Hammer className="size-3.5 text-orange" /> Arbeitslohn (€)
-                </span>
+                  <Hammer className="size-3.5 text-orange" /> <UiText source={"Arbeitslohn (€)"} /></span>
                 <div className="relative">
                   <input
                     type="text"
@@ -206,13 +200,11 @@ export function PrivateInvoiceDrawer({
                   <Euro className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
                 </div>
                 <span className="mt-1 block text-[10px] text-slate-500">
-                  § 35a EStG absetzbar · fließt in Finanzamt-Rücklage
-                </span>
+                  <UiText source={"§ 35a EStG absetzbar · fließt in Finanzamt-Rücklage"} /></span>
               </label>
               <label className="block">
                 <span className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                  <Package className="size-3.5 text-orange" /> Materialkosten (€)
-                </span>
+                  <Package className="size-3.5 text-orange" /> <UiText source={"Materialkosten (€)"} /></span>
                 <div className="relative">
                   <input
                     type="text"
@@ -231,22 +223,21 @@ export function PrivateInvoiceDrawer({
             <div className="rounded-2xl border border-white/10 bg-white/[0.05] p-4 backdrop-blur">
               <div className="grid grid-cols-3 gap-2 text-center text-xs">
                 <div>
-                  <div className="text-[10px] uppercase tracking-wider text-slate-400">Arbeit</div>
+                  <div className="text-[10px] uppercase tracking-wider text-slate-400"><UiText source={"Arbeit"} /></div>
                   <div className="mt-0.5 font-semibold text-white">{fmtEUR(labor)}</div>
                 </div>
                 <div>
                   <div className="text-[10px] uppercase tracking-wider text-slate-400">
-                    Material
-                  </div>
+                    <UiText source={"Material"} /></div>
                   <div className="mt-0.5 font-semibold text-white">{fmtEUR(material)}</div>
                 </div>
                 <div>
-                  <div className="text-[10px] uppercase tracking-wider text-slate-400">Gesamt</div>
+                  <div className="text-[10px] uppercase tracking-wider text-slate-400"><UiText source={"Gesamt"} /></div>
                   <div className="mt-0.5 font-bold text-orange">{fmtEUR(total)}</div>
                 </div>
               </div>
               <div className="mt-3 flex items-center justify-between rounded-xl border border-emerald-400/20 bg-emerald-500/[0.08] px-3 py-2 text-[12px]">
-                <span className="text-emerald-100">30% Finanzamt-Rücklage (Arbeit)</span>
+                <span className="text-emerald-100"><UiText source={"30% Finanzamt-Rücklage (Arbeit)"} /></span>
                 <span className="font-bold text-emerald-300">+ {fmtEUR(reserveDelta)}</span>
               </div>
 
@@ -255,11 +246,10 @@ export function PrivateInvoiceDrawer({
                 <div className="flex items-center justify-between">
                   <span
                     className="flex items-center gap-1.5 text-emerald-100"
-                    title="Premium Handwerker Start-Aktion: Als Erstpartner nutzen Sie unser Netzwerk die ersten Monate völlig kostenlos!"
+                    title={translateUi("Premium Handwerker Start-Aktion: Als Erstpartner nutzen Sie unser Netzwerk die ersten Monate völlig kostenlos!")}
                   >
-                    Plattform-Gebühr (Founders 0%)
-                    <span
-                      aria-label="Premium Handwerker Start-Aktion: Als Erstpartner nutzen Sie unser Netzwerk die ersten Monate völlig kostenlos!"
+                    <UiText source={"Plattform-Gebühr (Founders 0%)"} /><span
+                      aria-label={translateUi("Premium Handwerker Start-Aktion: Als Erstpartner nutzen Sie unser Netzwerk die ersten Monate völlig kostenlos!")}
                       className="grid size-4 place-items-center rounded-full border border-emerald-400/40 bg-emerald-500/10 text-[9px] font-bold text-emerald-200"
                     >
                       i
@@ -270,8 +260,7 @@ export function PrivateInvoiceDrawer({
                   </span>
                 </div>
                 <div className="mt-0.5 text-[10px] text-emerald-200/70">
-                  Provisional · normal 7% waived during launch window
-                </div>
+                  <UiText source={"Provisional · normal 7% waived during launch window"} /></div>
               </div>
             </div>
           </div>
@@ -285,13 +274,11 @@ export function PrivateInvoiceDrawer({
               {sending ? (
                 <>
                   <Loader2 className="mr-2 size-5 animate-spin" />
-                  Wird versendet…
-                </>
+                  <UiText source={"Wird versendet…"} /></>
               ) : (
                 <>
                   <Send className="mr-2 size-5" />
-                  Rechnung senden
-                </>
+                  <UiText source={"Rechnung senden"} /></>
               )}
             </Button>
           </DrawerFooter>

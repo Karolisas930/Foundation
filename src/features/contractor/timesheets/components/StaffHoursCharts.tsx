@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * StaffBarChart and WeeklyBarChart — the two simple bar charts shown in the
  * Hours Overview section on the Staff Hours page.
@@ -10,17 +11,17 @@ export function StaffBarChart({
   data: { name: string; approved: number; all: number }[];
   highlight: "approved" | "all";
 }) {
+  useUiLanguage();
   const max = Math.max(1, ...data.map((d) => Math.max(d.approved, d.all)));
   return (
     <div className="rounded-lg border border-white/10 bg-white/[0.03] p-4">
       <div className="mb-3 flex items-baseline justify-between">
         <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-300">
-          Hours per staff · this month
-        </h3>
-        <span className="text-[10px] text-slate-500">{data.length} staff</span>
+          <UiText source={"Hours per staff · this month"} /></h3>
+        <span className="text-[10px] text-slate-500">{data.length}  <UiText source={"staff"} /></span>
       </div>
       {data.length === 0 ? (
-        <div className="py-6 text-center text-sm text-slate-500">No hours logged this month.</div>
+        <div className="py-6 text-center text-sm text-slate-500"><UiText source={"No hours logged this month."} /></div>
       ) : (
         <div className="space-y-3">
           {data.map((d) => {
@@ -51,11 +52,9 @@ export function StaffBarChart({
           })}
           <div className="flex items-center gap-4 pt-2 text-[10px] text-slate-400">
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-emerald-400/80" /> Approved
-            </span>
+              <span className="h-2 w-2 rounded-full bg-emerald-400/80" /> <UiText source={"Approved"} /></span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-amber-400/50" /> Pending / rejected
-            </span>
+              <span className="h-2 w-2 rounded-full bg-amber-400/50" /> <UiText source={"Pending / rejected"} /></span>
           </div>
         </div>
       )}
@@ -70,6 +69,7 @@ export function WeeklyBarChart({
   data: { key: string; approved: number; all: number }[];
   highlight: "approved" | "all";
 }) {
+  useUiLanguage();
   const max = Math.max(1, ...data.map((d) => Math.max(d.approved, d.all)));
   const fmt = (iso: string) => {
     const d = new Date(iso);
@@ -79,10 +79,9 @@ export function WeeklyBarChart({
     <div className="rounded-lg border border-white/10 bg-white/[0.03] p-4">
       <div className="mb-3 flex items-baseline justify-between">
         <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-300">
-          Hours per week · last 6 weeks
-        </h3>
+          <UiText source={"Hours per week · last 6 weeks"} /></h3>
         <span className="text-[10px] text-slate-500">
-          {highlight === "approved" ? "Approved" : "All logged"}
+          {highlight === "approved" ? translateUi("Approved") : translateUi("All logged")}
         </span>
       </div>
       <div className="flex h-40 items-end gap-2">

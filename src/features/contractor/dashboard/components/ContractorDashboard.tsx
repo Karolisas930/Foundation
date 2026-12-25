@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * ContractorDashboard — Home for signed-in Handwerker.
  *
@@ -39,6 +40,7 @@ import { MiniRadar } from "./MiniRadar";
 import { RecentActivity } from "./RecentActivity";
 
 export function ContractorDashboard() {
+  useUiLanguage();
   const [diaryOpen, setDiaryOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [voiceOpen, setVoiceOpen] = useState(false);
@@ -94,8 +96,7 @@ export function ContractorDashboard() {
       <header className="mb-5 flex items-end justify-between gap-3">
         <div className="min-w-0">
           <p className="text-[11px] font-semibold uppercase tracking-widest text-orange">
-            Dashboard
-          </p>
+            <UiText source={"Dashboard"} /></p>
           <h1 className="mt-1 font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
             {greet}, {firstName}
           </h1>
@@ -111,46 +112,45 @@ export function ContractorDashboard() {
           to="/contractor/profile"
           className="hidden shrink-0 rounded-full border border-white/10 px-3 py-1.5 text-[11px] font-semibold text-white/80 hover:border-orange/40 hover:text-orange sm:inline-flex"
         >
-          My profile
-        </Link>
+          <UiText source={"My profile"} /></Link>
       </header>
 
       {/* Metrics */}
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <MetricCard
-          label="Revenue · month"
+          label={translateUi("Revenue · month")}
           value={eur(revenueMonth)}
-          hint={revenueMonth > 0 ? "Paid invoices, this month" : "No paid invoices yet"}
+          hint={revenueMonth > 0 ? translateUi("Paid invoices, this month") : translateUi("No paid invoices yet")}
           Icon={Euro}
           tint="emerald"
         />
         <MetricCard
-          label="Outstanding"
+          label={translateUi("Outstanding")}
           value={eur(outstanding)}
-          hint={outstandingCount > 0 ? `${outstandingCount} awaiting payment` : "Nothing overdue"}
+          hint={outstandingCount > 0 ? `${outstandingCount} awaiting payment` : translateUi("Nothing overdue")}
           Icon={FileWarning}
           tint="orange"
         />
         <MetricCard
-          label="Active jobs"
+          label={translateUi("Active jobs")}
           value={String(activeJobs)}
           hint={`${openJobs} open · region`}
           Icon={Hammer}
           tint="sky"
         />
         <MetricCard
-          label="KM logged"
+          label={translateUi("KM logged")}
           value={`${kmLogged} km`}
-          hint="This month"
+          hint={translateUi("This month")}
           Icon={Gauge}
           tint="violet"
         />
       </section>
 
       <Link to="/contractor/daily-log" className="mt-4 flex items-center justify-between gap-3 border-y border-border py-3 text-sm text-foreground">
-        <span>Staff expenses · month</span>
+        <span><UiText source={"Staff expenses · month"} /></span>
         <span className="flex items-center gap-2 font-semibold">
-          {staffExpenses.isError ? "Unavailable" : staffExpenses.isFetching ? "Loading…" : eur(staffExpenseMonth)}
+          {staffExpenses.isError ? translateUi("Unavailable") : staffExpenses.isFetching ? "Loading…" : eur(staffExpenseMonth)}
           <ArrowUpRight className="h-4 w-4" />
         </span>
       </Link>
@@ -171,15 +171,11 @@ export function ContractorDashboard() {
           </span>
           <div className="relative min-w-0 flex-1">
             <p className="text-[11px] font-semibold uppercase tracking-widest text-orange/90">
-              On-site workflow
-            </p>
+              <UiText source={"On-site workflow"} /></p>
             <p className="mt-0.5 font-display text-lg font-extrabold text-white">
-              Site Diary &amp; Job Tools
-            </p>
+              <UiText source={"Site Diary &amp; Job Tools"} /></p>
             <p className="mt-0.5 truncate text-[12px] text-white/65">
-              Before/after photos · voice notes · receipts · customer sign-off — all linked to the
-              job.
-            </p>
+              <UiText source={"Before/after photos · voice notes · receipts · customer sign-off — all linked to the job."} /></p>
           </div>
           <ArrowUpRight className="relative h-5 w-5 text-white/80 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
         </button>
@@ -189,22 +185,21 @@ export function ContractorDashboard() {
       <section className="mt-6">
         <div className="mb-2 flex items-center justify-between">
           <h2 className="text-[11px] font-semibold uppercase tracking-widest text-white/55">
-            Quick actions
-          </h2>
+            <UiText source={"Quick actions"} /></h2>
         </div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <BigVoiceCTA onClick={() => setVoiceOpen(true)} />
           <QuickAction
             to="/finanz"
             search={{ tab: "receipts", scan: "1" }}
-            label="Scan Receipt"
+            label={translateUi("Scan Receipt")}
             Icon={ScanLine}
           />
-          <QuickAction to="/finanz" search={{ tab: "trips" }} label="Log Trip" Icon={RouteIcon} />
-          <QuickAction onClick={() => setDiaryOpen(true)} label="Site Diary" Icon={ClipboardList} />
+          <QuickAction to="/finanz" search={{ tab: "trips" }} label={translateUi("Log Trip")} Icon={RouteIcon} />
+          <QuickAction onClick={() => setDiaryOpen(true)} label={translateUi("Site Diary")} Icon={ClipboardList} />
           <QuickAction
             onClick={() => setHelpOpen(true)}
-            label="Post Help Request"
+            label={translateUi("Post Help Request")}
             Icon={Handshake}
           />
         </div>

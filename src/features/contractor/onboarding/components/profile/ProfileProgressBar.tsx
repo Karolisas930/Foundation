@@ -1,3 +1,4 @@
+import { UiText, useUiLanguage } from "@/i18n/ui";
 /**
  * ProfileProgressBar — sticky in-section progress bar with anchor links
  * to each profile sub-section. Mirrors the handyman onboarding form's
@@ -19,6 +20,7 @@ interface ProfileProgressBarProps {
 }
 
 export function ProfileProgressBar({ sections }: ProfileProgressBarProps) {
+  useUiLanguage();
   const [active, setActive] = useState<string>(sections[0]?.id ?? "");
 
   useEffect(() => {
@@ -50,8 +52,7 @@ export function ProfileProgressBar({ sections }: ProfileProgressBarProps) {
     <div className="sticky top-2 z-30 -mx-2 mb-5 rounded-2xl border border-white/10 bg-[#0f172a]/85 p-3 shadow-xl backdrop-blur-md sm:mx-0 sm:p-4">
       <div className="flex items-center justify-between gap-3">
         <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-orange-glow">
-          Profile completion
-        </p>
+          <UiText source={"Profile completion"} /></p>
         <span className="text-xs font-semibold text-slate-200">
           {completed} / {sections.length} · {percent}%
         </span>

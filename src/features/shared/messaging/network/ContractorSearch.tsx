@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -14,6 +15,7 @@ type Contractor = {
 };
 
 export function ContractorSearch() {
+  useUiLanguage();
   const searchFn = useServerFn(searchContractors);
   const startFn = useServerFn(startNetworkThread);
   const navigate = useNavigate();
@@ -52,20 +54,20 @@ export function ContractorSearch() {
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Name or company"
+          placeholder={translateUi("Name or company")}
           className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
         />
         <div className="flex gap-2">
           <input
             value={city}
             onChange={(e) => setCity(e.target.value)}
-            placeholder="City"
+            placeholder={translateUi("City")}
             className="flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm"
           />
           <input
             value={trade}
             onChange={(e) => setTrade(e.target.value)}
-            placeholder="Trade (e.g. Elektriker)"
+            placeholder={translateUi("Trade (e.g. Elektriker)")}
             className="flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm"
           />
         </div>
@@ -73,14 +75,13 @@ export function ContractorSearch() {
           type="submit"
           className="w-full rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
         >
-          Search trade network
-        </button>
+          <UiText source={"Search trade network"} /></button>
       </form>
 
       <div className="space-y-1">
-        {query.isFetching && <p className="text-xs text-muted-foreground">Searching…</p>}
+        {query.isFetching && <p className="text-xs text-muted-foreground"><UiText source={"Searching…"} /></p>}
         {query.data?.results?.length === 0 && (
-          <p className="text-xs text-muted-foreground">No contractors matched.</p>
+          <p className="text-xs text-muted-foreground"><UiText source={"No contractors matched."} /></p>
         )}
         {(query.data?.results as Contractor[] | undefined)?.map((c) => (
           <div
@@ -102,8 +103,7 @@ export function ContractorSearch() {
               disabled={start.isPending}
               className="rounded-md bg-secondary px-2 py-1 text-xs font-medium text-secondary-foreground hover:bg-secondary/80"
             >
-              Message
-            </button>
+              <UiText source={"Message"} /></button>
           </div>
         ))}
       </div>

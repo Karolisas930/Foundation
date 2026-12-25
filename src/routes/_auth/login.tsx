@@ -1,3 +1,4 @@
+import { translateUi } from "@/i18n/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import { AuthPageBody } from "@/features/auth/route/AuthPageBody";
 import type { Mode } from "@/features/auth/route/types";
@@ -12,7 +13,7 @@ export const Route = createFileRoute("/_auth/login")({
   }),
   head: () => ({
     meta: [
-      { title: "Sign in — HANDWERK" },
+      { title: translateUi("Sign in — HANDWERK") },
       { name: "description", content: "Sign in to your HANDWERK account." },
     ],
   }),

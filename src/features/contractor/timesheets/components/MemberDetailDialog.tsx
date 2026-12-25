@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * MemberDetailDialog — drill-down modal showing per-staff totals, by-job
  * breakdown, by-week / by-month lists, and the full entries table with
@@ -50,6 +51,7 @@ export function MemberDetailDialog({
   onUpdateStatus: (ids: string[] | string, status: Status) => void;
   onEditRow?: (row: HoursRow) => void;
 }) {
+  useUiLanguage();
   const stats = useMemo(() => {
     const now = new Date();
     const weekStart = startOfWeek(now);
@@ -148,8 +150,7 @@ export function MemberDetailDialog({
             className="inline-flex w-fit items-center gap-1.5 rounded-md text-xs font-medium text-slate-400 transition-colors hover:text-white focus:outline-none focus:ring-2 focus:ring-orange-400/40"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Back to all staff
-          </button>
+            <UiText source={"Back to all staff"} /></button>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <span className="grid h-11 w-11 flex-none place-items-center rounded-full bg-orange-500/15 text-base font-semibold text-orange-300">
@@ -158,15 +159,14 @@ export function MemberDetailDialog({
               <div>
                 <DialogTitle className="text-xl font-semibold text-white">{memberName}</DialogTitle>
                 <DialogDescription className="text-slate-400">
-                  {stats.entryCount} {stats.entryCount === 1 ? "entry" : "entries"} logged
+                  {stats.entryCount} {stats.entryCount === 1 ? translateUi("entry") : translateUi("entries")} <UiText source={"logged"} />{" · "}
+                  <span className="text-emerald-300">{stats.approvedCount}  <UiText source={"approved"} /></span>
                   {" · "}
-                  <span className="text-emerald-300">{stats.approvedCount} approved</span>
-                  {" · "}
-                  <span className="text-amber-300">{stats.pendingCount} pending</span>
+                  <span className="text-amber-300">{stats.pendingCount}  <UiText source={"pending"} /></span>
                   {stats.rejectedCount > 0 ? (
                     <>
                       {" · "}
-                      <span className="text-rose-300">{stats.rejectedCount} rejected</span>
+                      <span className="text-rose-300">{stats.rejectedCount}  <UiText source={"rejected"} /></span>
                     </>
                   ) : null}
                 </DialogDescription>
@@ -181,7 +181,7 @@ export function MemberDetailDialog({
                   className="gap-1 bg-emerald-500/20 text-emerald-200 hover:bg-emerald-500/30 border border-emerald-400/30"
                 >
                   <Check className="h-3.5 w-3.5" />
-                  Approve all ({pendingIds.length})
+                  <UiText source={"Approve all ("} />{pendingIds.length})
                 </Button>
               )}
               <Button
@@ -193,21 +193,20 @@ export function MemberDetailDialog({
                 className="gap-2"
               >
                 <Download className="h-4 w-4" />
-                Export CSV
-              </Button>
+                <UiText source={"Export CSV"} /></Button>
             </div>
           </div>
         </DialogHeader>
 
         {/* Stat cards */}
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <MiniStat label="Approved total" value={`${stats.approvedTotal} h`} accent="emerald" />
-          <MiniStat label="This month" value={`${stats.month} h`} />
-          <MiniStat label="This week" value={`${stats.week} h`} />
+          <MiniStat label={translateUi("Approved total")} value={`${stats.approvedTotal} h`} accent="emerald" />
+          <MiniStat label={translateUi("This month")} value={`${stats.month} h`} />
+          <MiniStat label={translateUi("This week")} value={`${stats.week} h`} />
           <MiniStat
-            label="Avg per day"
+            label={translateUi("Avg per day")}
             value={`${stats.avgPerDay} h`}
-            hint="Days with logged work"
+            hint={translateUi("Days with logged work")}
           />
         </div>
 
@@ -215,11 +214,10 @@ export function MemberDetailDialog({
         <div className="mt-6">
           <h3 className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-400">
             <Briefcase className="h-3.5 w-3.5" />
-            Hours by job
-          </h3>
+            <UiText source={"Hours by job"} /></h3>
           <div className="rounded-lg border border-white/10 bg-white/[0.03] p-3">
             {stats.jobs.length === 0 ? (
-              <div className="py-4 text-center text-sm text-slate-500">No entries yet.</div>
+              <div className="py-4 text-center text-sm text-slate-500"><UiText source={"No entries yet."} /></div>
             ) : (
               <div className="space-y-2.5">
                 {stats.jobs.map((j) => {
@@ -247,11 +245,10 @@ export function MemberDetailDialog({
         {/* By month */}
         <div className="mt-6">
           <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
-            Hours by month
-          </h3>
+            <UiText source={"Hours by month"} /></h3>
           <div className="rounded-lg border border-white/10 bg-white/[0.03]">
             {stats.months.length === 0 ? (
-              <div className="px-4 py-6 text-center text-sm text-slate-500">No entries yet.</div>
+              <div className="px-4 py-6 text-center text-sm text-slate-500"><UiText source={"No entries yet."} /></div>
             ) : (
               stats.months.map((m) => (
                 <div
@@ -269,11 +266,10 @@ export function MemberDetailDialog({
         {/* By week */}
         <div className="mt-5">
           <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
-            Hours by week
-          </h3>
+            <UiText source={"Hours by week"} /></h3>
           <div className="rounded-lg border border-white/10 bg-white/[0.03]">
             {stats.weeks.length === 0 ? (
-              <div className="px-4 py-6 text-center text-sm text-slate-500">No entries yet.</div>
+              <div className="px-4 py-6 text-center text-sm text-slate-500"><UiText source={"No entries yet."} /></div>
             ) : (
               stats.weeks.map((w) => (
                 <div
@@ -291,25 +287,23 @@ export function MemberDetailDialog({
         {/* Entries list */}
         <div className="mt-5">
           <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
-            All entries
-          </h3>
+            <UiText source={"All entries"} /></h3>
           <div className="overflow-hidden rounded-lg border border-white/10">
             <Table>
               <TableHeader>
                 <TableRow className="border-white/10 hover:bg-transparent">
-                  <TableHead className="text-slate-300">Date</TableHead>
-                  <TableHead className="text-right text-slate-300">Hours</TableHead>
-                  <TableHead className="text-slate-300">Notes</TableHead>
-                  <TableHead className="text-slate-300">Status</TableHead>
-                  <TableHead className="text-right text-slate-300">Actions</TableHead>
+                  <TableHead className="text-slate-300"><UiText source={"Date"} /></TableHead>
+                  <TableHead className="text-right text-slate-300"><UiText source={"Hours"} /></TableHead>
+                  <TableHead className="text-slate-300"><UiText source={"Notes"} /></TableHead>
+                  <TableHead className="text-slate-300"><UiText source={"Status"} /></TableHead>
+                  <TableHead className="text-right text-slate-300"><UiText source={"Actions"} /></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {entries.length === 0 ? (
                   <TableRow className="border-white/5 hover:bg-transparent">
                     <TableCell colSpan={5} className="py-6 text-center text-sm text-slate-500">
-                      No entries yet.
-                    </TableCell>
+                      <UiText source={"No entries yet."} /></TableCell>
                   </TableRow>
                 ) : (
                   entries.map((r) => (
@@ -346,8 +340,7 @@ export function MemberDetailDialog({
         <div className="mt-6 flex justify-end">
           <Button type="button" variant="outline" onClick={onBack} className="gap-2">
             <ArrowLeft className="h-4 w-4" />
-            Back
-          </Button>
+            <UiText source={"Back"} /></Button>
         </div>
       </DialogContent>
     </Dialog>

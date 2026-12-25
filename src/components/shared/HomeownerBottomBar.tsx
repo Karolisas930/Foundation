@@ -1,3 +1,4 @@
+import { translateUi, useUiLanguage } from "@/i18n/ui";
 
 /**
  * HomeownerBottomBar — replaces the contractor's multi-tab BottomBar for
@@ -10,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { useUnreadNotifications } from "@/features/shared/notifications/hooks/useUnreadNotifications";
 
 export function HomeownerBottomBar() {
+  useUiLanguage();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { count: unreadCount } = useUnreadNotifications();
   const active = pathname === "/messages";
@@ -21,7 +23,7 @@ export function HomeownerBottomBar() {
     >
       <Link
         to="/messages"
-        aria-label="Messages"
+        aria-label={translateUi("Messages")}
         aria-current={active ? "page" : undefined}
         className={cn(
           "relative flex h-16 w-16 items-center justify-center rounded-full",

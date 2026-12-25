@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { Link } from "@tanstack/react-router";
 import { Home, Hammer, Briefcase, Compass, ArrowRight } from "lucide-react";
 import { TopBar } from "@/components/shared/TopBar";
@@ -15,26 +16,26 @@ type Choice = {
 const CHOICES: Choice[] = [
   {
     sector: "homeowner",
-    title: "I have a project",
+    get title() { return translateUi("I have a project"); },
     blurb: "Post a job and get matched with local trades.",
     icon: Home,
   },
   {
     sector: "handyman",
-    title: "I'm a trade pro",
+    get title() { return translateUi("I'm a trade pro"); },
     blurb: "Find work nearby, no phone-tag, free to join.",
     icon: Hammer,
   },
   {
     sector: "business",
-    title: "I run a business",
+    get title() { return translateUi("I run a business"); },
     blurb: "Manage teams, projects, and pipelines.",
     icon: Briefcase,
     comingSoon: true,
   },
   {
     sector: "architect",
-    title: "I'm an architect",
+    get title() { return translateUi("I'm an architect"); },
     blurb: "Coordinate trades across BW projects.",
     icon: Compass,
     comingSoon: true,
@@ -49,6 +50,7 @@ const activeCardClass = "hover:border-orange/40 hover:bg-white/[0.07]";
 const disabledCardClass = "opacity-60 cursor-not-allowed grayscale";
 
 function ChoiceCard({ choice }: { choice: Choice }) {
+  useUiLanguage();
   const { sector, title, blurb, icon: Icon, comingSoon } = choice;
   const content = (
     <>
@@ -70,8 +72,7 @@ function ChoiceCard({ choice }: { choice: Choice }) {
               variant="outline"
               className="border-white/10 bg-white/[0.06] text-[10px] font-semibold uppercase tracking-wide text-white/70"
             >
-              Coming soon
-            </Badge>
+              <UiText source={"Coming soon"} /></Badge>
           ) : (
             <ArrowRight className="size-4 text-white/40 transition group-hover:translate-x-0.5 group-hover:text-orange" />
           )}
@@ -95,7 +96,7 @@ function ChoiceCard({ choice }: { choice: Choice }) {
             sideOffset={8}
             className="border border-white/10 bg-navy-ink text-white"
           >
-            <p className="text-xs">Coming soon — this role is not yet available.</p>
+            <p className="text-xs"><UiText source={"Coming soon — this role is not yet available."} /></p>
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>
@@ -114,6 +115,7 @@ function ChoiceCard({ choice }: { choice: Choice }) {
 }
 
 export function OnboardingChooser() {
+  useUiLanguage();
   return (
     <div className="relative min-h-screen overflow-hidden bg-navy-ink text-white/90">
       <div aria-hidden className="absolute inset-0 blueprint-grid" />
@@ -127,11 +129,9 @@ export function OnboardingChooser() {
       <main className="relative z-10 mx-auto max-w-3xl px-5 py-12 sm:py-16">
         <header className="mb-8 text-center">
           <h1 className="font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-            How do you want to start?
-          </h1>
+            <UiText source={"How do you want to start?"} /></h1>
           <p className="mt-3 text-sm text-white/65 sm:text-base">
-            Pick your role — you can change it later.
-          </p>
+            <UiText source={"Pick your role — you can change it later."} /></p>
         </header>
 
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -143,10 +143,9 @@ export function OnboardingChooser() {
         </ul>
 
         <p className="mt-8 text-center text-sm text-white/55">
-          Already have an account?{" "}
+          <UiText source={"Already have an account?"} />{" "}
           <Link to="/login" className="font-semibold text-orange hover:text-orange-glow">
-            Sign in
-          </Link>
+            <UiText source={"Sign in"} /></Link>
         </p>
       </main>
     </div>

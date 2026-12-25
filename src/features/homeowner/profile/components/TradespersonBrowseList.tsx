@@ -1,3 +1,4 @@
+import { UiText, useUiLanguage } from "@/i18n/ui";
 /**
  * Queries public profiles via listPublicProfiles (safe columns only, no
  * auth required) and renders them as cards linking to /p/:profileId —
@@ -11,6 +12,7 @@ import { Building2, MapPin } from "lucide-react";
 import { listPublicProfiles, type PublicProfile } from "@/lib/privacy-gate.functions";
 
 export function TradespersonBrowseList({ search }: { search: string }) {
+  useUiLanguage();
   const listPublicProfilesFn = useServerFn(listPublicProfiles);
   const [debouncedSearch, setDebouncedSearch] = useState(search);
 
@@ -25,15 +27,13 @@ export function TradespersonBrowseList({ search }: { search: string }) {
   });
 
   if (isLoading) {
-    return <p className="text-sm text-slate-400">Loading tradespeople…</p>;
+    return <p className="text-sm text-slate-400"><UiText source={"Loading tradespeople…"} /></p>;
   }
 
   if (!profiles?.length) {
     return (
       <p className="rounded-xl border border-slate-800 bg-slate-900/40 p-4 text-sm text-slate-400">
-        No tradespeople found{debouncedSearch ? ` for "${debouncedSearch}"` : ""}. Try a different
-        trade or city.
-      </p>
+        <UiText source={"No tradespeople found"} />{debouncedSearch ? ` for "${debouncedSearch}"` : ""}<UiText source={". Try a different trade or city."} /></p>
     );
   }
 

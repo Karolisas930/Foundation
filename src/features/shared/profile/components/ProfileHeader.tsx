@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * ProfileHeader — premium profile hero for the Trade Professional page.
  * Themed to match the homepage + homeowner intake (dark navy + orange).
@@ -35,6 +36,7 @@ export interface ProfileHeaderProps {
 }
 
 export function ProfileHeader(p: ProfileHeaderProps) {
+  useUiLanguage();
   const { t } = useTranslation();
   const coverInput = useRef<HTMLInputElement>(null);
   const avatarInput = useRef<HTMLInputElement>(null);
@@ -103,8 +105,7 @@ export function ProfileHeader(p: ProfileHeaderProps) {
                   className="absolute left-1/2 top-1/2 inline-flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-full border border-white/20 bg-white/[0.10] px-4 py-2 text-xs font-semibold text-white backdrop-blur transition hover:bg-white/[0.18] sm:text-sm"
                 >
                   <Camera className="size-4" />
-                  Upload Company Logo
-                </button>
+                  <UiText source={"Upload Company Logo"} /></button>
               )}
             </>
           )}
@@ -117,8 +118,7 @@ export function ProfileHeader(p: ProfileHeaderProps) {
               className="btn-glow btn-glow-hover absolute -bottom-5 right-4 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold"
             >
               <Save className="size-4" />
-              Save Changes
-            </button>
+              <UiText source={"Save Changes"} /></button>
           )}
         </div>
 
@@ -127,10 +127,10 @@ export function ProfileHeader(p: ProfileHeaderProps) {
           {p.readOnly ? (
             <div
               className="grid size-20 place-items-center overflow-hidden rounded-full bg-white/[0.08] text-white shadow-lg ring-4 ring-background sm:size-24"
-              aria-label="Profile picture"
+              aria-label={translateUi("Profile picture")}
             >
               {p.avatar ? (
-                <img src={p.avatar} alt="Avatar" className="size-full object-cover" />
+                <img src={p.avatar} alt={translateUi("Avatar")} className="size-full object-cover" />
               ) : (
                 <span className="text-xl font-bold tracking-wide">{initials(p.fullName)}</span>
               )}
@@ -144,7 +144,7 @@ export function ProfileHeader(p: ProfileHeaderProps) {
                 aria-label={t("profile.uploadPhoto", "Upload profile picture")}
               >
                 {p.avatar ? (
-                  <img src={p.avatar} alt="Avatar" className="size-full object-cover" />
+                  <img src={p.avatar} alt={translateUi("Avatar")} className="size-full object-cover" />
                 ) : (
                   <span className="text-xl font-bold tracking-wide">{initials(p.fullName)}</span>
                 )}
@@ -168,7 +168,7 @@ export function ProfileHeader(p: ProfileHeaderProps) {
             {p.fullName}
           </h1>
           {p.verified && (
-            <CheckCircle2 className="size-4 text-orange-glow/80" aria-label="Verified" />
+            <CheckCircle2 className="size-4 text-orange-glow/80" aria-label={translateUi("Verified")} />
           )}
           {p.verified && (
             <span
@@ -191,7 +191,7 @@ export function ProfileHeader(p: ProfileHeaderProps) {
             {p.city && p.radiusKm > 0 && <span className="mx-2 text-white/25">•</span>}
             {p.radiusKm > 0 && (
               <span className="text-white/90">
-                🚗 {t("profile.serviceRadiusLabel", "Service radius:")} <span className="font-semibold">{p.radiusKm} km</span>
+                🚗 {t("profile.serviceRadiusLabel", "Service radius:")} <span className="font-semibold">{p.radiusKm}  <UiText source={"km"} /></span>
               </span>
             )}
           </p>

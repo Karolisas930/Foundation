@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { deleteVerificationDoc, uploadVerificationDoc } from "@/lib/verification-docs";
@@ -25,6 +26,7 @@ export function UploadModal({
   helper: string;
   accept: string;
 }) {
+  useUiLanguage();
   const kind = DOC_KIND[storageKey] ?? "other";
   const [existing, setExisting] = useState<Awaited<ReturnType<typeof loadLatestDoc>>>(null);
   const [file, setFile] = useState<File | null>(null);
@@ -53,7 +55,7 @@ export function UploadModal({
       // Private storage: Cloudflare R2 under private/verification/<user>/, via an authenticated route.
       await uploadVerificationDoc(file, kind);
       notifyBusinessSettingsChanged();
-      toast.success("Document uploaded", { description: "We'll review it shortly." });
+      toast.success("Document uploaded", { description: translateUi("We'll review it shortly.") });
       onOpenChange(false);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Upload failed");
@@ -99,7 +101,7 @@ export function UploadModal({
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold text-white">{existing.name}</p>
                 <p className="text-[11px] text-white/50">
-                  {(existing.size / 1024).toFixed(0)} KB · uploaded{" "}
+                  {(existing.size / 1024).toFixed(0)}  <UiText source={"KB · uploaded"} />{" "}
                   {new Date(existing.uploadedAt).toLocaleDateString()}
                 </p>
               </div>
@@ -135,8 +137,7 @@ export function UploadModal({
               onClick={remove}
               className="text-white/60 hover:bg-white/10 hover:text-white"
             >
-              Remove
-            </Button>
+              <UiText source={"Remove"} /></Button>
           ) : (
             <span />
           )}
@@ -147,10 +148,9 @@ export function UploadModal({
               onClick={() => onOpenChange(false)}
               className="text-white/70 hover:bg-white/10 hover:text-white"
             >
-              Cancel
-            </Button>
+              <UiText source={"Cancel"} /></Button>
             <Button type="submit" variant="default" disabled={busy}>
-              {busy ? "Uploading…" : file ? "Upload" : "Done"}
+              {busy ? translateUi("Uploading…") : file ? "Upload" : "Done"}
             </Button>
           </div>
         </div>

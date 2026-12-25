@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * ProfileOverview — Tab 1: identity hero, completion, quick stats.
  * Presentational only. All state lives in HandymanProfilePage.
@@ -22,6 +23,7 @@ export interface ProfileOverviewProps {
 }
 
 export function ProfileOverview(p: ProfileOverviewProps) {
+  useUiLanguage();
   const completedCount = p.completionSteps.filter((s) => s.done).length;
   const pct = Math.round((completedCount / p.completionSteps.length) * 100);
 
@@ -33,7 +35,7 @@ export function ProfileOverview(p: ProfileOverviewProps) {
           <label
             htmlFor="overviewAvatar"
             className="group relative cursor-pointer"
-            title="Change avatar"
+            title={translateUi("Change avatar")}
           >
             <div className="relative grid size-28 place-items-center overflow-hidden rounded-full border-2 border-orange/40 bg-[#0f172a] ring-4 ring-orange/10 sm:size-32">
               {p.avatar ? (
@@ -76,8 +78,7 @@ export function ProfileOverview(p: ProfileOverviewProps) {
             onClick={p.onEdit}
             className="btn-glow btn-glow-hover h-10 shrink-0 rounded-full px-5 text-xs"
           >
-            Edit profile
-          </Button>
+            <UiText source={"Edit profile"} /></Button>
         </div>
       </section>
 
@@ -85,8 +86,7 @@ export function ProfileOverview(p: ProfileOverviewProps) {
       <section className="rounded-2xl border border-white/10 bg-white/[0.04] p-5 backdrop-blur-sm">
         <div className="flex items-baseline justify-between">
           <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
-            Profile completion
-          </p>
+            <UiText source={"Profile completion"} /></p>
           <p className="text-sm font-bold text-white">
             {completedCount}/{p.completionSteps.length}{" "}
             <span className="text-orange">· {pct}%</span>
@@ -118,16 +118,16 @@ export function ProfileOverview(p: ProfileOverviewProps) {
         <StatCard
           icon={<Timer className="size-4" />}
           tone="sky"
-          label="Response"
+          label={translateUi("Response")}
           value="< 2h"
-          hint="Average first reply"
+          hint={translateUi("Average first reply")}
         />
         <StatCard
           icon={<Repeat2 className="size-4" />}
           tone="emerald"
-          label="Repeat clients"
+          label={translateUi("Repeat clients")}
           value="32%"
-          hint="Of last 50 jobs"
+          hint={translateUi("Of last 50 jobs")}
         />
       </section>
 
@@ -137,18 +137,18 @@ export function ProfileOverview(p: ProfileOverviewProps) {
           <span className="grid size-10 place-items-center rounded-full bg-orange/15 text-orange">
             <UserCircle2 className="size-5" />
           </span>
-          <h2 className="font-display text-lg font-bold text-white">At a glance</h2>
+          <h2 className="font-display text-lg font-bold text-white"><UiText source={"At a glance"} /></h2>
         </div>
         <dl className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
           {[
-            { label: "Business", value: p.businessName || "—" },
-            { label: "Primary trade", value: p.trade || "—" },
-            { label: "Service radius", value: `${p.radiusKm} km` },
+            { label: translateUi("Business"), value: p.businessName || "—" },
+            { label: translateUi("Primary trade"), value: p.trade || "—" },
+            { label: translateUi("Service radius"), value: `${p.radiusKm} km` },
             // Languages intentionally hidden from the public profile.
             // They are used only for job matching and are edited in Profile Settings.
-            { label: "City", value: p.city || "—" },
+            { label: translateUi("City"), value: p.city || "—" },
             {
-              label: "Bio",
+              label: translateUi("Bio"),
               value: p.bio ? `${p.bio.slice(0, 60)}${p.bio.length > 60 ? "…" : ""}` : "—",
             },
           ].map((row) => (

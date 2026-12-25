@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -40,6 +41,7 @@ export function QuoteForm({
   prefill?: Prefill | null;
   onDone: () => void;
 }) {
+  useUiLanguage();
   const MARKETPLACE_CLIENTS = useMarketplaceClients();
   const queryClient = useQueryClient();
   const save = useServerFn(saveMyBid);
@@ -144,7 +146,7 @@ export function QuoteForm({
             ? "Quote updated"
             : `Draft ${res.number} saved`,
         vars.send
-          ? { description: "The homeowner can now see it as a bid on their project." }
+          ? { description: translateUi("The homeowner can now see it as a bid on their project.") }
           : undefined,
       );
       onDone();
@@ -188,27 +190,24 @@ export function QuoteForm({
         <div className="flex items-start gap-2 rounded-lg border border-orange-400/30 bg-orange-500/10 px-3 py-2 text-xs text-orange-100">
           <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
           <span>
-            Prefilled from <strong>{prefill.sourceLabel}</strong>. Review and edit anything before
-            sending.
-          </span>
+            <UiText source={"Prefilled from"} /><strong>{prefill.sourceLabel}</strong><UiText source={". Review and edit anything before sending."} /></span>
         </div>
       )}
 
       <section className="space-y-2">
         <Label className="text-slate-200">
-          <Briefcase className="mr-1 inline h-3.5 w-3.5" /> Project
-        </Label>
+          <Briefcase className="mr-1 inline h-3.5 w-3.5" /> <UiText source={"Project"} /></Label>
         {needsProjectPicker ? (
           <>
             <Select value={form.jobId || undefined} onValueChange={applyProject}>
               <SelectTrigger
-                aria-label="Project"
+                aria-label={translateUi("Project")}
                 className="border-white/10 bg-white/5 text-slate-100"
               >
                 <SelectValue
                   placeholder={
                     feedQuery.isPending
-                      ? "Loading open projects…"
+                      ? translateUi("Loading open projects…")
                       : projects.length === 0
                         ? "No open projects to quote on"
                         : "Choose the project this quote is for"
@@ -226,12 +225,11 @@ export function QuoteForm({
             </Select>
             {feedQuery.isError ? (
               <p className="text-xs text-rose-200">
-                Could not load projects: {(feedQuery.error as Error).message}
+                <UiText source={"Could not load projects:"} />{(feedQuery.error as Error).message}
               </p>
             ) : (
               <p className="text-xs text-slate-400">
-                Every quote is a bid on a homeowner project. Pick the project it belongs to.
-              </p>
+                <UiText source={"Every quote is a bid on a homeowner project. Pick the project it belongs to."} /></p>
             )}
           </>
         ) : (
@@ -242,10 +240,10 @@ export function QuoteForm({
       </section>
 
       <section className="space-y-2">
-        <Label className="text-slate-200">Client</Label>
+        <Label className="text-slate-200"><UiText source={"Client"} /></Label>
         <Select onValueChange={applyMarketplaceClient}>
           <SelectTrigger className="border-white/10 bg-white/5 text-slate-100">
-            <SelectValue placeholder="Quick-pick a saved / marketplace client" />
+            <SelectValue placeholder={translateUi("Quick-pick a saved / marketplace client")} />
           </SelectTrigger>
           <SelectContent>
             {MARKETPLACE_CLIENTS.map((c) => (
@@ -260,36 +258,36 @@ export function QuoteForm({
           <Input
             value={form.clientName}
             onChange={(e) => patch({ clientName: e.target.value })}
-            placeholder="Client name"
+            placeholder={translateUi("Client name")}
             className="border-white/10 bg-white/5 text-slate-100"
           />
           <Input
             value={form.clientEmail}
             onChange={(e) => patch({ clientEmail: e.target.value })}
-            placeholder="Client email (optional)"
+            placeholder={translateUi("Client email (optional)")}
             className="border-white/10 bg-white/5 text-slate-100"
           />
         </div>
         <Input
           value={form.clientPhone}
           onChange={(e) => patch({ clientPhone: e.target.value })}
-          placeholder="Client phone (optional)"
+          placeholder={translateUi("Client phone (optional)")}
           className="border-white/10 bg-white/5 text-slate-100"
         />
       </section>
 
       <section className="space-y-2">
-        <Label className="text-slate-200">Job</Label>
+        <Label className="text-slate-200"><UiText source={"Job"} /></Label>
         <Input
           value={form.jobTitle}
           onChange={(e) => patch({ jobTitle: e.target.value })}
-          placeholder="e.g. Bathroom renovation — Weber"
+          placeholder={translateUi("e.g. Bathroom renovation — Weber")}
           className="border-white/10 bg-white/5 text-slate-100"
         />
         <Textarea
           value={form.description}
           onChange={(e) => patch({ description: e.target.value })}
-          placeholder="Scope / description (optional)"
+          placeholder={translateUi("Scope / description (optional)")}
           rows={4}
           className="border-white/10 bg-white/5 text-slate-100"
         />
@@ -297,15 +295,14 @@ export function QuoteForm({
 
       <section className="space-y-2">
         <div className="flex items-center justify-between">
-          <Label className="text-slate-200">Line items</Label>
+          <Label className="text-slate-200"><UiText source={"Line items"} /></Label>
           <Button
             type="button"
             size="sm"
             variant="ghost"
             onClick={() => setForm((f) => ({ ...f, items: [...f.items, newLineItem()] }))}
           >
-            <Plus className="mr-1 h-3.5 w-3.5" /> Add item
-          </Button>
+            <Plus className="mr-1 h-3.5 w-3.5" /> <UiText source={"Add item"} /></Button>
         </div>
         <div className="space-y-2">
           {form.items.map((item) => (
@@ -313,12 +310,12 @@ export function QuoteForm({
               <Input
                 value={item.service}
                 onChange={(e) => patchItem(item.id, { service: e.target.value })}
-                placeholder="Service or product"
+                placeholder={translateUi("Service or product")}
                 className="border-white/10 bg-white/5 text-slate-100"
               />
               <div className="mt-2 grid grid-cols-[1fr_1fr_auto] items-center gap-2">
                 <div>
-                  <span className="text-[10px] uppercase text-slate-400">Qty</span>
+                  <span className="text-[10px] uppercase text-slate-400"><UiText source={"Qty"} /></span>
                   <Input
                     type="number"
                     inputMode="decimal"
@@ -330,7 +327,7 @@ export function QuoteForm({
                   />
                 </div>
                 <div>
-                  <span className="text-[10px] uppercase text-slate-400">Unit € (net)</span>
+                  <span className="text-[10px] uppercase text-slate-400"><UiText source={"Unit € (net)"} /></span>
                   <Input
                     type="number"
                     inputMode="decimal"
@@ -347,13 +344,13 @@ export function QuoteForm({
                   variant="ghost"
                   onClick={() => removeItem(item.id)}
                   className="text-rose-200 hover:bg-rose-500/10"
-                  aria-label="Remove line"
+                  aria-label={translateUi("Remove line")}
                 >
                   <X className="h-4 w-4" />
                 </Button>
               </div>
               <div className="mt-1 text-right text-xs text-slate-300">
-                Line total:{" "}
+                <UiText source={"Line total:"} />{" "}
                 <span className="font-semibold text-white">
                   {eur((Number(item.quantity) || 0) * (Number(item.unitPrice) || 0))}
                 </span>
@@ -362,7 +359,7 @@ export function QuoteForm({
           ))}
         </div>
         <div className="flex items-center justify-between rounded-lg border border-orange-400/30 bg-orange-500/10 px-3 py-2">
-          <span className="text-xs uppercase tracking-wider text-orange-100">Total</span>
+          <span className="text-xs uppercase tracking-wider text-orange-100"><UiText source={"Total"} /></span>
           <span className="text-lg font-bold text-orange-glow">{eur(total)}</span>
         </div>
       </section>
@@ -370,8 +367,7 @@ export function QuoteForm({
       <section className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label className="text-slate-200">
-            <Calendar className="mr-1 inline h-3.5 w-3.5" /> Valid for (days)
-          </Label>
+            <Calendar className="mr-1 inline h-3.5 w-3.5" /> <UiText source={"Valid for (days)"} /></Label>
           <Input
             type="number"
             min="1"
@@ -383,11 +379,11 @@ export function QuoteForm({
       </section>
 
       <section className="space-y-1.5">
-        <Label className="text-slate-200">Notes</Label>
+        <Label className="text-slate-200"><UiText source={"Notes"} /></Label>
         <Textarea
           value={form.notes}
           onChange={(e) => patch({ notes: e.target.value })}
-          placeholder="Payment terms, warranty, exclusions…"
+          placeholder={translateUi("Payment terms, warranty, exclusions…")}
           rows={3}
           className="border-white/10 bg-white/5 text-slate-100"
         />
@@ -395,18 +391,16 @@ export function QuoteForm({
 
       <div className="sticky bottom-0 -mx-5 flex flex-col gap-2 border-t border-white/10 bg-[#0f172a]/95 px-5 py-3 backdrop-blur sm:flex-row sm:justify-end">
         <Button variant="ghost" onClick={onDone} disabled={saving}>
-          Cancel
-        </Button>
+          <UiText source={"Cancel"} /></Button>
         <Button variant="secondary" onClick={() => submit(false)} disabled={saving}>
-          Save draft
-        </Button>
+          <UiText source={"Save draft"} /></Button>
         <Button
           onClick={() => submit(true)}
           disabled={saving}
           className="bg-gradient-to-b from-orange-500 to-orange-600 text-white"
         >
           <Send className="mr-1.5 h-4 w-4" />
-          {saving ? "Saving…" : quote ? "Save & send" : "Send quote"}
+          {saving ? translateUi("Saving…") : quote ? "Save & send" : "Send quote"}
         </Button>
       </div>
     </div>

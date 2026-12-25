@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { useMemo } from "react";
 import { useLeadFeed } from "@/features/contractor/leads/use-lead-feed";
 import { Flame, ThermometerSnowflake, ThermometerSun } from "lucide-react";
@@ -34,6 +35,7 @@ function scoreLead(l: Lead): {
 }
 
 export function LeadQuality() {
+  useUiLanguage();
   const { feed } = useLeadFeed();
   const leads = useMemo<Lead[]>(
     () =>
@@ -58,12 +60,12 @@ export function LeadQuality() {
     <ProSection
       id="pro-leads"
       icon={Flame}
-      title="Lead Quality"
-      subtitle="Simple signals (budget, urgency, profile verified, brief detail) help you focus on the best leads."
+      title={translateUi("Lead Quality")}
+      subtitle={translateUi("Simple signals (budget, urgency, profile verified, brief detail) help you focus on the best leads.")}
     >
       <div className="space-y-2">
         {leads.length === 0 && (
-          <p className="text-sm text-slate-400">No open jobs match your trades yet.</p>
+          <p className="text-sm text-slate-400"><UiText source={"No open jobs match your trades yet."} /></p>
         )}
         {leads.map((l) => {
           const q = scoreLead(l);
@@ -86,8 +88,8 @@ export function LeadQuality() {
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-400">
-                  {l.trade} · {l.urgency} · {l.verified ? "verified" : "unverified"} ·{" "}
-                  {l.budget ? `€${l.budget.toLocaleString()}` : "no budget set"}
+                  {l.trade} · {l.urgency} · {l.verified ? translateUi("verified") : translateUi("unverified")} ·{" "}
+                  {l.budget ? `€${l.budget.toLocaleString()}` : translateUi("no budget set")}
                 </p>
                 <p className="mt-1 line-clamp-2 text-xs text-slate-300">{l.description}</p>
               </div>

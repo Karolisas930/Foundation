@@ -1,3 +1,4 @@
+import { translateUi } from "@/i18n/ui";
 import type { useNavigate } from "@tanstack/react-router";
 import {
   AlertTriangle,
@@ -23,22 +24,22 @@ type NavigateFn = ReturnType<typeof useNavigate>;
 export function getHomeownerSections(navigate: NavigateFn, soon: (label: string) => void): Section[] {
   return [
     {
-      heading: "Dashboard",
+      heading: translateUi("Dashboard"),
       collapsible: true,
       defaultOpen: false,
       items: [
-        { key: "overview", label: "Overview", icon: LayoutDashboard, route: "home" },
-        { key: "notifications", label: "Notifications", icon: Bell, route: "notifications" },
+        { key: "overview", label: translateUi("Overview"), icon: LayoutDashboard, route: "home" },
+        { key: "notifications", label: translateUi("Notifications"), icon: Bell, route: "notifications" },
       ],
     },
     {
-      heading: "Projects",
+      heading: translateUi("Projects"),
       collapsible: true,
       defaultOpen: false,
       items: [
         {
           key: "find-tradesperson",
-          label: "Find a Tradesperson",
+          label: translateUi("Find a Tradesperson"),
           icon: Compass,
           action: () => {
             void navigate({ to: "/homeowner/browse" });
@@ -46,7 +47,7 @@ export function getHomeownerSections(navigate: NavigateFn, soon: (label: string)
         },
         {
           key: "my-properties",
-          label: "My Properties",
+          label: translateUi("My Properties"),
           icon: Building2,
           action: () => {
             void navigate({ to: "/homeowner/properties" });
@@ -54,53 +55,53 @@ export function getHomeownerSections(navigate: NavigateFn, soon: (label: string)
         },
         {
           key: "my-quotes",
-          label: "Quotes",
+          label: translateUi("Quotes"),
           icon: FileText,
           action: () => soon("Quotes"),
-          hint: "Coming soon",
+          hint: translateUi("Coming soon"),
         },
         {
           key: "messages",
-          label: "Messages",
+          label: translateUi("Messages"),
           icon: MessageCircle,
           route: "messages",
         },
       ],
     },
     {
-      heading: "Settings",
+      heading: translateUi("Settings"),
       collapsible: true,
       defaultOpen: false,
       items: [
-        { key: "security", label: "Security", icon: Shield, route: "security" },
-        { key: "preferences", label: "Preferences", icon: Settings, route: "settings" },
+        { key: "security", label: translateUi("Security"), icon: Shield, route: "security" },
+        { key: "preferences", label: translateUi("Preferences"), icon: Settings, route: "settings" },
       ],
     },
     {
-      heading: "Help",
+      heading: translateUi("Help"),
       collapsible: true,
       defaultOpen: false,
       items: [
         {
           key: "help-faq",
-          label: "FAQ",
+          label: translateUi("FAQ"),
           icon: HelpCircle,
           action: () => soon("Help Center / FAQ"),
-          hint: "Coming soon",
+          hint: translateUi("Coming soon"),
         },
         {
           key: "contact-support",
-          label: "Support",
+          label: translateUi("Support"),
           icon: LifeBuoy,
           action: () => soon("Contact Support"),
-          hint: "Coming soon",
+          hint: translateUi("Coming soon"),
         },
         {
           key: "report-problem",
-          label: "Report Problem",
+          label: translateUi("Report Problem"),
           icon: AlertTriangle,
           action: () => soon("Report a Problem"),
-          hint: "Coming soon",
+          hint: translateUi("Coming soon"),
         },
       ],
     },

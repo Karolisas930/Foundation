@@ -1,19 +1,21 @@
+import { translateUi, useUiLanguage } from "@/i18n/ui";
 import { SectorCard } from "./SectorCard";
 
 export function LogisticsCards() {
+  useUiLanguage();
   return (
     <>
       <SectorCard
-        title="Güterkraftverkehrserlaubnis Freight Compliance"
-        subtitle="Federal freight transport licence stamp — required for heavy haul."
+        title={translateUi("Güterkraftverkehrserlaubnis Freight Compliance")}
+        subtitle={translateUi("Federal freight transport licence stamp — required for heavy haul.")}
       />
       <SectorCard
-        title="Heavy Machinery Fleet Matrix"
-        subtitle="Excavators, containers, scaffolding and loader rentals."
+        title={translateUi("Heavy Machinery Fleet Matrix")}
+        subtitle={translateUi("Excavators, containers, scaffolding and loader rentals.")}
       />
       <SectorCard
-        title="On-Site Bulk Material Delivery Dispatch Log"
-        subtitle="Chronological dispatch timeline for the active workday."
+        title={translateUi("On-Site Bulk Material Delivery Dispatch Log")}
+        subtitle={translateUi("Chronological dispatch timeline for the active workday.")}
       />
     </>
   );

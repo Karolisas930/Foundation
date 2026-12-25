@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * The "Secure your account" dialog shown after a guest posts a project.
  * Offers Google, Apple, or password signup - all three route through
@@ -40,6 +41,7 @@ export function SecureAccountDialog({
   phone,
   onPasswordCreated,
 }: SecureAccountDialogProps) {
+  useUiLanguage();
   const [passwordValue, setPasswordValue] = useState("");
   const [passwordSaving, setPasswordSaving] = useState(false);
   const strength = scorePassword(passwordValue);
@@ -81,11 +83,9 @@ export function SecureAccountDialog({
       <DialogContent className="border-white/10 bg-[color:var(--navy-deep)] text-slate-100 sm:max-w-md shadow-[0_30px_80px_-20px_rgba(0,0,0,0.7)]">
         <DialogHeader>
           <DialogTitle className="font-display text-2xl font-extrabold text-white">
-            Secure your account
-          </DialogTitle>
+            <UiText source={"Secure your account"} /></DialogTitle>
           <DialogDescription className="text-slate-300">
-            Sign in instantly next time - pick a social provider or set a password.
-          </DialogDescription>
+            <UiText source={"Sign in instantly next time - pick a social provider or set a password."} /></DialogDescription>
         </DialogHeader>
 
         <div className="grid gap-2">
@@ -96,8 +96,7 @@ export function SecureAccountDialog({
             className="h-11 justify-center gap-2 rounded-xl border-white/15 bg-white/5 font-semibold text-white hover:bg-white/10 hover:text-white"
           >
             <GoogleIcon className="size-4" />
-            Continue with Google
-          </Button>
+            <UiText source={"Continue with Google"} /></Button>
           <Button
             type="button"
             variant="outline"
@@ -105,12 +104,11 @@ export function SecureAccountDialog({
             className="h-11 justify-center gap-2 rounded-xl border-white/15 bg-white/5 font-semibold text-white hover:bg-white/10 hover:text-white"
           >
             <AppleIcon className="size-4" />
-            Continue with Apple
-          </Button>
+            <UiText source={"Continue with Apple"} /></Button>
         </div>
 
         <div className="my-1 flex items-center gap-3 text-[10px] uppercase tracking-[0.22em] text-slate-400">
-          <span className="h-px flex-1 bg-white/10" /> or set a password{" "}
+          <span className="h-px flex-1 bg-white/10" />  <UiText source={"or set a password"} />{" "}
           <span className="h-px flex-1 bg-white/10" />
         </div>
 
@@ -230,8 +228,7 @@ export function SecureAccountDialog({
         >
           <div>
             <Label htmlFor="setpw-email" className="text-slate-200">
-              Email
-            </Label>
+              <UiText source={"Email"} /></Label>
             <Input
               id="setpw-email"
               type="email"
@@ -242,8 +239,7 @@ export function SecureAccountDialog({
           </div>
           <div>
             <Label htmlFor="setpw-password" className="text-slate-200">
-              New password
-            </Label>
+              <UiText source={"New password"} /></Label>
             <Input
               id="setpw-password"
               type="password"
@@ -251,7 +247,7 @@ export function SecureAccountDialog({
               minLength={8}
               value={passwordValue}
               onChange={(e) => setPasswordValue(e.target.value)}
-              placeholder="At least 8 characters"
+              placeholder={translateUi("At least 8 characters")}
               className="mt-1 border-white/10 bg-white/5 text-white placeholder:text-slate-500"
               required
             />
@@ -267,7 +263,7 @@ export function SecureAccountDialog({
               disabled={passwordSaving || passwordValue.length < 8}
               className="w-full h-11 rounded-xl bg-white font-bold text-slate-900 hover:bg-slate-100"
             >
-              {passwordSaving ? "Securing account..." : "Save password & finish"}
+              {passwordSaving ? translateUi("Securing account...") : translateUi("Save password & finish")}
             </Button>
           </DialogFooter>
         </form>

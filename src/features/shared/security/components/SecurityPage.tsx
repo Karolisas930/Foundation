@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { useState } from "react";
 import { ShieldCheck, Mail, Phone, KeyRound, CheckCircle2, AlertCircle } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
@@ -8,6 +9,7 @@ import { toast } from "sonner";
 type VerificationState = "verified" | "unverified";
 
 function StatusPill({ state }: { state: VerificationState }) {
+  useUiLanguage();
   const verified = state === "verified";
   return (
     <span
@@ -23,7 +25,7 @@ function StatusPill({ state }: { state: VerificationState }) {
       ) : (
         <AlertCircle className="h-3.5 w-3.5" strokeWidth={2} />
       )}
-      {verified ? "Verified" : "Not Verified"}
+      {verified ? translateUi("Verified") : translateUi("Not Verified")}
     </span>
   );
 }
@@ -56,6 +58,7 @@ function SecurityCard({
 }
 
 export function SecurityPage() {
+  useUiLanguage();
   const { user } = useAuth();
 
   const [twoFAEnabled, setTwoFAEnabled] = useState(false);
@@ -84,7 +87,7 @@ export function SecurityPage() {
 
   function startSetup2FA() {
     toast.message("2FA setup", {
-      description: "The full 2FA setup flow will be available shortly.",
+      description: translateUi("The full 2FA setup flow will be available shortly."),
     });
   }
 
@@ -107,27 +110,26 @@ export function SecurityPage() {
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-6">
       <header className="mb-6">
-        <h1 className="text-2xl font-bold tracking-tight text-white">Security</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-white"><UiText source={"Security"} /></h1>
         <p className="mt-1 text-sm text-white/60">
-          Protect your account with two-factor authentication and verified contact channels.
-        </p>
+          <UiText source={"Protect your account with two-factor authentication and verified contact channels."} /></p>
       </header>
 
       <div className="flex flex-col gap-4">
         <SecurityCard
           icon={KeyRound}
-          title="Two-Factor Authentication (2FA)"
-          description="Add an extra layer of security by requiring a one-time code in addition to your password."
+          title={translateUi("Two-Factor Authentication (2FA)")}
+          description={translateUi("Add an extra layer of security by requiring a one-time code in addition to your password.")}
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="text-sm font-medium text-white">
-                {twoFAEnabled ? "2FA is enabled" : "2FA is disabled"}
+                {twoFAEnabled ? translateUi("2FA is enabled") : translateUi("2FA is disabled")}
               </p>
               <p className="mt-0.5 text-xs text-white/50">
                 {twoFAEnabled
-                  ? "Codes are required at sign-in."
-                  : "Enable to require a code from your authenticator app."}
+                  ? translateUi("Codes are required at sign-in.")
+                  : translateUi("Enable to require a code from your authenticator app.")}
               </p>
             </div>
             <div className="flex items-center gap-3">
@@ -138,7 +140,7 @@ export function SecurityPage() {
                 onClick={startSetup2FA}
                 className="border border-white/10 bg-white/[0.06] text-white hover:bg-white/[0.1]"
               >
-                {twoFAEnabled ? "Manage" : "Set up"}
+                {twoFAEnabled ? translateUi("Manage") : translateUi("Set up")}
               </Button>
               <Switch checked={twoFAEnabled} onCheckedChange={handleToggle2FA} />
             </div>
@@ -147,8 +149,8 @@ export function SecurityPage() {
 
         <SecurityCard
           icon={Mail}
-          title="Email Verification"
-          description="Confirm your email address so we can send account alerts and password resets."
+          title={translateUi("Email Verification")}
+          description={translateUi("Confirm your email address so we can send account alerts and password resets.")}
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
@@ -166,16 +168,15 @@ export function SecurityPage() {
                 onClick={verifyEmail}
                 className="bg-orange-500 text-white hover:bg-orange-500/90"
               >
-                Verify Now
-              </Button>
+                <UiText source={"Verify Now"} /></Button>
             )}
           </div>
         </SecurityCard>
 
         <SecurityCard
           icon={Phone}
-          title="Phone Number Verification"
-          description="Verify your phone number to receive SMS codes and match notifications."
+          title={translateUi("Phone Number Verification")}
+          description={translateUi("Verify your phone number to receive SMS codes and match notifications.")}
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
@@ -193,8 +194,7 @@ export function SecurityPage() {
                 onClick={verifyPhone}
                 className="bg-orange-500 text-white hover:bg-orange-500/90"
               >
-                Verify Now
-              </Button>
+                <UiText source={"Verify Now"} /></Button>
             )}
           </div>
         </SecurityCard>

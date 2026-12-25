@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
@@ -30,6 +31,7 @@ export function ChatsAppPage() {
 type TabKey = "clients" | "network";
 
 function ChatDashboard() {
+  useUiLanguage();
   const [tab, setTab] = useState<TabKey>("clients");
   const [openPeer, setOpenPeer] = useState<ChatPeer | null>(null);
 
@@ -42,13 +44,13 @@ function ChatDashboard() {
             active={tab === "clients"}
             onClick={() => setTab("clients")}
             icon={<Users className="h-4 w-4" />}
-            label="Clients"
+            label={translateUi("Clients")}
           />
           <TabBtn
             active={tab === "network"}
             onClick={() => setTab("network")}
             icon={<Network className="h-4 w-4" />}
-            label="Network (B2B)"
+            label={translateUi("Network (B2B)")}
           />
         </div>
       </div>
@@ -58,7 +60,7 @@ function ChatDashboard() {
         <div className="mt-4 flex items-center gap-2 rounded-2xl bg-slate-900/60 px-4 py-3 ring-1 ring-white/5">
           <Search className="h-4 w-4 text-slate-500" />
           <input
-            placeholder="Search clients…"
+            placeholder={translateUi("Search clients…")}
             className="flex-1 bg-transparent text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none"
           />
         </div>
@@ -121,6 +123,7 @@ function relativeTime(iso: string | null | undefined): string {
 }
 
 function ClientsList({ onOpen }: { onOpen: (c: ChatPeer) => void }) {
+  useUiLanguage();
   const list = useServerFn(listClientThreads);
   const q = useQuery({
     queryKey: ["client-threads"],
@@ -131,16 +134,14 @@ function ClientsList({ onOpen }: { onOpen: (c: ChatPeer) => void }) {
   if (q.isLoading) {
     return (
       <div className="rounded-2xl bg-slate-900/40 px-4 py-8 text-center text-sm text-slate-500 ring-1 ring-white/5">
-        Loading conversations…
-      </div>
+        <UiText source={"Loading conversations…"} /></div>
     );
   }
 
   if (q.isError) {
     return (
       <div className="rounded-2xl bg-red-950/40 px-4 py-6 text-center text-sm text-red-300 ring-1 ring-red-500/30">
-        Couldn't load your messages. Sign in and accept a match to start chatting.
-      </div>
+        <UiText source={"Couldn't load your messages. Sign in and accept a match to start chatting."} /></div>
     );
   }
 
@@ -148,8 +149,7 @@ function ClientsList({ onOpen }: { onOpen: (c: ChatPeer) => void }) {
   if (!threads.length) {
     return (
       <div className="rounded-2xl bg-slate-900/40 px-4 py-8 text-center text-sm text-slate-400 ring-1 ring-white/5">
-        No conversations yet. Once a match is unlocked, it will appear here.
-      </div>
+        <UiText source={"No conversations yet. Once a match is unlocked, it will appear here."} /></div>
     );
   }
 

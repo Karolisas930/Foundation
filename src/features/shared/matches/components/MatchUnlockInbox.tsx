@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * MatchUnlockInbox — Accept → Confirm → Reveal contact flow.
  *
@@ -60,6 +61,7 @@ type Row = {
 };
 
 export function MatchUnlockInbox() {
+  useUiLanguage();
   const [userId, setUserId] = useState<string | null>(null);
   const [rows, setRows] = useState<Row[] | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -162,7 +164,7 @@ export function MatchUnlockInbox() {
     <section className="mt-4 rounded-2xl border border-white/[0.05] bg-white/[0.025] p-4">
       <div className="mb-3 flex items-center gap-2">
         <Handshake className="h-4 w-4 text-emerald-300" />
-        <h3 className="text-sm font-bold text-slate-100">Match unlock inbox</h3>
+        <h3 className="text-sm font-bold text-slate-100"><UiText source={"Match unlock inbox"} /></h3>
       </div>
       <ul className="space-y-2">
         {visibleRows.map((m) => {
@@ -195,7 +197,7 @@ export function MatchUnlockInbox() {
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold text-slate-100">{title}</p>
                 <p className="text-xs text-slate-400">
-                  {iAmContractor ? "You accepted this job" : "Your posted job"} ·{" "}
+                  {iAmContractor ? translateUi("You accepted this job") : translateUi("Your posted job")} ·{" "}
                   <span className={statusClass}>{statusLabel}</span>
                 </p>
               </div>
@@ -207,8 +209,7 @@ export function MatchUnlockInbox() {
                     onClick={() => openReveal(m)}
                   >
                     <ShieldCheck className="h-3.5 w-3.5" />
-                    Reveal contact
-                  </Button>
+                    <UiText source={"Reveal contact"} /></Button>
                 ) : iAmClient && m.status === "accepted" ? (
                   <Button
                     size="sm"
@@ -217,13 +218,11 @@ export function MatchUnlockInbox() {
                     onClick={() => void openCheckout(m)}
                   >
                     <Landmark className="h-3.5 w-3.5" />
-                    Review &amp; Book
-                  </Button>
+                    <UiText source={"Review &amp; Book"} /></Button>
                 ) : (
                   <span className="inline-flex items-center gap-1 rounded-lg bg-slate-800/70 px-2.5 py-1.5 text-[11px] font-medium text-slate-400">
                     <Lock className="h-3 w-3" />
-                    Locked
-                  </span>
+                    <UiText source={"Locked"} /></span>
                 )}
               </div>
             </li>
@@ -244,38 +243,35 @@ export function MatchUnlockInbox() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <ShieldCheck className="h-5 w-5 text-emerald-500" />
-              Match contact details
-            </DialogTitle>
+              <UiText source={"Match contact details"} /></DialogTitle>
             <DialogDescription className="text-xs">
-              Only visible to the two parties on this confirmed match.
-            </DialogDescription>
+              <UiText source={"Only visible to the two parties on this confirmed match."} /></DialogDescription>
           </DialogHeader>
           {contactBusy ? (
             <div className="flex items-center gap-2 py-6 text-sm text-slate-500">
-              <Loader2 className="h-4 w-4 animate-spin" /> Loading…
-            </div>
+              <Loader2 className="h-4 w-4 animate-spin" /> <UiText source={"Loading…"} /></div>
           ) : contact ? (
             <div className="space-y-3 py-2 text-sm">
               <ContactRow
                 icon={<UserIcon className="h-4 w-4" />}
-                label="Name"
+                label={translateUi("Name")}
                 value={contact.fullName ?? contact.displayName ?? "—"}
               />
               <ContactRow
                 icon={<Phone className="h-4 w-4" />}
-                label="Phone"
+                label={translateUi("Phone")}
                 value={contact.phone ?? "—"}
                 href={contact.phone ? `tel:${contact.phone}` : undefined}
               />
               <ContactRow
                 icon={<Mail className="h-4 w-4" />}
-                label="Email"
+                label={translateUi("Email")}
                 value={contact.email ?? "—"}
                 href={contact.email ? `mailto:${contact.email}` : undefined}
               />
               <ContactRow
                 icon={<MapPin className="h-4 w-4" />}
-                label="Address"
+                label={translateUi("Address")}
                 value={
                   [
                     contact.addressLine1,
@@ -289,7 +285,7 @@ export function MatchUnlockInbox() {
               />
             </div>
           ) : (
-            <p className="py-6 text-sm text-slate-500">No contact available.</p>
+            <p className="py-6 text-sm text-slate-500"><UiText source={"No contact available."} /></p>
           )}
         </DialogContent>
       </Dialog>
@@ -308,37 +304,29 @@ export function MatchUnlockInbox() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Landmark className="h-5 w-5 text-emerald-500" />
-              Final booking review
-            </DialogTitle>
+              <UiText source={"Final booking review"} /></DialogTitle>
             <DialogDescription className="text-xs">
-              {checkoutFor?.jobs?.title ?? `Job ${checkoutFor?.job_id.slice(0, 8) ?? ""}`} — pay
-              your tradesperson directly by bank transfer. No card details are collected and no
-              online payment is processed.
-            </DialogDescription>
+              {checkoutFor?.jobs?.title ?? `Job ${checkoutFor?.job_id.slice(0, 8) ?? ""}`} <UiText source={"— pay your tradesperson directly by bank transfer. No card details are collected and no online payment is processed."} /></DialogDescription>
           </DialogHeader>
 
           <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/[0.06] p-4">
             <p className="mb-3 flex items-center gap-2 text-sm font-bold text-emerald-300">
               <Landmark className="h-4 w-4" />
-              Direct Bank Payment
-            </p>
+              <UiText source={"Direct Bank Payment"} /></p>
             {bankBusy ? (
               <div className="flex items-center gap-2 py-4 text-sm text-slate-400">
-                <Loader2 className="h-4 w-4 animate-spin" /> Loading bank details…
-              </div>
+                <Loader2 className="h-4 w-4 animate-spin" /> <UiText source={"Loading bank details…"} /></div>
             ) : bank && (bank.iban || bank.bankName || bank.bic) ? (
               <div className="space-y-2 text-sm">
-                <BankRow label="Recipient" value={bank.companyName ?? bank.accountHolder ?? "—"} />
-                <BankRow label="Account holder" value={bank.accountHolder ?? "—"} />
-                <BankRow label="IBAN" value={bank.iban ?? "—"} mono />
-                <BankRow label="BIC" value={bank.bic ?? "—"} mono />
-                <BankRow label="Bank Name" value={bank.bankName ?? "—"} />
+                <BankRow label={translateUi("Recipient")} value={bank.companyName ?? bank.accountHolder ?? "—"} />
+                <BankRow label={translateUi("Account holder")} value={bank.accountHolder ?? "—"} />
+                <BankRow label={translateUi("IBAN")} value={bank.iban ?? "—"} mono />
+                <BankRow label={translateUi("BIC")} value={bank.bic ?? "—"} mono />
+                <BankRow label={translateUi("Bank Name")} value={bank.bankName ?? "—"} />
               </div>
             ) : (
               <p className="py-2 text-sm text-slate-400">
-                The tradesperson has not added bank details to their company profile yet. You can
-                still confirm the booking and arrange the transfer directly.
-              </p>
+                <UiText source={"The tradesperson has not added bank details to their company profile yet. You can still confirm the booking and arrange the transfer directly."} /></p>
             )}
           </div>
 
@@ -352,12 +340,9 @@ export function MatchUnlockInbox() {
             ) : (
               <CheckCircle2 className="h-4 w-4" />
             )}
-            Confirm Booking via Bank Transfer
-          </Button>
+            <UiText source={"Confirm Booking via Bank Transfer"} /></Button>
           <p className="text-center text-[11px] text-slate-500">
-            Confirming instantly moves this job to <b>booked</b> and creates the calendar entry — no
-            payment webhook required.
-          </p>
+            <UiText source={"Confirming instantly moves this job to"} /><b><UiText source={"booked"} /></b> <UiText source={"and creates the calendar entry — no payment webhook required."} /></p>
         </DialogContent>
       </Dialog>
     </section>

@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * TestingSwitchboard — floating dev panel for switching between roles
  * and sectors without a real auth flow.
@@ -21,10 +22,10 @@ import {
 } from "@/core/sector-config";
 
 const ROLE_GROUPS: { label: string; roles: SectorRole[] }[] = [
-  { label: "Privileged", roles: ["admin", "b2b_master", "build"] },
-  { label: "Business", roles: ["business", "architect"] },
-  { label: "Operators", roles: ["handyman", "security", "logistics", "disposal"] },
-  { label: "Client", roles: ["homeowner"] },
+  { get label() { return translateUi("Privileged"); }, roles: ["admin", "b2b_master", "build"] },
+  { get label() { return translateUi("Business"); }, roles: ["business", "architect"] },
+  { get label() { return translateUi("Operators"); }, roles: ["handyman", "security", "logistics", "disposal"] },
+  { get label() { return translateUi("Client"); }, roles: ["homeowner"] },
 ];
 
 const ROLE_KEY = "handwerk-preview-role";
@@ -43,6 +44,7 @@ export function readPreviewSector(): SectorId | null {
 }
 
 export function TestingSwitchboard() {
+  useUiLanguage();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [role, setRole] = useState<SectorRole>("admin");
@@ -112,10 +114,10 @@ export function TestingSwitchboard() {
         type="button"
         onClick={() => setOpen(true)}
         className="fixed bottom-3 right-3 z-50 inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/95 px-3 py-1.5 text-[11px] font-semibold text-slate-700 shadow-md backdrop-blur transition hover:border-orange/60 hover:text-orange"
-        aria-label="Open role and sector switcher"
+        aria-label={translateUi("Open role and sector switcher")}
       >
         <FlaskConical className="size-3.5 text-orange" />
-        <span>Dev</span>
+        <span><UiText source={"Dev"} /></span>
       </button>
     );
   }
@@ -125,20 +127,18 @@ export function TestingSwitchboard() {
       <div className="mb-2.5 flex items-center justify-between">
         <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-700">
           <FlaskConical className="size-3.5 text-orange" />
-          Testing Switchboard
-        </div>
+          <UiText source={"Testing Switchboard"} /></div>
         <div className="flex items-center gap-1">
           <Badge
             variant="outline"
             className="border-orange/30 px-1.5 text-[10px] font-medium text-orange"
           >
-            DEV
-          </Badge>
+            <UiText source={"DEV"} /></Badge>
           <button
             type="button"
             onClick={() => setOpen(false)}
             className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-            aria-label="Hide switchboard"
+            aria-label={translateUi("Hide switchboard")}
           >
             <X className="size-3" />
           </button>
@@ -149,10 +149,9 @@ export function TestingSwitchboard() {
         <section>
           <div className="mb-1 flex items-center justify-between">
             <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-              Role
-            </div>
+              <UiText source={"Role"} /></div>
             <Badge variant="outline" className="px-1.5 text-[10px] font-normal">
-              default → {SECTORS[roleDefault].shortLabel}
+              <UiText source={"default →"} />{SECTORS[roleDefault].shortLabel}
             </Badge>
           </div>
           <div className="space-y-1.5">
@@ -186,7 +185,7 @@ export function TestingSwitchboard() {
         <section>
           <div className="mb-1 flex items-center justify-between">
             <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-              Sector ({availableSectors.length}/{SECTOR_ORDER.length})
+              <UiText source={"Sector ("} />{availableSectors.length}/{SECTOR_ORDER.length})
             </div>
             <Button
               type="button"
@@ -195,8 +194,7 @@ export function TestingSwitchboard() {
               className="h-6 gap-1 px-1.5 text-[10px] text-slate-500 hover:text-orange"
               onClick={resetToRoleDefault}
             >
-              <RotateCcw className="size-3" /> default
-            </Button>
+              <RotateCcw className="size-3" /> <UiText source={"default"} /></Button>
           </div>
           <div className="grid grid-cols-2 gap-1">
             {availableSectors.map((id) => {
@@ -222,8 +220,7 @@ export function TestingSwitchboard() {
           {lockedSectors.length > 0 && (
             <div className="mt-1.5">
               <div className="mb-1 text-[9px] font-medium uppercase tracking-wider text-slate-400">
-                Locked by RBAC
-              </div>
+                <UiText source={"Locked by RBAC"} /></div>
               <div className="flex flex-wrap gap-1">
                 {lockedSectors.map((id) => {
                   const def = SECTORS[id];
@@ -244,9 +241,7 @@ export function TestingSwitchboard() {
         </section>
 
         <p className="text-[10px] leading-relaxed text-slate-500">
-          RBAC preview: each role exposes only the sectors it can access. Selections persist in
-          sessionStorage.
-        </p>
+          <UiText source={"RBAC preview: each role exposes only the sectors it can access. Selections persist in sessionStorage."} /></p>
       </div>
     </div>
   );

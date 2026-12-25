@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { useEffect, useRef, useState } from "react";
 import { Camera, CameraOff, ChevronLeft, ChevronRight, Loader2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -18,6 +19,7 @@ export function PhotosPanel({
   job: { id: string; title: string };
   entries: SiteDiaryEntry[];
 }) {
+  useUiLanguage();
   const beforeRef = useRef<HTMLInputElement>(null);
   const afterRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState<"photo-before" | "photo-after" | null>(null);
@@ -67,10 +69,10 @@ export function PhotosPanel({
     <div className="space-y-5">
       <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-[11px] font-semibold text-white/70">
         <span>
-          Photos: <span className="text-white">{totalPhotos}</span> / {SITE_DIARY_PHOTO_LIMIT}
+          <UiText source={"Photos:"} /><span className="text-white">{totalPhotos}</span> / {SITE_DIARY_PHOTO_LIMIT}
         </span>
         <span className={remaining === 0 ? "text-red-300" : "text-white/50"}>
-          {remaining === 0 ? "Limit reached" : `${remaining} left`}
+          {remaining === 0 ? translateUi("Limit reached") : `${remaining} left`}
         </span>
       </div>
       <div className="grid grid-cols-2 gap-3">
@@ -85,10 +87,9 @@ export function PhotosPanel({
           ) : (
             <Camera className="h-8 w-8 text-sky-200" />
           )}
-          <span className="text-sm font-bold text-white">Capture Before</span>
+          <span className="text-sm font-bold text-white"><UiText source={"Capture Before"} /></span>
           <span className="text-[10px] uppercase tracking-widest text-white/55">
-            {before.length} saved
-          </span>
+            {before.length} <UiText source={"saved"} /></span>
         </button>
         <button
           type="button"
@@ -101,14 +102,13 @@ export function PhotosPanel({
           ) : (
             <Camera className="h-8 w-8 text-emerald-200" />
           )}
-          <span className="text-sm font-bold text-white">Capture After</span>
+          <span className="text-sm font-bold text-white"><UiText source={"Capture After"} /></span>
           <span className="text-[10px] uppercase tracking-widest text-white/55">
-            {after.length} saved
-          </span>
+            {after.length} <UiText source={"saved"} /></span>
         </button>
       </div>
       <PhotoRow
-        label="Before"
+        label={translateUi("Before")}
         tone="sky"
         count={before.length}
         canAdd={remaining > 0}
@@ -128,7 +128,7 @@ export function PhotosPanel({
         }}
       />
       <PhotoRow
-        label="After"
+        label={translateUi("After")}
         tone="emerald"
         count={after.length}
         canAdd={remaining > 0}
@@ -166,6 +166,7 @@ function PhotoRow({
   onCapture: () => void;
   items: SiteDiaryEntry[];
 }) {
+  useUiLanguage();
   const ring =
     tone === "sky"
       ? "border-sky-400/30 from-sky-400/15"
@@ -186,8 +187,7 @@ function PhotoRow({
           disabled={!canAdd}
           className="bg-white/[0.06] text-white hover:bg-white/[0.12] disabled:opacity-40"
         >
-          <Camera className="mr-1 h-4 w-4" /> Capture
-        </Button>
+          <Camera className="mr-1 h-4 w-4" /> <UiText source={"Capture"} /></Button>
       </div>
       {items.length === 0 ? (
         <button
@@ -198,9 +198,8 @@ function PhotoRow({
         >
           <Camera className="h-6 w-6 text-white/70" />
           <span className="text-sm font-semibold text-white/85">
-            Tap to add {label.toLowerCase()} photos
-          </span>
-          <span className="text-[11px] text-white/50">Opens your camera on mobile</span>
+            <UiText source={"Tap to add"} />{label.toLowerCase()} <UiText source={"photos"} /></span>
+          <span className="text-[11px] text-white/50"><UiText source={"Opens your camera on mobile"} /></span>
         </button>
       ) : (
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
@@ -222,6 +221,7 @@ function ThumbCard({
   index: number;
   total: number;
 }) {
+  useUiLanguage();
   const [confirming, setConfirming] = useState(false);
   useEffect(() => {
     if (!confirming) return;
@@ -250,7 +250,7 @@ function ThumbCard({
           type="button"
           onClick={() => moveSiteDiaryEntry(entry.id, -1)}
           disabled={index === 0}
-          aria-label="Move earlier"
+          aria-label={translateUi("Move earlier")}
           className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-black/70 text-white/90 backdrop-blur transition disabled:opacity-30"
         >
           <ChevronLeft className="h-3.5 w-3.5" />
@@ -259,7 +259,7 @@ function ThumbCard({
           type="button"
           onClick={() => moveSiteDiaryEntry(entry.id, 1)}
           disabled={index === total - 1}
-          aria-label="Move later"
+          aria-label={translateUi("Move later")}
           className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-black/70 text-white/90 backdrop-blur transition disabled:opacity-30"
         >
           <ChevronRight className="h-3.5 w-3.5" />
@@ -275,7 +275,7 @@ function ThumbCard({
           removeSiteDiaryEntry(entry.id);
           toast.success("Photo removed");
         }}
-        aria-label={confirming ? "Tap again to confirm delete" : "Delete photo"}
+        aria-label={confirming ? translateUi("Tap again to confirm delete") : translateUi("Delete photo")}
         className={`absolute right-1 top-1 inline-flex h-7 w-7 items-center justify-center rounded-md backdrop-blur transition ${
           confirming
             ? "bg-red-500 text-white shadow-lg shadow-red-500/50"

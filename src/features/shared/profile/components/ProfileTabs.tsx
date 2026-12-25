@@ -1,3 +1,4 @@
+import { translateUi } from "@/i18n/ui";
 /**
  * ProfileTabs — uppercase tracked tabs with an orange underline indicator.
  * Themed to match the homepage + homeowner intake (dark navy + orange).
@@ -21,9 +22,9 @@ interface ProfileTabsProps {
 }
 
 const TABS: { key: ProfileTabKey; label: string }[] = [
-  { key: "overview", label: "Overview" },
-  { key: "portfolio", label: "Portfolio" },
-  { key: "finanz", label: "Finanz" },
+  { key: "overview", get label() { return translateUi("Overview"); } },
+  { key: "portfolio", get label() { return translateUi("Portfolio"); } },
+  { key: "finanz", get label() { return translateUi("Finanz"); } },
 ];
 
 export function ProfileTabs({ active, onChange }: ProfileTabsProps) {

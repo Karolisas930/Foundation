@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { CheckCircle2, Circle, CircleDot, TrendingUp } from "lucide-react";
 import type { EcosystemProject } from "@/core/demo-session";
 import { cn } from "@/lib/utils";
@@ -11,17 +12,18 @@ export function MilestoneTimeline({
   bidCount: number;
   siteVisit?: string;
 }) {
+  useUiLanguage();
   const steps = [
-    { key: "posted", label: "Project posted", done: true },
-    { key: "bids", label: "Bids received", done: bidCount > 0 },
+    { key: "posted", label: translateUi("Project posted"), done: true },
+    { key: "bids", label: translateUi("Bids received"), done: bidCount > 0 },
     {
       key: "awarded",
-      label: "Contractor awarded",
+      label: translateUi("Contractor awarded"),
       done: status === "awarded" || status === "completed",
     },
-    { key: "visit", label: "Site visit scheduled", done: !!siteVisit },
-    { key: "work", label: "Work in progress", done: status === "completed" },
-    { key: "done", label: "Completed", done: status === "completed" },
+    { key: "visit", label: translateUi("Site visit scheduled"), done: !!siteVisit },
+    { key: "work", label: translateUi("Work in progress"), done: status === "completed" },
+    { key: "done", label: translateUi("Completed"), done: status === "completed" },
   ];
   const completed = steps.filter((s) => s.done).length;
   const pct = Math.round((completed / steps.length) * 100);
@@ -30,8 +32,7 @@ export function MilestoneTimeline({
     <div className="mt-5 rounded-2xl border border-white/10 bg-white/[0.03] p-4 backdrop-blur">
       <div className="mb-3 flex items-center justify-between text-xs">
         <span className="inline-flex items-center gap-1.5 font-semibold text-slate-300">
-          <TrendingUp className="size-3.5 text-orange" /> Progress
-        </span>
+          <TrendingUp className="size-3.5 text-orange" /> <UiText source={"Progress"} /></span>
         <span className="font-display text-sm font-extrabold text-white tabular-nums">{pct}%</span>
       </div>
       <div className="mb-4 h-1.5 overflow-hidden rounded-full bg-white/10">

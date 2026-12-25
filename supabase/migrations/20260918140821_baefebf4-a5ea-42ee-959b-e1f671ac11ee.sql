@@ -1,1 +1,0 @@
-DROP FUNCTION IF EXISTS public.__setup_exec_sql(text);

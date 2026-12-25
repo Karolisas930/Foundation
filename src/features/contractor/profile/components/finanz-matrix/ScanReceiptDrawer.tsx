@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { useEffect, useRef, useState } from "react";
 import {
   Camera,
@@ -45,6 +46,7 @@ export function ScanReceiptDrawer({
   onResendInvoice: (entry: ScanEntry) => void | Promise<void>;
   resendingId: string | null;
 }) {
+  useUiLanguage();
   type VatRate = 19 | 7 | 0;
   const [phase, setPhase] = useState<"idle" | "processing" | "review">("idle");
   const [snap, setSnap] = useState<number | string | null>(0.9);
@@ -171,11 +173,9 @@ export function ScanReceiptDrawer({
           <DrawerHeader className="pb-2">
             <DrawerTitle className="font-display flex items-center gap-2 text-xl text-white">
               <ScanLine className="size-5 text-orange" />
-              Smart Receipts
-            </DrawerTitle>
+              <UiText source={"Smart Receipts"} /></DrawerTitle>
             <DrawerDescription className="text-slate-400">
-              Hold the receipt inside the frame, then capture and review the parsed details.
-            </DrawerDescription>
+              <UiText source={"Hold the receipt inside the frame, then capture and review the parsed details."} /></DrawerDescription>
           </DrawerHeader>
 
           <div className="flex-1 overflow-y-auto px-4 pb-2 sm:px-6">
@@ -191,11 +191,9 @@ export function ScanReceiptDrawer({
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 text-sm font-semibold text-white">
                     <Camera className="size-4 text-orange" />
-                    Upload an Invoice / Receipt
-                  </div>
+                    <UiText source={"Upload an Invoice / Receipt"} /></div>
                   <p className="truncate text-[11px] text-slate-400">
-                    PDF, JPG or PNG · off-platform transactions welcome
-                  </p>
+                    <UiText source={"PDF, JPG or PNG · off-platform transactions welcome"} /></p>
                 </div>
               </button>
               <input
@@ -220,10 +218,7 @@ export function ScanReceiptDrawer({
                 }}
               />
               <div className="mt-2 rounded-xl border border-emerald-500/25 bg-emerald-500/[0.06] px-3 py-2.5 text-[11px] leading-snug text-emerald-100/90">
-                Upload your invoice or log off-platform transactions here to maintain a
-                mathematically accurate tracking system. The engine automatically computes your tax
-                and dynamic Finanzamt reserves based on real-time earnings.
-              </div>
+                <UiText source={"Upload your invoice or log off-platform transactions here to maintain a mathematically accurate tracking system. The engine automatically computes your tax and dynamic Finanzamt reserves based on real-time earnings."} /></div>
             </div>
 
             <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-white/10 bg-black shadow-2xl">
@@ -245,7 +240,7 @@ export function ScanReceiptDrawer({
                   }
                 }}
                 role="button"
-                aria-label="Tap to capture receipt"
+                aria-label={translateUi("Tap to capture receipt")}
                 className={`absolute inset-0 h-full w-full object-cover ${
                   phase !== "processing" ? "cursor-pointer" : ""
                 }`}
@@ -253,7 +248,7 @@ export function ScanReceiptDrawer({
               {phase !== "processing" && (
                 <div className="pointer-events-none absolute inset-x-0 bottom-3 z-10 flex justify-center">
                   <span className="rounded-full border border-orange/50 bg-black/70 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-orange backdrop-blur">
-                    {phase === "review" ? "Tap preview to retake" : "Tap preview to capture"}
+                    {phase === "review" ? translateUi("Tap preview to retake") : translateUi("Tap preview to capture")}
                   </span>
                 </div>
               )}
@@ -283,7 +278,7 @@ export function ScanReceiptDrawer({
 
               <div className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-black/60 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-orange ring-1 ring-inset ring-orange/40 backdrop-blur">
                 <span className="live-dot size-1.5 rounded-full" />
-                {phase === "processing" ? "AI parsing" : phase === "review" ? "Review" : "Live"}
+                {phase === "processing" ? translateUi("AI parsing") : phase === "review" ? "Review" : "Live"}
               </div>
             </div>
 
@@ -296,13 +291,11 @@ export function ScanReceiptDrawer({
                 {phase === "processing" ? (
                   <>
                     <Loader2 className="mr-2 size-5 animate-spin" />
-                    Parsing receipt…
-                  </>
+                    <UiText source={"Parsing receipt…"} /></>
                 ) : (
                   <>
                     <Camera className="mr-2 size-5" />
-                    Capture &amp; parse receipt
-                  </>
+                    <UiText source={"Capture &amp; parse receipt"} /></>
                 )}
               </Button>
             )}
@@ -312,15 +305,13 @@ export function ScanReceiptDrawer({
                 <div className="flex items-start gap-2 rounded-xl border border-amber-400/50 bg-amber-500/[0.08] px-3 py-2.5 text-sm text-amber-100">
                   <Sparkles className="mt-0.5 size-4 shrink-0 text-amber-300" />
                   <p className="leading-snug">
-                    📝 Please review data. Tap fields to edit or adjust if necessary.
-                  </p>
+                    <UiText source={"📝 Please review data. Tap fields to edit or adjust if necessary."} /></p>
                 </div>
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <label className="block">
                     <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                      Vendor
-                    </span>
+                      <UiText source={"Vendor"} /></span>
                     <input
                       type="text"
                       value={vendor}
@@ -331,14 +322,13 @@ export function ScanReceiptDrawer({
                   </label>
                   <label className="block">
                     <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                      Date
-                    </span>
+                      <UiText source={"Date"} /></span>
                     <input
                       type="text"
                       value={date}
                       disabled={inputsDisabled}
                       onChange={(e) => setDate(e.target.value)}
-                      placeholder="TT.MM.JJJJ"
+                      placeholder={translateUi("TT.MM.JJJJ")}
                       className={`w-full rounded-lg border px-3 py-2 text-sm text-white outline-none transition placeholder:text-slate-500 focus-visible:ring-2 ${amberBorder}`}
                     />
                   </label>
@@ -346,8 +336,7 @@ export function ScanReceiptDrawer({
 
                 <label className="block">
                   <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                    Amount (Brutto €)
-                  </span>
+                    <UiText source={"Amount (Brutto €)"} /></span>
                   <input
                     type="text"
                     inputMode="decimal"
@@ -361,12 +350,10 @@ export function ScanReceiptDrawer({
                 <div>
                   <div className="mb-1.5 flex items-center justify-between">
                     <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                      Expense Type
-                    </span>
+                      <UiText source={"Expense Type"} /></span>
                     {categoryAutoDetected && (
                       <span className="inline-flex items-center gap-1 rounded-full border border-orange/50 bg-orange/15 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.18em] text-orange">
-                        <Sparkles className="size-3" /> Auto-detected
-                      </span>
+                        <Sparkles className="size-3" /> <UiText source={"Auto-detected"} /></span>
                     )}
                   </div>
                   <div className="relative">
@@ -399,13 +386,12 @@ export function ScanReceiptDrawer({
 
                 <div>
                   <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                    German VAT · MwSt
-                  </span>
+                    <UiText source={"German VAT · MwSt"} /></span>
                   <div className="grid grid-cols-3 gap-2">
                     {[
-                      { rate: 19 as VatRate, label: "19% MwSt" },
-                      { rate: 7 as VatRate, label: "7% MwSt" },
-                      { rate: 0 as VatRate, label: "0% / Tax Free" },
+                      { rate: 19 as VatRate, label: translateUi("19% MwSt") },
+                      { rate: 7 as VatRate, label: translateUi("7% MwSt") },
+                      { rate: 0 as VatRate, label: translateUi("0% / Tax Free") },
                     ].map((opt) => {
                       const active = vatRate === opt.rate;
                       return (
@@ -429,15 +415,15 @@ export function ScanReceiptDrawer({
 
                 <div className="grid grid-cols-3 gap-2 rounded-xl border border-white/10 bg-white/[0.04] p-3 text-center text-xs">
                   <div>
-                    <div className="text-[10px] uppercase tracking-wider text-slate-400">Gross</div>
+                    <div className="text-[10px] uppercase tracking-wider text-slate-400"><UiText source={"Gross"} /></div>
                     <div className="mt-0.5 font-semibold text-white">{fmtEUR(amount)}</div>
                   </div>
                   <div>
-                    <div className="text-[10px] uppercase tracking-wider text-slate-400">Netto</div>
+                    <div className="text-[10px] uppercase tracking-wider text-slate-400"><UiText source={"Netto"} /></div>
                     <div className="mt-0.5 font-semibold text-emerald-300">{fmtEUR(netto)}</div>
                   </div>
                   <div>
-                    <div className="text-[10px] uppercase tracking-wider text-slate-400">MwSt</div>
+                    <div className="text-[10px] uppercase tracking-wider text-slate-400"><UiText source={"MwSt"} /></div>
                     <div className="mt-0.5 font-semibold text-orange">{fmtEUR(mwst)}</div>
                   </div>
                 </div>
@@ -449,8 +435,7 @@ export function ScanReceiptDrawer({
                 >
                   <span className="pointer-events-none absolute inset-0 rounded-2xl bg-[radial-gradient(ellipse_at_top,oklch(1_0_0/0.25),transparent_60%)]" />
                   <Receipt className="mr-2 size-5 drop-shadow" />
-                  Confirm &amp; Save
-                </Button>
+                  <UiText source={"Confirm &amp; Save"} /></Button>
               </div>
             )}
 
@@ -468,8 +453,7 @@ export function ScanReceiptDrawer({
               className="text-slate-400 hover:text-white"
               onClick={handleCancel}
             >
-              Cancel
-            </Button>
+              <UiText source={"Cancel"} /></Button>
           </DrawerFooter>
         </div>
       </DrawerContent>

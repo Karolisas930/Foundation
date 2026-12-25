@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * Cycling theme button: Light → Dark → System → Light...
  * Single click cycles. Uses the same useTheme hook as the protected
@@ -19,6 +20,7 @@ const LABEL: Record<Theme, string> = {
 };
 
 export function ThemeCycleButton({ className = "" }: { className?: string }) {
+  useUiLanguage();
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
@@ -37,9 +39,9 @@ export function ThemeCycleButton({ className = "" }: { className?: string }) {
 
   if (!mounted) {
     return (
-      <button type="button" aria-label="Cycle theme" title="Cycle theme" className={baseClass}>
+      <button type="button" aria-label={translateUi("Cycle theme")} title={translateUi("Cycle theme")} className={baseClass}>
         <Monitor className="h-4 w-4" />
-        <span className="sr-only">Cycle theme</span>
+        <span className="sr-only"><UiText source={"Cycle theme"} /></span>
       </button>
     );
   }
@@ -56,7 +58,7 @@ export function ThemeCycleButton({ className = "" }: { className?: string }) {
         key={current}
         className="h-4 w-4 transition-transform duration-300 ease-out motion-safe:animate-[spin_300ms_ease-out]"
       />
-      <span className="sr-only">Current theme: {LABEL[current]}</span>
+      <span className="sr-only"><UiText source={"Current theme:"} /> {LABEL[current]}</span>
     </button>
   );
 }

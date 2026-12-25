@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { Flame } from "lucide-react";
 import type { Derived } from "./active-jobs-store";
 
@@ -30,29 +31,29 @@ export function SummaryCard({
 }
 
 export function UrgencyDot({ urgency }: { urgency: Derived["urgency"] }) {
+  useUiLanguage();
   if (urgency === "high")
     return (
       <span
-        title="High urgency"
+        title={translateUi("High urgency")}
         className="inline-flex items-center gap-1 rounded-full bg-rose-500/20 px-1.5 py-0.5 text-[9px] font-bold uppercase text-rose-200"
       >
         <Flame className="size-3" />
-        Urgent
-      </span>
+        <UiText source={"Urgent"} /></span>
     );
   if (urgency === "normal")
     return (
       <span
-        title="Normal urgency"
+        title={translateUi("Normal urgency")}
         className="inline-flex size-2 rounded-full bg-orange-glow"
-        aria-label="normal urgency"
+        aria-label={translateUi("normal urgency")}
       />
     );
   return (
     <span
-      title="Low urgency"
+      title={translateUi("Low urgency")}
       className="inline-flex size-2 rounded-full bg-slate-500"
-      aria-label="low urgency"
+      aria-label={translateUi("low urgency")}
     />
   );
 }

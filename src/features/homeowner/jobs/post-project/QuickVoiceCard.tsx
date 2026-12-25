@@ -1,3 +1,4 @@
+import { UiText, useUiLanguage } from "@/i18n/ui";
 /**
  * QuickVoiceCard — "Speak your project" voice-first entry point at the top
  * of HomeownerForm. Orchestrates the recorder + intake hooks and swaps
@@ -25,6 +26,7 @@ export function QuickVoiceCard({
   onAudioCaptured: (blob: Blob) => void;
   applyFields: ApplyFields;
 }) {
+  useUiLanguage();
   const [applied, setApplied] = useState(false);
   const {
     processing,
@@ -91,15 +93,11 @@ export function QuickVoiceCard({
         </span>
         <div className="flex-1">
           <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-orange-glow">
-            Fastest way to post
-          </p>
+            <UiText source={"Fastest way to post"} /></p>
           <h2 className="font-display text-xl font-extrabold text-white sm:text-2xl">
-            Speak your project
-          </h2>
+            <UiText source={"Speak your project"} /></h2>
           <p className="mt-1 text-xs leading-5 text-slate-200 sm:text-sm">
-            Describe the work in your own words — AI fills the form for you. You can still edit
-            anything below.
-          </p>
+            <UiText source={"Describe the work in your own words — AI fills the form for you. You can still edit anything below."} /></p>
         </div>
       </div>
 
@@ -114,8 +112,7 @@ export function QuickVoiceCard({
         />
         {showIdleHelpers && (
           <span className="text-[11px] text-slate-400">
-            Or fill the form manually below — your choice.
-          </span>
+            <UiText source={"Or fill the form manually below — your choice."} /></span>
         )}
       </div>
 

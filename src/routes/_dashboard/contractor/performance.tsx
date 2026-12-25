@@ -1,9 +1,10 @@
+import { translateUi } from "@/i18n/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import { ProfileAppPage } from "@/features/contractor/profile/components/ProfileAppPage";
 
 export const Route = createFileRoute("/_dashboard/contractor/performance")({
   head: () => ({
-    meta: [{ title: "Performance — HANDWERK" }],
+    meta: [{ title: translateUi("Performance — HANDWERK") }],
   }),
   component: PerformancePage,
 });

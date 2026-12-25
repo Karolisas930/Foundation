@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { useMemo, useState } from "react";
 import { Plus, User as UserIcon, UserPlus, X } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -8,6 +9,7 @@ import { toast } from "sonner";
 import { useCrewMap, useCrewMutations } from "./use-job-crew";
 
 export function CrewTile({ jobId }: { jobId: string }) {
+  useUiLanguage();
   const crewMap = useCrewMap();
   const { addMember, removeMember } = useCrewMutations();
   const crew = crewMap[jobId] ?? [];
@@ -57,7 +59,7 @@ export function CrewTile({ jobId }: { jobId: string }) {
   return (
     <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
       <div className="mb-2 flex items-center justify-between">
-        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Crew</p>
+        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400"><UiText source={"Crew"} /></p>
         <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
           <PopoverTrigger asChild>
             <button
@@ -65,8 +67,7 @@ export function CrewTile({ jobId }: { jobId: string }) {
               className="inline-flex items-center gap-1 rounded-full border border-orange/50 bg-orange/10 px-2.5 py-1 text-[11px] font-bold text-orange-glow hover:bg-orange/20"
             >
               <UserPlus className="size-3.5" />
-              Add
-            </button>
+              <UiText source={"Add"} /></button>
           </PopoverTrigger>
           <PopoverContent
             align="end"
@@ -75,8 +76,7 @@ export function CrewTile({ jobId }: { jobId: string }) {
             {suggestions.length > 0 && (
               <>
                 <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  From your other jobs
-                </p>
+                  <UiText source={"From your other jobs"} /></p>
                 <div className="mb-3 flex flex-col gap-1">
                   {suggestions.map((name) => (
                     <button
@@ -97,8 +97,7 @@ export function CrewTile({ jobId }: { jobId: string }) {
             )}
             <div className={suggestions.length > 0 ? "border-t border-white/10 pt-2" : ""}>
               <Label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                Add team member
-              </Label>
+                <UiText source={"Add team member"} /></Label>
               <div className="mt-1 flex gap-1">
                 <Input
                   value={newName}
@@ -106,7 +105,7 @@ export function CrewTile({ jobId }: { jobId: string }) {
                   onKeyDown={(e) => {
                     if (e.key === "Enter") add(newName);
                   }}
-                  placeholder="Name or email"
+                  placeholder={translateUi("Name or email")}
                   className="h-9 border-white/10 bg-white/[0.04] text-xs text-white"
                 />
                 <Button
@@ -116,8 +115,7 @@ export function CrewTile({ jobId }: { jobId: string }) {
                   onClick={() => add(newName)}
                   className="h-9 bg-orange text-slate-900 hover:bg-orange-glow"
                 >
-                  Add
-                </Button>
+                  <UiText source={"Add"} /></Button>
               </div>
             </div>
           </PopoverContent>
@@ -125,8 +123,7 @@ export function CrewTile({ jobId }: { jobId: string }) {
       </div>
       {crew.length === 0 ? (
         <p className="text-sm text-slate-400">
-          No one assigned yet — add a team member to get started.
-        </p>
+          <UiText source={"No one assigned yet — add a team member to get started."} /></p>
       ) : (
         <div className="flex flex-wrap gap-1.5">
           {crew.map((name) => (

@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { useState } from "react";
 import { Check, ChevronsUpDown } from "lucide-react";
 import {
@@ -19,6 +20,7 @@ export function TradeCombobox({
   value: string;
   onChange: (next: string) => void;
 }) {
+  useUiLanguage();
   const [open, setOpen] = useState(false);
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -39,9 +41,9 @@ export function TradeCombobox({
       </PopoverTrigger>
       <PopoverContent align="start" className="w-(--radix-popover-trigger-width) min-w-[260px] p-0">
         <Command>
-          <CommandInput placeholder="Search trades…" />
+          <CommandInput placeholder={translateUi("Search trades…")} />
           <CommandList>
-            <CommandEmpty>No trade found.</CommandEmpty>
+            <CommandEmpty><UiText source={"No trade found."} /></CommandEmpty>
             <CommandGroup>
               {TRADE_OPTIONS.map((t) => (
                 <CommandItem

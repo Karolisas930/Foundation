@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { useEffect, useRef, useState } from "react";
 import { Mic, Pause, Play, Sparkles, Square, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -18,6 +19,7 @@ export function VoicePanel({
   job: { id: string; title: string };
   entries: SiteDiaryEntry[];
 }) {
+  useUiLanguage();
   const [recording, setRecording] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const [note, setNote] = useState("");
@@ -110,27 +112,25 @@ export function VoicePanel({
                 ? "bg-red-500 shadow-red-500/40 animate-pulse"
                 : "bg-orange shadow-orange/40 hover:bg-orange/90"
             }`}
-            aria-label={recording ? "Stop recording" : "Start recording"}
+            aria-label={recording ? translateUi("Stop recording") : translateUi("Start recording")}
           >
             {recording ? <Square className="h-7 w-7" /> : <Mic className="h-7 w-7" />}
           </button>
         </div>
         <p className="mt-3 text-sm font-semibold text-white">
-          {recording ? formatDuration(elapsed) : "Tap to dictate"}
+          {recording ? formatDuration(elapsed) : translateUi("Tap to dictate")}
         </p>
         <p className="mt-0.5 text-[11px] text-white/55">
-          Records straight to this job. No upload needed.
-        </p>
+          <UiText source={"Records straight to this job. No upload needed."} /></p>
       </div>
 
       <div>
         <label className="text-[10px] font-semibold uppercase tracking-widest text-white/50">
-          Quick note / transcript
-        </label>
+          <UiText source={"Quick note / transcript"} /></label>
         <Textarea
           value={note}
           onChange={(e) => setNote(e.target.value)}
-          placeholder="Type what you'd say — attaches to the recording, or save on its own."
+          placeholder={translateUi("Type what you'd say — attaches to the recording, or save on its own.")}
           className="mt-1 min-h-[80px] border-white/10 bg-white/[0.04] text-white placeholder:text-white/40"
         />
         <div className="mt-2 flex justify-end">
@@ -141,8 +141,7 @@ export function VoicePanel({
             disabled={!note.trim()}
             className="bg-white/[0.08] text-white hover:bg-white/[0.16] disabled:opacity-40"
           >
-            <Sparkles className="mr-1 h-4 w-4" /> Save note
-          </Button>
+            <Sparkles className="mr-1 h-4 w-4" /> <UiText source={"Save note"} /></Button>
         </div>
       </div>
 
@@ -156,6 +155,7 @@ export function VoicePanel({
 }
 
 function VoiceRow({ entry }: { entry: SiteDiaryEntry }) {
+  useUiLanguage();
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [playing, setPlaying] = useState(false);
 
@@ -175,13 +175,13 @@ function VoiceRow({ entry }: { entry: SiteDiaryEntry }) {
         type="button"
         onClick={toggle}
         className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-orange text-black hover:bg-orange/90"
-        aria-label={playing ? "Pause" : "Play"}
+        aria-label={playing ? translateUi("Pause") : translateUi("Play")}
       >
         {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
       </button>
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium text-white/90">
-          Voice note · {formatDuration(entry.durationSec ?? 0)}
+          <UiText source={"Voice note ·"} />{formatDuration(entry.durationSec ?? 0)}
         </p>
         {entry.note ? (
           <p className="mt-0.5 line-clamp-2 text-[12px] text-white/60">{entry.note}</p>
@@ -193,7 +193,7 @@ function VoiceRow({ entry }: { entry: SiteDiaryEntry }) {
         type="button"
         onClick={() => removeSiteDiaryEntry(entry.id)}
         className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-white/55 hover:bg-white/[0.08] hover:text-red-300"
-        aria-label="Delete"
+        aria-label={translateUi("Delete")}
       >
         <Trash2 className="h-4 w-4" />
       </button>

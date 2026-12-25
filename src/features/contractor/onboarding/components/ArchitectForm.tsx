@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * ArchitectForm — Architecture & Building Control planning-office onboarding.
  *
@@ -102,6 +103,7 @@ function lookupPostalCode(countryCode: string, plz: string) {
 }
 
 export function ArchitectForm() {
+  useUiLanguage();
   const navigate = useNavigate();
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -210,42 +212,37 @@ export function ArchitectForm() {
       <main className="mx-auto max-w-3xl px-5 py-10 lg:px-8">
         {/* Registration header rows */}
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-orange">
-          PHASE 1 REGISTRATION
-        </p>
+          <UiText source={"PHASE 1 REGISTRATION"} /></p>
         <h1 className="mt-3 font-display text-3xl font-extrabold leading-tight sm:text-4xl">
-          Architecture &amp; Building Control profile
-        </h1>
+          <UiText source={"Architecture &amp; Building Control profile"} /></h1>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
-          Register your professional planning firm, upload design credentials, and track local
-          structural permit approvals.
-        </p>
+          <UiText source={"Register your professional planning firm, upload design credentials, and track local structural permit approvals."} /></p>
 
         <form onSubmit={handleSubmit} className="mt-8 space-y-5">
           {/* Card 1 — Company & Personal Details */}
           <section className="rounded-lg border border-border/70 bg-card p-5">
             <h2 className="font-display text-base font-extrabold">
-              Company &amp; Personal Details
-            </h2>
+              <UiText source={"Company &amp; Personal Details"} /></h2>
             <div className="mt-4 space-y-3">
               <div className="grid grid-cols-2 gap-3">
-                <Field id="firstName" label="First Name">
+                <Field id="firstName" label={translateUi("First Name")}>
                   <Input
                     id="firstName"
                     value={firstName}
                     onChange={(e) => setFirstName(e.target.value)}
-                    placeholder="Anna"
+                    placeholder={translateUi("Anna")}
                   />
                 </Field>
-                <Field id="lastName" label="Last Name">
+                <Field id="lastName" label={translateUi("Last Name")}>
                   <Input
                     id="lastName"
                     value={lastName}
                     onChange={(e) => setLastName(e.target.value)}
-                    placeholder="Schmidt"
+                    placeholder={translateUi("Schmidt")}
                   />
                 </Field>
               </div>
-              <Field id="firm" label="Architecture Firm / Company Name">
+              <Field id="firm" label={translateUi("Architecture Firm / Company Name")}>
                 <CompanyLookup
                   id="firm"
                   value={firm}
@@ -261,12 +258,12 @@ export function ArchitectForm() {
                     if (company.phone) setPhone(company.phone);
                     setAutoFilled(false);
                   }}
-                  placeholder="Schmidt Architekten GmbH"
+                  placeholder={translateUi("Schmidt Architekten GmbH")}
                 />
               </Field>
               <div className="flex items-end gap-3">
                 <div className="w-[70%]">
-                  <Field id="email" label="Business email address">
+                  <Field id="email" label={translateUi("Business email address")}>
                     <Input
                       id="email"
                       type="email"
@@ -277,13 +274,13 @@ export function ArchitectForm() {
                   </Field>
                 </div>
                 <div className="w-[30%]">
-                  <Field id="teamSize" label="Office Team Size">
+                  <Field id="teamSize" label={translateUi("Office Team Size")}>
                     <Select value={teamSize} onValueChange={setTeamSize}>
                       <SelectTrigger id="teamSize">
-                        <SelectValue placeholder="Select" />
+                        <SelectValue placeholder={translateUi("Select")} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="1">1 (Solo)</SelectItem>
+                        <SelectItem value="1"><UiText source={"1 (Solo)"} /></SelectItem>
                         <SelectItem value="2-5">2–5</SelectItem>
                         <SelectItem value="6-15">6–15</SelectItem>
                         <SelectItem value="16-50">16–50</SelectItem>
@@ -298,21 +295,21 @@ export function ArchitectForm() {
 
           {/* Card 2 — Professional Credentials Gate */}
           <section className="rounded-lg border border-border/70 bg-card p-5">
-            <h2 className="font-display text-base font-extrabold">Professional Credentials Gate</h2>
+            <h2 className="font-display text-base font-extrabold"><UiText source={"Professional Credentials Gate"} /></h2>
             <div className="mt-4 space-y-3">
               <Field
                 id="chamber"
-                label="Chamber of Architects Registration Number / Architektenkammer-Nummer *"
+                label={translateUi("Chamber of Architects Registration Number / Architektenkammer-Nummer *")}
               >
                 <Input
                   id="chamber"
                   required
                   value={chamberNumber}
                   onChange={(e) => setChamberNumber(e.target.value)}
-                  placeholder="e.g. BY-A-12345"
+                  placeholder={translateUi("e.g. BY-A-12345")}
                 />
               </Field>
-              <Field id="spec" label="Primary Focus / Specialization">
+              <Field id="spec" label={translateUi("Primary Focus / Specialization")}>
                 <Popover open={specOpen} onOpenChange={setSpecOpen}>
                   <PopoverTrigger asChild>
                     <Button
@@ -334,13 +331,13 @@ export function ArchitectForm() {
                         autoFocus
                         value={specSearch}
                         onChange={(e) => setSpecSearch(e.target.value)}
-                        placeholder="Search…"
+                        placeholder={translateUi("Search…")}
                         className="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
                       />
                     </div>
                     <ul className="max-h-60 overflow-y-auto py-1">
                       {filteredSpecs.length === 0 && (
-                        <li className="px-3 py-2 text-xs text-muted-foreground">No match</li>
+                        <li className="px-3 py-2 text-xs text-muted-foreground"><UiText source={"No match"} /></li>
                       )}
                       {filteredSpecs.map((s) => (
                         <li key={s}>
@@ -367,9 +364,9 @@ export function ArchitectForm() {
 
           {/* Card 3 — Address & Contact Matrix */}
           <section className="rounded-lg border border-border/70 bg-card p-5">
-            <h2 className="font-display text-base font-extrabold">Address &amp; Contact Matrix</h2>
+            <h2 className="font-display text-base font-extrabold"><UiText source={"Address &amp; Contact Matrix"} /></h2>
             <div className="mt-4 space-y-3">
-              <Field id="country" label="Country">
+              <Field id="country" label={translateUi("Country")}>
                 <Popover open={countryOpen} onOpenChange={setCountryOpen}>
                   <PopoverTrigger asChild>
                     <Button
@@ -393,13 +390,13 @@ export function ArchitectForm() {
                         value={countrySearch}
                         onChange={(e) => setCountrySearch(e.target.value)}
                         onKeyDown={handleCountryKey}
-                        placeholder="Search country…"
+                        placeholder={translateUi("Search country…")}
                         className="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
                       />
                     </div>
                     <ul className="max-h-60 overflow-y-auto py-1">
                       {filteredCountries.length === 0 && (
-                        <li className="px-3 py-2 text-xs text-muted-foreground">No match</li>
+                        <li className="px-3 py-2 text-xs text-muted-foreground"><UiText source={"No match"} /></li>
                       )}
                       {filteredCountries.map((c) => (
                         <li key={c.code}>
@@ -421,7 +418,7 @@ export function ArchitectForm() {
                 </Popover>
               </Field>
 
-              <Field id="phone" label="Mobile phone">
+              <Field id="phone" label={translateUi("Mobile phone")}>
                 <div className="flex items-center gap-2">
                   <span className="inline-flex items-center gap-1 rounded-md border border-border/70 bg-muted px-2.5 py-2 text-sm">
                     <span aria-hidden>{currentCountry.flag}</span>
@@ -439,11 +436,11 @@ export function ArchitectForm() {
                 </div>
               </Field>
 
-              <Field id="streetAddress" label="Street address">
+              <Field id="streetAddress" label={translateUi("Street address")}>
                 <Input id="streetAddress" value={streetAddress} onChange={(event) => setStreetAddress(event.target.value)} autoComplete="street-address" maxLength={200} />
               </Field>
               <div className="grid grid-cols-3 gap-3">
-                <Field id="plz" label="Postal Code">
+                <Field id="plz" label={translateUi("Postal Code")}>
                   <Input
                     id="plz"
                     value={postalCode}
@@ -451,7 +448,7 @@ export function ArchitectForm() {
                     placeholder="10115"
                   />
                 </Field>
-                <Field id="city" label="City">
+                <Field id="city" label={translateUi("City")}>
                   <Input
                     id="city"
                     value={city}
@@ -461,7 +458,7 @@ export function ArchitectForm() {
                     }}
                   />
                 </Field>
-                <Field id="state" label="State / Region">
+                <Field id="state" label={translateUi("State / Region")}>
                   <Input
                     id="state"
                     value={stateRegion}
@@ -474,15 +471,14 @@ export function ArchitectForm() {
               </div>
               {autoFilled && (
                 <p className="text-[11px] text-muted-foreground">
-                  Auto-filled from postcode lookup — edit if needed.
-                </p>
+                  <UiText source={"Auto-filled from postcode lookup — edit if needed."} /></p>
               )}
             </div>
           </section>
 
           <div className="flex items-center justify-between pt-2">
             <Button asChild variant="ghost" size="sm">
-              <Link to="/">← Back home</Link>
+              <Link to="/"><UiText source={"← Back home"} /></Link>
             </Button>
             <Button
               type="submit"
@@ -490,8 +486,7 @@ export function ArchitectForm() {
               size="lg"
               className="rounded-full px-6 font-bold"
             >
-              Submit registration
-            </Button>
+              <UiText source={"Submit registration"} /></Button>
           </div>
         </form>
       </main>

@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { BadgeCheck, HardHat, Lock, Quote, ShieldCheck, Star } from "lucide-react";
 import { TrustBadge } from "./shared";
 
@@ -35,27 +36,23 @@ function Testimonial({ quote, name, role }: { quote: string; name: string; role:
 }
 
 export function Testimonials() {
+  useUiLanguage();
   return (
     <section>
       <div className="glass-card rounded-2xl p-5 sm:p-7">
         <div className="grid gap-6 sm:grid-cols-[1fr_auto] sm:items-center">
           <div>
             <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-orange-glow">
-              <ShieldCheck className="size-3.5" /> Trust &amp; compliance
-            </div>
+              <ShieldCheck className="size-3.5" /> <UiText source={"Trust &amp; compliance"} /></div>
             <h3 className="mt-2 font-display text-xl font-bold tracking-tight sm:text-2xl">
-              EU-hosted. Transparent. GDPR by default.
-            </h3>
+              <UiText source={"EU-hosted. Transparent. GDPR by default."} /></h3>
             <p className="mt-2 max-w-xl text-sm text-muted-foreground">
-              Data stays in Frankfurt. Trades self-declare insurance and tax ID at signup — we're
-              upfront about what we verify and what we don't, so you can make informed decisions
-              before contracting.
-            </p>
+              <UiText source={"Data stays in Frankfurt. Trades self-declare insurance and tax ID at signup — we're upfront about what we verify and what we don't, so you can make informed decisions before contracting."} /></p>
           </div>
           <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-col sm:items-end">
-            <TrustBadge icon={Lock} label="GDPR · EU-hosted" />
-            <TrustBadge icon={BadgeCheck} label="Compliance Engine Gate" info={COVERED_INFO} />
-            <TrustBadge icon={HardHat} label="Insurance self-declared" info={COVERED_INFO} />
+            <TrustBadge icon={Lock} label={translateUi("GDPR · EU-hosted")} />
+            <TrustBadge icon={BadgeCheck} label={translateUi("Compliance Engine Gate")} info={COVERED_INFO} />
+            <TrustBadge icon={HardHat} label={translateUi("Insurance self-declared")} info={COVERED_INFO} />
           </div>
         </div>
       </div>
@@ -63,18 +60,15 @@ export function Testimonials() {
       <div className="mt-10 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 sm:flex sm:flex-wrap sm:items-end sm:justify-between">
         <div className="min-w-0">
           <div className="inline-flex items-center gap-2 rounded-full chip-glow px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-orange-glow">
-            <Star className="size-3.5" /> Beta Feedback
-          </div>
+            <Star className="size-3.5" /> <UiText source={"Beta Feedback"} /></div>
           <h2 className="mt-3 font-display text-2xl font-extrabold tracking-tight sm:text-4xl">
-            Built with feedback from{" "}
-            <span className="text-orange-glow">local pros & homeowners</span>
+            <UiText source={"Built with feedback from"} />{" "}
+            <span className="text-orange-glow"><UiText source={"local pros & homeowners"} /></span>
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Entwickelt mit Feedback von lokalen Profis & Eigentümern
-          </p>
+            <UiText source={"Entwickelt mit Feedback von lokalen Profis & Eigentümern"} /></p>
           <p className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-orange/30 bg-orange/10 px-3 py-1 text-[11px] font-semibold text-orange-glow">
-            🚀 BETA PHASE — Shaping the future of craft matching.
-          </p>
+            <UiText source={"🚀 BETA PHASE — Shaping the future of craft matching."} /></p>
         </div>
       </div>
 
@@ -98,8 +92,7 @@ export function Testimonials() {
 
       <div className="mt-12 overflow-hidden marquee-mask">
         <div className="text-center text-xs text-slate-500 uppercase tracking-[0.3em]">
-          Active Recruitment Regions
-        </div>
+          <UiText source={"Active Recruitment Regions"} /></div>
         <div className="mt-4 flex marquee-track gap-12 whitespace-nowrap">
           {[...PARTNERS, ...PARTNERS].map((p, i) => (
             <span

@@ -1,3 +1,4 @@
+import { UiText, useUiLanguage } from "@/i18n/ui";
 /**
  * VoiceToInvoiceSheet — coordinator. Owns nothing but layout; delegates
  * state to `useVoiceInvoice` and rendering to the three extracted panels.
@@ -23,6 +24,7 @@ export function VoiceToInvoiceSheet({
   open: boolean;
   onOpenChange: (o: boolean) => void;
 }) {
+  useUiLanguage();
   const s = useVoiceInvoice(open, onOpenChange);
 
   return (
@@ -34,12 +36,9 @@ export function VoiceToInvoiceSheet({
         <ToolbeltStyles />
         <SheetHeader className="px-6 pt-6">
           <SheetTitle className="flex items-center gap-2 text-white">
-            <Mic className="size-5 text-orange" strokeWidth={1.5} /> Voice to Invoice
-          </SheetTitle>
+            <Mic className="size-5 text-orange" strokeWidth={1.5} /> <UiText source={"Voice to Invoice"} /></SheetTitle>
           <SheetDescription>
-            Speak your quote — we transcribe it and build an editable draft with billing, surcharges
-            & VAT.
-          </SheetDescription>
+            <UiText source={"Speak your quote — we transcribe it and build an editable draft with billing, surcharges & VAT."} /></SheetDescription>
         </SheetHeader>
 
         <div className="space-y-5 px-6 pb-10 pt-4">

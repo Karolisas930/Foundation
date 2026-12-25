@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,6 +32,7 @@ export function LogHoursDialog({
   job: ActiveJob | null;
   onClose: () => void;
 }) {
+  useUiLanguage();
   const assigned = useJobCrew(jobId);
   const crew = useMemo(() => (job ? assigned : []), [job, assigned]);
   const recent = useHoursForJob(jobId);
@@ -81,13 +83,13 @@ export function LogHoursDialog({
     <Dialog open={jobId !== null} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-md border-white/10 bg-[#0f172a] text-slate-100">
         <DialogHeader>
-          <DialogTitle>Log working hours</DialogTitle>
+          <DialogTitle><UiText source={"Log working hours"} /></DialogTitle>
           <DialogDescription className="text-slate-400">{job?.title ?? ""}</DialogDescription>
         </DialogHeader>
         <div className="grid gap-3">
           <div className="flex items-center justify-between rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-xs">
             <span className="text-slate-400">
-              Logging for <span className="font-semibold text-slate-100">{staff || "Me"}</span>
+              <UiText source={"Logging for"} /><span className="font-semibold text-slate-100">{staff || "Me"}</span>
             </span>
             {!showStaffPicker ? (
               <button
@@ -95,8 +97,7 @@ export function LogHoursDialog({
                 onClick={() => setShowStaffPicker(true)}
                 className="font-semibold text-orange hover:text-orange-glow"
               >
-                Change
-              </button>
+                <UiText source={"Change"} /></button>
             ) : (
               <button
                 type="button"
@@ -106,19 +107,18 @@ export function LogHoursDialog({
                 }}
                 className="font-semibold text-slate-400 hover:text-slate-200"
               >
-                Reset to Me
-              </button>
+                <UiText source={"Reset to Me"} /></button>
             )}
           </div>
           {showStaffPicker && (
             <div className="grid gap-1.5">
-              <Label>Staff</Label>
+              <Label><UiText source={"Staff"} /></Label>
               <Select value={staff} onValueChange={setStaff}>
                 <SelectTrigger className="h-11 border-white/10 bg-white/[0.04] text-white">
-                  <SelectValue placeholder="Select staff" />
+                  <SelectValue placeholder={translateUi("Select staff")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="Me">Me</SelectItem>
+                  <SelectItem value="Me"><UiText source={"Me"} /></SelectItem>
                   {options.map((n) => (
                     <SelectItem key={n} value={n}>
                       {n}
@@ -130,7 +130,7 @@ export function LogHoursDialog({
           )}
           <div className="grid grid-cols-2 gap-3">
             <div className="grid gap-1.5">
-              <Label>Hours</Label>
+              <Label><UiText source={"Hours"} /></Label>
               <Input
                 inputMode="decimal"
                 value={hours}
@@ -140,7 +140,7 @@ export function LogHoursDialog({
               />
             </div>
             <div className="grid gap-1.5">
-              <Label>Date</Label>
+              <Label><UiText source={"Date"} /></Label>
               <Input
                 type="date"
                 value={date}
@@ -150,18 +150,18 @@ export function LogHoursDialog({
             </div>
           </div>
           <div className="grid gap-1.5">
-            <Label>Note (optional)</Label>
+            <Label><UiText source={"Note (optional)"} /></Label>
             <Textarea
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="What was done?"
+              placeholder={translateUi("What was done?")}
               className="min-h-[70px] border-white/10 bg-white/[0.04] text-white"
             />
           </div>
 
           {recent.length > 0 && (
             <div className="rounded-lg border border-white/10 bg-white/[0.03] p-2 text-xs text-slate-300">
-              <p className="mb-1 font-semibold text-slate-200">Recent logs</p>
+              <p className="mb-1 font-semibold text-slate-200"><UiText source={"Recent logs"} /></p>
               <ul className="space-y-0.5">
                 {recent.slice(0, 3).map((h) => (
                   <li key={h.id} className="flex justify-between">
@@ -181,11 +181,9 @@ export function LogHoursDialog({
             onClick={onClose}
             className="text-slate-300 hover:bg-white/10 hover:text-white"
           >
-            Cancel
-          </Button>
+            <UiText source={"Cancel"} /></Button>
           <Button onClick={submit} className="bg-orange text-slate-900 hover:bg-orange-glow">
-            Log Hours
-          </Button>
+            <UiText source={"Log Hours"} /></Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

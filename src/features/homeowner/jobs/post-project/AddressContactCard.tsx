@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * AddressContactCard — homeowner identity + OpenPLZ address lookup.
  *
@@ -35,6 +36,7 @@ export function AddressContactCard({
   country?: string;
   setCountry?: (v: string) => void;
 }) {
+  useUiLanguage();
   const isDE = country === "DE";
   const [stateRegion, setStateRegion] = useState("");
   const [street, setStreet] = useState("");
@@ -77,10 +79,10 @@ export function AddressContactCard({
       tone={2}
       id="card_address_contact"
       icon={<MapPin className="size-4" />}
-      title="Address & contact"
+      title={translateUi("Address & contact")}
     >
       <div className="space-y-5">
-        <Field id="fullName" label="Full name" required icon={<User className="size-3.5" />}>
+        <Field id="fullName" label={translateUi("Full name")} required icon={<User className="size-3.5" />}>
           <Input
             id="fullName"
             name="fullName"
@@ -90,7 +92,7 @@ export function AddressContactCard({
             className="intake-input"
           />
         </Field>
-        <Field id="email" label="Email address" required>
+        <Field id="email" label={translateUi("Email address")} required>
           <Input
             id="email"
             name="email"
@@ -101,7 +103,7 @@ export function AddressContactCard({
             className="intake-input"
           />
         </Field>
-        <Field id="mobile" label="Mobile number" required>
+        <Field id="mobile" label={translateUi("Mobile number")} required>
           <Input
             id="mobile"
             name="mobile"
@@ -109,19 +111,19 @@ export function AddressContactCard({
             autoComplete="tel"
             inputMode="tel"
             maxLength={32}
-            placeholder="+49 17X XXX XXXX"
+            placeholder={translateUi("+49 17X XXX XXXX")}
             className="intake-input"
           />
         </Field>
 
         {setCountry && (
-          <Field id="country" label="Country" required>
+          <Field id="country" label={translateUi("Country")} required>
             <CountrySelect value={country} onChange={setCountry} />
           </Field>
         )}
 
         <div className="grid gap-4 sm:grid-cols-3">
-          <Field id="postalCode" label="Postal code" required>
+          <Field id="postalCode" label={translateUi("Postal code")} required>
             <Input
               id="postalCode"
               name="postalCode"
@@ -137,12 +139,12 @@ export function AddressContactCard({
               className="intake-input"
             />
           </Field>
-          <Field id="city" label="City">
+          <Field id="city" label={translateUi("City")}>
             <Input
               id="city"
               name="city"
               maxLength={120}
-              placeholder="Mannheim"
+              placeholder={translateUi("Mannheim")}
               value={city}
               onChange={(e) => {
                 setCity(e.target.value);
@@ -151,15 +153,15 @@ export function AddressContactCard({
               className="intake-input"
             />
           </Field>
-          <Field id="state" label="State">
+          <Field id="state" label={translateUi("State")}>
             <Input
               id="state"
               name="state"
               readOnly
               tabIndex={-1}
-              placeholder="Auto-detected"
+              placeholder={translateUi("Auto-detected")}
               value={stateRegion}
-              aria-label="State (auto-detected from postcode)"
+              aria-label={translateUi("State (auto-detected from postcode)")}
               className="intake-input cursor-default text-slate-300"
             />
           </Field>
@@ -168,25 +170,24 @@ export function AddressContactCard({
         {cityAutoFilled && (city || stateRegion) && (
           <p className="-mt-2 flex items-center gap-1.5 rounded-md border border-emerald-400/25 bg-emerald-400/8 px-3 py-2 text-[11px] font-medium text-emerald-200">
             <Sparkles className="size-3 text-emerald-300" />
-            We auto-filled <span className="text-white">{city}</span>
+            <UiText source={"We auto-filled"} /><span className="text-white">{city}</span>
             {stateRegion ? (
               <>
                 {" "}
                 · <span className="text-white">{stateRegion}</span>
               </>
             ) : null}{" "}
-            from your postcode. Edit if needed.
-          </p>
+            <UiText source={"from your postcode. Edit if needed."} /></p>
         )}
 
         {/* Split street + house number for cleaner data entry. */}
         <div className="grid gap-4 sm:grid-cols-[1fr_140px]">
-          <Field id="street" label="Street name" required icon={<Home className="size-3.5" />}>
+          <Field id="street" label={translateUi("Street name")} required icon={<Home className="size-3.5" />}>
             <StreetAutocomplete
               id="street"
               required
               maxLength={200}
-              placeholder={plzValid ? "e.g. Hauptstraße" : "Enter postcode first…"}
+              placeholder={plzValid ? translateUi("e.g. Hauptstraße") : translateUi("Enter postcode first…")}
               value={street}
               postalCode={postalCode}
               onChange={(v) => setStreet(v)}
@@ -199,7 +200,7 @@ export function AddressContactCard({
               }}
             />
           </Field>
-          <Field id="houseNumber" label="House no." required icon={<Hash className="size-3.5" />}>
+          <Field id="houseNumber" label={translateUi("House no.")} required icon={<Hash className="size-3.5" />}>
             <Input
               id="houseNumber"
               inputMode="text"
@@ -215,9 +216,7 @@ export function AddressContactCard({
 
         <p className="flex items-start gap-1.5 text-[11px] leading-5 text-slate-400">
           <Info className="mt-0.5 size-3 shrink-0 text-slate-500" />
-          Start typing your street — we'll suggest matches for your postcode. Your exact address
-          stays private until you accept a quote.
-        </p>
+          <UiText source={"Start typing your street — we'll suggest matches for your postcode. Your exact address stays private until you accept a quote."} /></p>
 
         {/* Hidden inputs mirror combined + individual values into the form payload. */}
         <input type="hidden" name="street" value={combinedStreet} />

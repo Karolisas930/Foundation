@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * LanguageGrid — searchable multi-column grid of language pill choices,
  * used by the Profile step of the HandymanOnboarding flow.
@@ -15,6 +16,7 @@ interface LanguageGridProps {
 }
 
 export function LanguageGrid({ languages, selected, onToggle }: LanguageGridProps) {
+  useUiLanguage();
   const [q, setQ] = useState("");
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();
@@ -32,9 +34,9 @@ export function LanguageGrid({ languages, selected, onToggle }: LanguageGridProp
           <Input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search languages…"
+            placeholder={translateUi("Search languages…")}
             className="intake-input pl-9"
-            aria-label="Search languages"
+            aria-label={translateUi("Search languages")}
           />
         </div>
       </div>
@@ -69,7 +71,7 @@ export function LanguageGrid({ languages, selected, onToggle }: LanguageGridProp
         })}
         {filtered.length === 0 && (
           <p className="col-span-full rounded-lg border border-white/10 bg-white/[0.03] px-3 py-4 text-center text-xs text-slate-400">
-            No languages match “{q}”.
+            <UiText source={"No languages match “"} />{q}”.
           </p>
         )}
       </div>

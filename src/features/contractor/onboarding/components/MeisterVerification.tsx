@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * MeisterVerification — safe document upload for Meisterbrief /
  * Handwerksrolle extract. Self-uploaded; HANDWERK does not perform
@@ -50,6 +51,7 @@ const KEY = "handyman.meisterDocs.v1";
 const MAX_BYTES = 8 * 1024 * 1024; // 8 MB per file
 
 export function MeisterVerification() {
+  useUiLanguage();
   const [docs, setDocs] = useState<MeisterDoc[]>([]);
   const [kind, setKind] = useState<DocKind>("meisterbrief");
   const [issuer, setIssuer] = useState("");
@@ -112,7 +114,7 @@ export function MeisterVerification() {
     if (accepted.length) {
       setDocs((d) => [...accepted, ...d]);
       toast.success(`${accepted.length} document${accepted.length === 1 ? "" : "s"} uploaded`, {
-        description: "Status set to Documents provided.",
+        description: translateUi("Status set to Documents provided."),
       });
       setIssuer("");
       setIssuedOn("");
@@ -140,54 +142,46 @@ export function MeisterVerification() {
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h3 className="font-display text-lg font-bold text-white">
-              Meister / Handwerksrolle verification
-            </h3>
+              <UiText source={"Meister / Handwerksrolle verification"} /></h3>
             {provided ? (
               <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-medium text-emerald-300">
-                <CheckCircle2 className="mr-1 inline size-3" /> Documents provided
-              </span>
+                <CheckCircle2 className="mr-1 inline size-3" /> <UiText source={"Documents provided"} /></span>
             ) : (
               <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-300">
-                Pending review
-              </span>
+                <UiText source={"Pending review"} /></span>
             )}
           </div>
           <p className="mt-1 text-xs text-slate-400">
-            Upload your Meisterbrief or Handwerksrolle extract (PDF or photo). We review uploads
-            quickly and show a "Documents provided" badge on your profile.
-          </p>
+            <UiText source={"Upload your Meisterbrief or Handwerksrolle extract (PDF or photo). We review uploads quickly and show a \"Documents provided\" badge on your profile."} /></p>
 
           <div className="mt-4 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
             <div>
               <Label className="text-[11px] uppercase tracking-wider text-slate-400">
-                Document type
-              </Label>
+                <UiText source={"Document type"} /></Label>
               <Select value={kind} onValueChange={(v) => setKind(v as DocKind)}>
                 <SelectTrigger className="intake-input mt-1.5 h-10">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="meisterbrief">Meisterbrief</SelectItem>
-                  <SelectItem value="handwerksrolle">Handwerksrolle extract</SelectItem>
-                  <SelectItem value="other">Other credential</SelectItem>
+                  <SelectItem value="meisterbrief"><UiText source={"Meisterbrief"} /></SelectItem>
+                  <SelectItem value="handwerksrolle"><UiText source={"Handwerksrolle extract"} /></SelectItem>
+                  <SelectItem value="other"><UiText source={"Other credential"} /></SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div>
               <Label className="text-[11px] uppercase tracking-wider text-slate-400">
-                Issuing chamber / authority (optional)
-              </Label>
+                <UiText source={"Issuing chamber / authority (optional)"} /></Label>
               <Input
                 value={issuer}
                 onChange={(e) => setIssuer(e.target.value)}
-                placeholder="e.g. Handwerkskammer München"
+                placeholder={translateUi("e.g. Handwerkskammer München")}
                 className="intake-input mt-1.5 h-10"
               />
             </div>
             <div>
               <Label className="text-[11px] uppercase tracking-wider text-slate-400">
-                Issue date
-              </Label>
+                <UiText source={"Issue date"} /></Label>
               <Input
                 type="date"
                 value={issuedOn}
@@ -206,11 +200,9 @@ export function MeisterVerification() {
               <Upload className="size-4" />
             </div>
             <span className="text-sm font-semibold text-white">
-              Upload Meisterbrief or Handwerksrolle
-            </span>
+              <UiText source={"Upload Meisterbrief or Handwerksrolle"} /></span>
             <span className="text-[11px] text-slate-500">
-              PDF or photo · max 8 MB · stored privately on your device
-            </span>
+              <UiText source={"PDF or photo · max 8 MB · stored privately on your device"} /></span>
           </button>
           <input
             ref={inputRef}
@@ -247,16 +239,15 @@ export function MeisterVerification() {
                     <p className="truncate text-sm font-semibold text-white">{d.fileName}</p>
                     <p className="truncate text-[11px] text-slate-400">
                       {d.kind === "meisterbrief"
-                        ? "Meisterbrief"
+                        ? translateUi("Meisterbrief")
                         : d.kind === "handwerksrolle"
                           ? "Handwerksrolle"
                           : "Credential"}
                       {d.issuer ? ` · ${d.issuer}` : ""}
                       {d.issuedOn ? ` · issued ${d.issuedOn}` : ""}
                       {" · "}
-                      {(d.size / 1024).toFixed(0)} KB
-                      {" · "}
-                      {d.status === "approved" ? "Approved" : d.status === "rejected" ? "Rejected" : "Under review"}
+                      {(d.size / 1024).toFixed(0)} <UiText source={"KB"} />{" · "}
+                      {d.status === "approved" ? translateUi("Approved") : d.status === "rejected" ? "Rejected" : "Under review"}
                     </p>
                   </div>
                   <a
@@ -264,13 +255,12 @@ export function MeisterVerification() {
                     download={d.fileName}
                     className="rounded-full px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-orange hover:bg-orange/10"
                   >
-                    View
-                  </a>
+                    <UiText source={"View"} /></a>
                   <button
                     type="button"
                     onClick={() => remove(d.id)}
                     className="grid size-7 shrink-0 place-items-center rounded-full text-slate-400 hover:bg-white/5 hover:text-rose-300"
-                    aria-label="Remove document"
+                    aria-label={translateUi("Remove document")}
                   >
                     <Trash2 className="size-3.5" />
                   </button>
@@ -281,11 +271,7 @@ export function MeisterVerification() {
 
           <p className="mt-4 rounded-lg border border-amber-400/20 bg-amber-400/5 p-3 text-[11px] leading-relaxed text-amber-200/90">
             <AlertTriangle className="mr-1 inline size-3" />
-            <strong>Disclaimer:</strong> Automatic verification isn't possible yet (no official
-            public API from the Handwerkskammer). Upload your documents here — we review them
-            quickly. The badge confirms submitted documents only. You are responsible for the
-            accuracy and authenticity of what you upload.
-          </p>
+            <strong><UiText source={"Disclaimer:"} /></strong> <UiText source={"Automatic verification isn't possible yet (no official public API from the Handwerkskammer). Upload your documents here — we review them quickly. The badge confirms submitted documents only. You are responsible for the accuracy and authenticity of what you upload."} /></p>
         </div>
       </div>
     </section>

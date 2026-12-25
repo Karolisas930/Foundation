@@ -1,3 +1,4 @@
+import { translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * ModalShell — shared bottom-sheet chrome for every Business Settings modal.
  */
@@ -19,6 +20,7 @@ export function ModalShell({
   subtitle: string;
   children: React.ReactNode;
 }) {
+  useUiLanguage();
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
@@ -43,7 +45,7 @@ export function ModalShell({
           </div>
           <button
             type="button"
-            aria-label="Close"
+            aria-label={translateUi("Close")}
             onClick={() => onOpenChange(false)}
             className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white/70 hover:bg-white/10 hover:text-white"
           >

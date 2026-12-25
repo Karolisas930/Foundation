@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { useEffect, useState } from "react";
 import { AlertTriangle, CheckCircle2, Mail, Plug, Unplug } from "lucide-react";
 import { toast } from "sonner";
@@ -46,6 +47,7 @@ export function getConnectedEmail(): EmailConnection {
 }
 
 export function EmailConnectCard() {
+  useUiLanguage();
   const [conn, setConn] = useLocalState<EmailConnection>(EMAIL_KEY, EMPTY_EMAIL);
   const [draft, setDraft] = useState<EmailConnection>(conn);
   useEffect(() => setDraft(conn), [conn.provider, conn.address]);
@@ -82,23 +84,21 @@ export function EmailConnectCard() {
     <ExtraSection
       id="pro-email-connect"
       icon={Mail}
-      title="Connect my email"
-      subtitle="Optional. Send invoices, quotes and review requests from your own address — copies stay tracked in-app."
+      title={translateUi("Connect my email")}
+      subtitle={translateUi("Optional. Send invoices, quotes and review requests from your own address — copies stay tracked in-app.")}
       badge={
         connected ? (
           <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-medium text-emerald-300">
-            <CheckCircle2 className="mr-1 inline size-3" /> Connected
-          </span>
+            <CheckCircle2 className="mr-1 inline size-3" /> <UiText source={"Connected"} /></span>
         ) : (
           <span className="rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-medium text-slate-300">
-            Not connected
-          </span>
+            <UiText source={"Not connected"} /></span>
         )
       }
     >
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
-          <Label className="text-[11px] uppercase tracking-wider text-slate-400">Provider</Label>
+          <Label className="text-[11px] uppercase tracking-wider text-slate-400"><UiText source={"Provider"} /></Label>
           <Select
             value={draft.provider ?? ""}
             onValueChange={(v) =>
@@ -106,19 +106,18 @@ export function EmailConnectCard() {
             }
           >
             <SelectTrigger className="intake-input mt-1.5 h-10">
-              <SelectValue placeholder="Choose Gmail, Outlook or custom" />
+              <SelectValue placeholder={translateUi("Choose Gmail, Outlook or custom")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="gmail">Gmail</SelectItem>
-              <SelectItem value="outlook">Outlook / Microsoft 365</SelectItem>
-              <SelectItem value="custom">Custom (SMTP / other)</SelectItem>
+              <SelectItem value="gmail"><UiText source={"Gmail"} /></SelectItem>
+              <SelectItem value="outlook"><UiText source={"Outlook / Microsoft 365"} /></SelectItem>
+              <SelectItem value="custom"><UiText source={"Custom (SMTP / other)"} /></SelectItem>
             </SelectContent>
           </Select>
         </div>
         <div>
           <Label className="text-[11px] uppercase tracking-wider text-slate-400">
-            Email address
-          </Label>
+            <UiText source={"Email address"} /></Label>
           <Input
             type="email"
             value={draft.address}
@@ -128,22 +127,21 @@ export function EmailConnectCard() {
           />
         </div>
         <div>
-          <Label className="text-[11px] uppercase tracking-wider text-slate-400">Sender name</Label>
+          <Label className="text-[11px] uppercase tracking-wider text-slate-400"><UiText source={"Sender name"} /></Label>
           <Input
             value={draft.displayName}
             onChange={(e) => setDraft((d) => ({ ...d, displayName: e.target.value }))}
-            placeholder="e.g. Müller Handwerk"
+            placeholder={translateUi("e.g. Müller Handwerk")}
             className="intake-input mt-1.5 h-10"
           />
         </div>
         <div className="sm:col-span-2">
           <Label className="text-[11px] uppercase tracking-wider text-slate-400">
-            Default signature
-          </Label>
+            <UiText source={"Default signature"} /></Label>
           <Textarea
             value={draft.signature}
             onChange={(e) => setDraft((d) => ({ ...d, signature: e.target.value }))}
-            placeholder="— Sent from my business address. Replies go straight to my inbox."
+            placeholder={translateUi("— Sent from my business address. Replies go straight to my inbox.")}
             className="intake-input mt-1.5 min-h-[80px]"
           />
         </div>
@@ -154,7 +152,7 @@ export function EmailConnectCard() {
           onClick={save}
           className="btn-glow btn-glow-hover h-10 rounded-full px-4 text-xs"
         >
-          <Plug className="mr-1.5 size-4" /> {connected ? "Update connection" : "Connect email"}
+          <Plug className="mr-1.5 size-4" /> {connected ? translateUi("Update connection") : translateUi("Connect email")}
         </Button>
         {connected && (
           <Button
@@ -163,17 +161,12 @@ export function EmailConnectCard() {
             onClick={disconnect}
             className="h-10 rounded-full px-4 text-xs text-slate-300 hover:text-white"
           >
-            <Unplug className="mr-1.5 size-4" /> Disconnect
-          </Button>
+            <Unplug className="mr-1.5 size-4" /> <UiText source={"Disconnect"} /></Button>
         )}
       </div>
       <p className="mt-3 rounded-lg border border-amber-400/20 bg-amber-400/5 p-3 text-[11px] leading-relaxed text-amber-200/90">
         <AlertTriangle className="mr-1 inline size-3" />
-        <strong>Legal notice:</strong> When you send from your own address, you remain the sender of
-        record for tax, GDPR and contractual purposes. We store a copy of every send for your audit
-        trail but never read, modify or use the contents of your inbox. You can disconnect at any
-        time.
-      </p>
+        <strong><UiText source={"Legal notice:"} /></strong> <UiText source={"When you send from your own address, you remain the sender of record for tax, GDPR and contractual purposes. We store a copy of every send for your audit trail but never read, modify or use the contents of your inbox. You can disconnect at any time."} /></p>
     </ExtraSection>
   );
 }

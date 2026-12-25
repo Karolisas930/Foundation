@@ -1,3 +1,4 @@
+import { UiText, useUiLanguage } from "@/i18n/ui";
 /**
  * CompactToolsPanel — replaces the long 12-tool scroll inside the
  * "Professional Tools" modal with a focused 2x2 grid + a single
@@ -37,6 +38,7 @@ const CORE_TOOLS: Tool[] = [
 ];
 
 export function CompactToolsPanel() {
+  useUiLanguage();
   const [activeModal, setActiveModal] = useState<string | null>(null);
 
   return (
@@ -78,14 +80,12 @@ export function CompactToolsPanel() {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h4 className="text-sm font-bold text-white">Material Procurement Hub</h4>
+              <h4 className="text-sm font-bold text-white"><UiText source={"Material Procurement Hub"} /></h4>
               <span className="rounded-full bg-orange-500/20 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-orange-400">
-                Partner B2B
-              </span>
+                <UiText source={"Partner B2B"} /></span>
             </div>
             <p className="mt-0.5 text-xs text-[#71767B]">
-              Simultaneous OBI, Bauhaus, and Hornbach inventory search with 1-click pickup routes.
-            </p>
+              <UiText source={"Simultaneous OBI, Bauhaus, and Hornbach inventory search with 1-click pickup routes."} /></p>
           </div>
         </div>
       </button>
@@ -95,21 +95,17 @@ export function CompactToolsPanel() {
           <div className="relative w-full max-w-md space-y-4 rounded-2xl border border-[#2F3336] bg-[#151F32] p-6">
             <div className="flex items-center justify-between border-b border-[#2F3336] pb-2">
               <h3 className="text-sm font-bold uppercase tracking-wider text-orange-400">
-                Active Workspace
-              </h3>
+                <UiText source={"Active Workspace"} /></h3>
               <button
                 type="button"
                 onClick={() => setActiveModal(null)}
                 className="text-xs text-[#71767B] transition hover:text-white"
               >
-                Close
-              </button>
+                <UiText source={"Close"} /></button>
             </div>
             <p className="text-xs text-white">
-              [Form view contents for{" "}
-              <span className="font-mono font-bold text-orange-400">{activeModal}</span> load
-              cleanly right here without cluttering the main profile screen background.]
-            </p>
+              <UiText source={"[Form view contents for"} />{" "}
+              <span className="font-mono font-bold text-orange-400">{activeModal}</span> <UiText source={"load cleanly right here without cluttering the main profile screen background.]"} /></p>
           </div>
         </div>
       )}

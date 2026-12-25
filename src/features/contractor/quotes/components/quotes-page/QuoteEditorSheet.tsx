@@ -1,3 +1,4 @@
+import { translateUi, useUiLanguage } from "@/i18n/ui";
 import { useState } from "react";
 import { ChevronLeft } from "lucide-react";
 import {
@@ -21,6 +22,7 @@ export function QuoteEditorSheet({
   quote: Quote | null;
   onClose: () => void;
 }) {
+  useUiLanguage();
   const [source, setSource] = useState<QuoteSource | null>(null);
   const [prefill, setPrefill] = useState<Prefill | null>(null);
 
@@ -55,16 +57,16 @@ export function QuoteEditorSheet({
                   setPrefill(null);
                 }}
                 className="rounded-md p-1 text-slate-400 hover:bg-white/10 hover:text-white"
-                aria-label="Back to source picker"
+                aria-label={translateUi("Back to source picker")}
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
             )}
-            {quote ? `Edit ${quote.number}` : "New Quote"}
+            {quote ? `Edit ${quote.number}` : translateUi("New Quote")}
           </SheetTitle>
           <SheetDescription className="text-slate-300">
             {quote
-              ? "Update line items, notes, or client info."
+              ? translateUi("Update line items, notes, or client info.")
               : showPicker
                 ? "Start from a marketplace lead, a matched client, or from scratch."
                 : prefill?.sourceLabel

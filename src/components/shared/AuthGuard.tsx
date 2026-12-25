@@ -1,3 +1,4 @@
+import { UiText, useUiLanguage } from "@/i18n/ui";
 /**
  * AuthGuard — client-side gate for protected pages.
  *
@@ -12,13 +13,13 @@ import { Navigate } from "@tanstack/react-router";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 
 export function AuthGuard({ children }: { children: ReactNode }) {
+  useUiLanguage();
   const { isAuthenticated, isLoading } = useAuth();
 
   if (isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background text-sm text-muted-foreground">
-        Loading…
-      </div>
+        <UiText source={"Loading…"} /></div>
     );
   }
 

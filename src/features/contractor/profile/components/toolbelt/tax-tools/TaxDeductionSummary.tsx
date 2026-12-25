@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * Hero KPIs + insights + KM allowance + deadlines summary.
  */
@@ -34,28 +35,29 @@ interface Props {
 }
 
 export function TaxDeductionSummary(p: Props) {
+  useUiLanguage();
   return (
     <>
       <section className="px-6 pt-5">
         <div className="grid grid-cols-3 gap-2.5">
           <HeroKpi
-            label="Revenue"
+            label={translateUi("Revenue")}
             value={fmtEuroCompact(p.revenueNet)}
             hint={`${p.periodInvoicesCount} invoices`}
             tone="pos"
             icon={TrendingUp}
           />
           <HeroKpi
-            label="Expenses"
+            label={translateUi("Expenses")}
             value={fmtEuroCompact(p.expensesNet)}
             hint={`${p.periodReceiptsCount} receipts`}
             tone="neg"
             icon={TrendingDown}
           />
           <HeroKpi
-            label="Profit"
+            label={translateUi("Profit")}
             value={fmtEuroCompact(p.profit)}
-            hint="net, pre-tax"
+            hint={translateUi("net, pre-tax")}
             tone={p.profit >= 0 ? "pos" : "warn"}
             icon={PiggyBank}
           />
@@ -63,7 +65,7 @@ export function TaxDeductionSummary(p: Props) {
       </section>
 
       <section className="px-6 pt-5">
-        <SectionHeading icon={Sparkles}>Insights</SectionHeading>
+        <SectionHeading icon={Sparkles}><UiText source={"Insights"} /></SectionHeading>
         <div className="mt-2 grid gap-2">
           <InsightCard
             icon={Receipt}
@@ -91,34 +93,32 @@ export function TaxDeductionSummary(p: Props) {
       </section>
 
       <section className="px-6 pt-5">
-        <SectionHeading icon={Gauge}>Mileage allowance</SectionHeading>
+        <SectionHeading icon={Gauge}><UiText source={"Mileage allowance"} /></SectionHeading>
         <div className="mt-2 rounded-xl border border-white/10 bg-white/[0.03] p-4">
           <div className="flex items-baseline justify-between">
             <div>
               <p className="font-display text-2xl font-bold text-white">
-                {p.kmTotal.toLocaleString("en-GB")} km
-              </p>
+                {p.kmTotal.toLocaleString("en-GB")} <UiText source={"km"} /></p>
               <p className="text-[11px] text-white/45">
-                {p.periodTripsCount} trip{p.periodTripsCount === 1 ? "" : "s"} ·{" "}
-                {p.settings.km_rate_cents} ct/km
-              </p>
+                {p.periodTripsCount}  <UiText source={"trip"} />{p.periodTripsCount === 1 ? "" : "s"} ·{" "}
+                {p.settings.km_rate_cents} <UiText source={"ct/km"} /></p>
             </div>
             <div className="text-right">
               <p className="font-display text-2xl font-bold text-orange">
                 {fmtEuroCompact(p.kmDeduction)}
               </p>
-              <p className="text-[11px] text-white/45">deductible (§ 9 EStG)</p>
+              <p className="text-[11px] text-white/45"><UiText source={"deductible (§ 9 EStG)"} /></p>
             </div>
           </div>
         </div>
       </section>
 
       <section className="px-6 pt-5">
-        <SectionHeading icon={BellRing}>Upcoming deadlines</SectionHeading>
+        <SectionHeading icon={BellRing}><UiText source={"Upcoming deadlines"} /></SectionHeading>
         <ul className="mt-2 space-y-2">
           {p.deadlines.length === 0 && (
             <li className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-4 text-center text-sm text-white/50">
-              No upcoming deadlines for {p.year}.
+              <UiText source={"No upcoming deadlines for"} />{p.year}.
             </li>
           )}
           {p.deadlines.map((d) => (

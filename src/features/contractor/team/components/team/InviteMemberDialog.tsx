@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { useEffect, useState } from "react";
 import { AlertTriangle, CheckCircle2, Info, UserPlus } from "lucide-react";
 import { toast } from "sonner";
@@ -38,6 +39,7 @@ export function InviteMemberDialog({
   onOpenChange: (v: boolean) => void;
   onInvited: () => Promise<void>;
 }) {
+  useUiLanguage();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -109,30 +111,27 @@ export function InviteMemberDialog({
       <DialogContent className="max-h-[90vh] overflow-y-auto border-white/10 bg-slate-900 text-white sm:max-w-lg">
         <DialogHeader className="space-y-1.5">
           <DialogTitle className="flex items-center gap-2 text-lg">
-            <UserPlus className="h-5 w-5 text-orange-300" /> Invite a team member
-          </DialogTitle>
+            <UserPlus className="h-5 w-5 text-orange-300" /> <UiText source={"Invite a team member"} /></DialogTitle>
           <DialogDescription className="text-sm text-white/60">
-            Send an email invite, pick their professional role and choose what they can see and do.
-          </DialogDescription>
+            <UiText source={"Send an email invite, pick their professional role and choose what they can see and do."} /></DialogDescription>
         </DialogHeader>
 
         <div className="space-y-6 py-2">
           <section className="space-y-3">
             <h3 className="text-[11px] font-semibold uppercase tracking-wider text-white/50">
-              Contact details
-            </h3>
+              <UiText source={"Contact details"} /></h3>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="inv-name">Name</Label>
+                <Label htmlFor="inv-name"><UiText source={"Name"} /></Label>
                 <Input
                   id="inv-name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Alex Smith"
+                  placeholder={translateUi("Alex Smith")}
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="inv-phone">Phone (optional)</Label>
+                <Label htmlFor="inv-phone"><UiText source={"Phone (optional)"} /></Label>
                 <Input
                   id="inv-phone"
                   value={phone}
@@ -142,7 +141,7 @@ export function InviteMemberDialog({
               </div>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="inv-email">Email</Label>
+              <Label htmlFor="inv-email"><UiText source={"Email"} /></Label>
               <Input
                 id="inv-email"
                 type="email"
@@ -156,11 +155,9 @@ export function InviteMemberDialog({
           <section className="space-y-3">
             <div>
               <h3 className="text-[11px] font-semibold uppercase tracking-wider text-white/50">
-                Role
-              </h3>
+                <UiText source={"Role"} /></h3>
               <p className="mt-1 text-xs text-white/50">
-                Their professional qualification or job title on the crew.
-              </p>
+                <UiText source={"Their professional qualification or job title on the crew."} /></p>
             </div>
             <Select value={title} onValueChange={(v) => setTitle(v as ExtendedRole)}>
               <SelectTrigger>
@@ -185,11 +182,9 @@ export function InviteMemberDialog({
           <section className="space-y-3">
             <div>
               <h3 className="text-[11px] font-semibold uppercase tracking-wider text-white/50">
-                Access level
-              </h3>
+                <UiText source={"Access level"} /></h3>
               <p className="mt-1 text-xs text-white/50">
-                Controls what this person can see and do inside the app. Independent of their role.
-              </p>
+                <UiText source={"Controls what this person can see and do inside the app. Independent of their role."} /></p>
             </div>
 
             <div className="grid gap-2">
@@ -221,8 +216,7 @@ export function InviteMemberDialog({
 
             <div className="rounded-xl border border-white/10 bg-white/[0.02] p-3.5">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-white/50">
-                {levelInfo.label} — what they can do
-              </p>
+                {levelInfo.label} <UiText source={"— what they can do"} /></p>
               <ul className="mt-2 space-y-1 text-xs text-emerald-200/90">
                 {levelInfo.can.map((c) => (
                   <li key={c} className="flex items-start gap-1.5">
@@ -243,21 +237,19 @@ export function InviteMemberDialog({
 
             <p className="flex items-start gap-1.5 text-xs text-white/50">
               <Info className="mt-0.5 h-3 w-3 shrink-0" />
-              You can change access permissions later in the team member's profile.
-            </p>
+              <UiText source={"You can change access permissions later in the team member's profile."} /></p>
           </section>
         </div>
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
-          </Button>
+            <UiText source={"Cancel"} /></Button>
           <Button
             onClick={() => void send()}
             disabled={sending}
             className="bg-orange-500 hover:bg-orange-600"
           >
-            {sending ? "Sending…" : "Send Invite"}
+            {sending ? translateUi("Sending…") : translateUi("Send Invite")}
           </Button>
         </DialogFooter>
       </DialogContent>

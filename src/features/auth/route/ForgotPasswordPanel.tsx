@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { useState, type FormEvent } from "react";
 import { Eye, EyeOff, KeyRound, Mail, Phone, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -17,6 +18,7 @@ interface Props {
 }
 
 export function ForgotPasswordPanel(props: Props) {
+  useUiLanguage();
   const {
     busy,
     initialEmail,
@@ -67,7 +69,7 @@ export function ForgotPasswordPanel(props: Props) {
     <div className="intake-card intake-card-tone-2 space-y-4 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
       <div
         role="tablist"
-        aria-label="Reset channel"
+        aria-label={translateUi("Reset channel")}
         className="grid grid-cols-2 rounded-full border border-white/10 bg-white/[0.04] p-1"
       >
         {(["email", "phone"] as const).map((c) => (
@@ -85,7 +87,7 @@ export function ForgotPasswordPanel(props: Props) {
             }`}
           >
             {c === "email" ? <Mail className="size-3.5" /> : <Phone className="size-3.5" />}
-            {c === "email" ? "Email link" : "SMS code"}
+            {c === "email" ? translateUi("Email link") : translateUi("SMS code")}
           </button>
         ))}
       </div>
@@ -94,8 +96,7 @@ export function ForgotPasswordPanel(props: Props) {
         <form onSubmit={handleEmailSubmit} className="space-y-3">
           <div>
             <Label htmlFor="forgot-email" className="text-slate-200">
-              Email
-            </Label>
+              <UiText source={"Email"} /></Label>
             <Input
               id="forgot-email"
               type="email"
@@ -112,18 +113,16 @@ export function ForgotPasswordPanel(props: Props) {
             disabled={busy !== null}
           >
             <Mail className="mr-2 size-4" />
-            {busy === "forgot-email" ? "Sending…" : "Send reset link"}
+            {busy === "forgot-email" ? translateUi("Sending…") : translateUi("Send reset link")}
           </Button>
           <p className="text-[11px] text-slate-400">
-            We'll email a secure link that opens the new-password screen.
-          </p>
+            <UiText source={"We'll email a secure link that opens the new-password screen."} /></p>
         </form>
       ) : !smsVerified ? (
         <div className="space-y-3">
           <div>
             <Label htmlFor="forgot-phone" className="text-slate-200">
-              Phone number
-            </Label>
+              <UiText source={"Phone number"} /></Label>
             <Input
               id="forgot-phone"
               type="tel"
@@ -134,7 +133,7 @@ export function ForgotPasswordPanel(props: Props) {
               disabled={smsSent}
               className="dark-input intake-input mt-1 border-white/15 bg-white/[0.06] text-white placeholder:text-slate-400"
             />
-            <p className="mt-1 text-[11px] text-slate-400">Include your country code (e.g. +49).</p>
+            <p className="mt-1 text-[11px] text-slate-400"><UiText source={"Include your country code (e.g. +49)."} /></p>
           </div>
           {!smsSent ? (
             <Button
@@ -144,14 +143,13 @@ export function ForgotPasswordPanel(props: Props) {
               disabled={busy !== null}
             >
               <Phone className="mr-2 size-4" />
-              {busy === "forgot-sms" ? "Sending…" : "Send verification code"}
+              {busy === "forgot-sms" ? translateUi("Sending…") : translateUi("Send verification code")}
             </Button>
           ) : (
             <>
               <div>
                 <Label htmlFor="sms-code" className="text-slate-200">
-                  Verification code
-                </Label>
+                  <UiText source={"Verification code"} /></Label>
                 <Input
                   id="sms-code"
                   inputMode="numeric"
@@ -169,7 +167,7 @@ export function ForgotPasswordPanel(props: Props) {
                 disabled={busy !== null}
               >
                 <ShieldCheck className="mr-2 size-4" />
-                {busy === "verify-sms" ? "Verifying…" : "Verify code"}
+                {busy === "verify-sms" ? translateUi("Verifying…") : translateUi("Verify code")}
               </Button>
               <div className="flex items-center justify-between text-[11px] text-slate-400">
                 <button
@@ -180,16 +178,14 @@ export function ForgotPasswordPanel(props: Props) {
                   }}
                   className="hover:text-white"
                 >
-                  Use a different number
-                </button>
+                  <UiText source={"Use a different number"} /></button>
                 <button
                   type="button"
                   onClick={() => void handleSendSms()}
                   disabled={busy !== null}
                   className="hover:text-white disabled:opacity-50"
                 >
-                  Resend code
-                </button>
+                  <UiText source={"Resend code"} /></button>
               </div>
             </>
           )}
@@ -198,14 +194,13 @@ export function ForgotPasswordPanel(props: Props) {
         <form onSubmit={handleUpdateSubmit} className="space-y-3">
           <div>
             <Label htmlFor="new-password" className="text-slate-200">
-              New password
-            </Label>
+              <UiText source={"New password"} /></Label>
             <div className="relative mt-1">
               <Input
                 id="new-password"
                 type={showNewPassword ? "text" : "password"}
                 autoComplete="new-password"
-                placeholder="At least 8 characters"
+                placeholder={translateUi("At least 8 characters")}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 className="dark-input intake-input border-white/15 bg-white/[0.06] pr-11 text-white placeholder:text-slate-400"
@@ -213,7 +208,7 @@ export function ForgotPasswordPanel(props: Props) {
               <button
                 type="button"
                 onClick={() => setShowNewPassword((v) => !v)}
-                aria-label={showNewPassword ? "Hide password" : "Show password"}
+                aria-label={showNewPassword ? translateUi("Hide password") : translateUi("Show password")}
                 className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-slate-400 transition hover:text-white"
                 tabIndex={-1}
               >
@@ -228,7 +223,7 @@ export function ForgotPasswordPanel(props: Props) {
             disabled={busy !== null}
           >
             <KeyRound className="mr-2 size-4" />
-            {busy === "update-pw" ? "Saving…" : "Set new password"}
+            {busy === "update-pw" ? translateUi("Saving…") : translateUi("Set new password")}
           </Button>
         </form>
       )}
@@ -238,8 +233,7 @@ export function ForgotPasswordPanel(props: Props) {
         onClick={onBackToSignIn}
         className="w-full text-center text-xs font-semibold text-slate-300 hover:text-white"
       >
-        ← Back to sign in
-      </button>
+        <UiText source={"← Back to sign in"} /></button>
     </div>
   );
 }

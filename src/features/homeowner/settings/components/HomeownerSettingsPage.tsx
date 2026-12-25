@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * Homeowner-facing "Settings & Privacy" page.
  *
@@ -81,6 +82,7 @@ function ToggleRow({
 }
 
 export function HomeownerSettingsPage() {
+  useUiLanguage();
   const navigate = useNavigate();
   const { user, profile, signOut } = useAuth();
   const [emailUpdates, setEmailUpdates] = useState(true);
@@ -126,14 +128,11 @@ export function HomeownerSettingsPage() {
       <TopBar showMenu />
       <main className="mx-auto w-full max-w-2xl px-4 py-8">
         <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-orange-300">
-          Homeowner
-        </p>
+          <UiText source={"Homeowner"} /></p>
         <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight text-white">
-          Settings &amp; Privacy
-        </h1>
+          <UiText source={"Settings &amp; Privacy"} /></h1>
         <p className="mt-2 text-sm text-white/60">
-          Manage your account, notifications and where your projects go.
-        </p>
+          <UiText source={"Manage your account, notifications and where your projects go."} /></p>
 
         <div className="mt-8 space-y-4">
           <Card icon={User} title={displayName} description={user?.email ?? undefined}>
@@ -144,45 +143,43 @@ export function HomeownerSettingsPage() {
                 onClick={() => void navigate({ to: "/security" })}
               >
                 <Shield className="h-4 w-4" strokeWidth={1.75} />
-                Security
-              </Button>
+                <UiText source={"Security"} /></Button>
               <Button
                 variant="outline"
                 className="gap-2 border-white/15 bg-white/5 text-white hover:bg-white/10 hover:text-white"
                 onClick={handleResetPassword}
               >
                 <KeyRound className="h-4 w-4" strokeWidth={1.75} />
-                Reset password
-              </Button>
+                <UiText source={"Reset password"} /></Button>
             </div>
           </Card>
 
           <Card
             icon={Bell}
-            title="Notifications"
-            description="Choose what we tell you about, and how."
+            title={translateUi("Notifications")}
+            description={translateUi("Choose what we tell you about, and how.")}
           >
             <ToggleRow
-              label="Email updates"
-              hint="Project status and account emails."
+              label={translateUi("Email updates")}
+              hint={translateUi("Project status and account emails.")}
               checked={emailUpdates}
               onCheckedChange={setEmailUpdates}
             />
             <ToggleRow
-              label="New quote alerts"
-              hint="When a tradesperson bids on your project."
+              label={translateUi("New quote alerts")}
+              hint={translateUi("When a tradesperson bids on your project.")}
               checked={quoteAlerts}
               onCheckedChange={setQuoteAlerts}
             />
             <ToggleRow
-              label="Message alerts"
-              hint="New chat messages from tradespeople."
+              label={translateUi("Message alerts")}
+              hint={translateUi("New chat messages from tradespeople.")}
               checked={messageAlerts}
               onCheckedChange={setMessageAlerts}
             />
           </Card>
 
-          <Card icon={FileText} title="Your projects" description="Everything you've posted.">
+          <Card icon={FileText} title={translateUi("Your projects")} description={translateUi("Everything you've posted.")}>
             <div className="flex flex-wrap gap-2">
               <Button
                 variant="outline"
@@ -190,46 +187,39 @@ export function HomeownerSettingsPage() {
                 onClick={() => void navigate({ to: "/homeowner" })}
               >
                 <FileText className="h-4 w-4" strokeWidth={1.75} />
-                Project dashboard
-              </Button>
+                <UiText source={"Project dashboard"} /></Button>
               <Button
                 variant="outline"
                 className="gap-2 border-white/15 bg-white/5 text-white hover:bg-white/10 hover:text-white"
                 onClick={() => void navigate({ to: "/homeowner/properties" })}
               >
                 <Building2 className="h-4 w-4" strokeWidth={1.75} />
-                My properties
-              </Button>
+                <UiText source={"My properties"} /></Button>
               <Button
                 variant="outline"
                 className="gap-2 border-white/15 bg-white/5 text-white hover:bg-white/10 hover:text-white"
                 onClick={() => void navigate({ to: "/homeowner/browse" })}
               >
                 <Compass className="h-4 w-4" strokeWidth={1.75} />
-                Find a tradesperson
-              </Button>
+                <UiText source={"Find a tradesperson"} /></Button>
               <Button
                 variant="outline"
                 className="gap-2 border-white/15 bg-white/5 text-white hover:bg-white/10 hover:text-white"
                 onClick={() => void navigate({ to: "/messages" })}
               >
                 <MessageCircle className="h-4 w-4" strokeWidth={1.75} />
-                Messages
-              </Button>
+                <UiText source={"Messages"} /></Button>
             </div>
           </Card>
 
-          <Card icon={Mail} title="Legal">
+          <Card icon={Mail} title={translateUi("Legal")}>
             <div className="flex flex-wrap gap-4 text-sm text-white/60">
               <a href="/impressum" className="hover:text-white hover:underline">
-                Impressum
-              </a>
+                <UiText source={"Impressum"} /></a>
               <a href="/datenschutz" className="hover:text-white hover:underline">
-                Datenschutz
-              </a>
+                <UiText source={"Datenschutz"} /></a>
               <a href="/terms-of-service" className="hover:text-white hover:underline">
-                Terms
-              </a>
+                <UiText source={"Terms"} /></a>
             </div>
           </Card>
 
@@ -239,8 +229,7 @@ export function HomeownerSettingsPage() {
             className="w-full gap-2 border-red-400/30 bg-red-500/10 text-red-200 hover:bg-red-500/20 hover:text-red-100"
           >
             <LogOut className="h-4 w-4" strokeWidth={1.75} />
-            Log out
-          </Button>
+            <UiText source={"Log out"} /></Button>
         </div>
       </main>
       <BottomBar />

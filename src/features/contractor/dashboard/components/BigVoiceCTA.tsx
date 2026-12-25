@@ -1,6 +1,8 @@
+import { UiText, useUiLanguage } from "@/i18n/ui";
 import { ArrowUpRight, Mic } from "lucide-react";
 
 export function BigVoiceCTA({ onClick }: { onClick: () => void }) {
+  useUiLanguage();
   return (
     <button
       type="button"
@@ -16,12 +18,10 @@ export function BigVoiceCTA({ onClick }: { onClick: () => void }) {
       </span>
       <div className="relative min-w-0 flex-1">
         <p className="text-[11px] font-semibold uppercase tracking-widest text-orange/90">
-          Fastest tool
-        </p>
-        <p className="mt-0.5 font-display text-base font-extrabold text-white">Voice to Invoice</p>
+          <UiText source={"Fastest tool"} /></p>
+        <p className="mt-0.5 font-display text-base font-extrabold text-white"><UiText source={"Voice to Invoice"} /></p>
         <p className="mt-0.5 truncate text-[11px] text-white/60">
-          Dictate a job — get a Finanzamt-ready invoice
-        </p>
+          <UiText source={"Dictate a job — get a Finanzamt-ready invoice"} /></p>
       </div>
       <ArrowUpRight className="relative h-4 w-4 text-white/70 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
     </button>

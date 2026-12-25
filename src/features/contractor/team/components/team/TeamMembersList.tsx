@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { Clock, Pencil, Power, Trash2 } from "lucide-react";
 import { hoursThisMonth, type TeamMember } from "@/features/contractor/team/team-store";
 import { RolePill, StatusPill, initials } from "./TeamPills";
@@ -15,12 +16,12 @@ export function TeamMembersList({
   onToggleActive: (m: TeamMember) => void;
   onRemove: (m: TeamMember) => void;
 }) {
+  useUiLanguage();
   return (
     <section className="mt-4 space-y-2">
       {members.length === 0 && (
         <div className="rounded-2xl border border-dashed border-white/15 bg-white/[0.02] px-4 py-10 text-center text-sm text-white/50">
-          No team members match your filters.
-        </div>
+          <UiText source={"No team members match your filters."} /></div>
       )}
       {members.map((m) => (
         <StaffCard
@@ -49,6 +50,7 @@ function StaffCard({
   onToggleActive: () => void;
   onRemove: () => void;
 }) {
+  useUiLanguage();
   const hours = hoursThisMonth(member).toFixed(1);
   const isOwnerRow = member.id === "owner";
   const dim = member.status === "inactive";
@@ -74,8 +76,7 @@ function StaffCard({
             <span className="truncate">{member.email}</span>
             <span className="inline-flex items-center gap-1">
               <Clock className="h-3 w-3" />
-              {hours}h this month
-            </span>
+              {hours}<UiText source={"h this month"} /></span>
           </div>
         </div>
       </button>
@@ -83,8 +84,8 @@ function StaffCard({
         <button
           onClick={onEdit}
           className="grid h-8 w-8 place-items-center rounded-full text-white/60 hover:bg-white/10 hover:text-white"
-          aria-label="Edit"
-          title="Edit"
+          aria-label={translateUi("Edit")}
+          title={translateUi("Edit")}
         >
           <Pencil className="h-4 w-4" />
         </button>
@@ -93,16 +94,16 @@ function StaffCard({
             <button
               onClick={onToggleActive}
               className="grid h-8 w-8 place-items-center rounded-full text-white/60 hover:bg-white/10 hover:text-white"
-              aria-label={member.status === "inactive" ? "Reactivate" : "Deactivate"}
-              title={member.status === "inactive" ? "Reactivate" : "Deactivate"}
+              aria-label={member.status === "inactive" ? translateUi("Reactivate") : translateUi("Deactivate")}
+              title={member.status === "inactive" ? translateUi("Reactivate") : translateUi("Deactivate")}
             >
               <Power className="h-4 w-4" />
             </button>
             <button
               onClick={onRemove}
               className="grid h-8 w-8 place-items-center rounded-full text-white/60 hover:bg-red-500/10 hover:text-red-400"
-              aria-label="Remove"
-              title="Remove"
+              aria-label={translateUi("Remove")}
+              title={translateUi("Remove")}
             >
               <Trash2 className="h-4 w-4" />
             </button>

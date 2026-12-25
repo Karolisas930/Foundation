@@ -1,3 +1,4 @@
+import { UiText, useUiLanguage } from "@/i18n/ui";
 import { useMemo } from "react";
 import { Handshake, MessageSquare } from "lucide-react";
 import type { EcosystemProject, EcosystemProposal } from "@/core/demo-session";
@@ -17,6 +18,7 @@ export function LiveActivityFeed({
     timestamp: string;
   }[];
 }) {
+  useUiLanguage();
   const items = useMemo(() => {
     const projectTitle = (id: string) => projects.find((p) => p.id === id)?.title ?? "Project";
     const bidEvents = proposals.slice(-6).map((b) => ({
@@ -44,8 +46,7 @@ export function LiveActivityFeed({
     <section className="glass-panel mt-4 rounded-2xl p-4">
       <div className="mb-3 flex items-center justify-between">
         <h2 className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.28em] text-slate-300">
-          <span className="live-dot" /> Live activity
-        </h2>
+          <span className="live-dot" /> <UiText source={"Live activity"} /></h2>
         <span className="text-[10px] uppercase tracking-[0.18em] text-slate-500">
           {items.length}
         </span>

@@ -1,3 +1,4 @@
+import { UiText, useUiLanguage } from "@/i18n/ui";
 /**
  * RadiusSlider — service-radius slider with a numeric km label.
  */
@@ -12,12 +13,13 @@ interface RadiusSliderProps {
 }
 
 export function RadiusSlider({ value, onChange, min = 5, max = 250 }: RadiusSliderProps) {
+  useUiLanguage();
   const { t } = useTranslation();
   return (
     <div className="space-y-2">
       <div className="flex items-baseline justify-between">
         <label className="text-[11px] font-bold uppercase tracking-[0.12em] text-white/60">
-          {t("profile.serviceRadius", "Service radius")} — <span className="text-orange-glow">{value} km</span> {t("profile.serviceRadiusSuffix", "service radius")}
+          {t("profile.serviceRadius", "Service radius")} — <span className="text-orange-glow">{value}  <UiText source={"km"} /></span> {t("profile.serviceRadiusSuffix", "service radius")}
         </label>
       </div>
       <Slider

@@ -1,3 +1,4 @@
+import { UiText, useUiLanguage } from "@/i18n/ui";
 /**
  * SettingsPanel — thin coordinator. Owns the persisted settings state and
  * delegates rendering to focused child modules in this directory.
@@ -17,6 +18,7 @@ import {
 } from "./settings-types";
 
 export function SettingsPanel() {
+  useUiLanguage();
   const [s, setS] = useState<PersistedSettings>(SETTINGS_DEFAULTS);
   const [hydrated, setHydrated] = useState(false);
 
@@ -46,7 +48,7 @@ export function SettingsPanel() {
   return (
     <div className="space-y-6 pb-8">
       <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-6">
-        <h3 className="font-display text-lg font-bold text-white">Settings</h3>
+        <h3 className="font-display text-lg font-bold text-white"><UiText source={"Settings"} /></h3>
       </div>
 
       <SettingsAccountSecurity />

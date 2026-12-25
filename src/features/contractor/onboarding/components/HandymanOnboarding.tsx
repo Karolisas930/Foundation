@@ -1,3 +1,4 @@
+import { translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * HandymanOnboarding — single-page multi-step Trade Professional onboarding.
  *
@@ -44,6 +45,7 @@ import { ContactStep } from "./handyman/steps/ContactStep";
 import { ProfileStep } from "./handyman/steps/ProfileStep";
 
 export function HandymanOnboarding() {
+  useUiLanguage();
   const navigate = useNavigate();
   const checkTaken = useServerFn(checkCompanyTaken);
   const [submitting, setSubmitting] = useState(false);
@@ -349,7 +351,7 @@ export function HandymanOnboarding() {
       mobilePhone: true,
     });
     toast.success("Demo data loaded", {
-      description: "All fields prefilled — review and submit.",
+      description: translateUi("All fields prefilled — review and submit."),
     });
   }
 
@@ -493,8 +495,8 @@ export function HandymanOnboarding() {
   return (
     <FormShell
       eyebrow="Profile · Trade Professional"
-      title="Set up your professional profile"
-      subtitle="Tell clients who you are, what you do, where you work and how to reach you."
+      title={translateUi("Set up your professional profile")}
+      subtitle={translateUi("Tell clients who you are, what you do, where you work and how to reach you.")}
     >
       <StepTracker
         currentStep={currentStep}

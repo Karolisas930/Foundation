@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { useRef, useState } from "react";
 import { Plus, Trash2, Wrench } from "lucide-react";
 
@@ -14,6 +15,7 @@ type Tool = {
 };
 
 export function ToolTracker() {
+  useUiLanguage();
   const [tools, setTools] = useState<Tool[]>([
     {
       id: "tl1",
@@ -61,11 +63,11 @@ export function ToolTracker() {
     <ProSection
       id="pro-tools"
       icon={Wrench}
-      title="Tool & Equipment Tracker"
-      subtitle="Track your kit and get a reminder when maintenance is due."
+      title={translateUi("Tool & Equipment Tracker")}
+      subtitle={translateUi("Track your kit and get a reminder when maintenance is due.")}
       badge={
         <span className="rounded-full bg-white/5 px-2 py-0.5 text-[10px] font-semibold text-slate-300">
-          {tools.length} item{tools.length === 1 ? "" : "s"}
+          {tools.length}  <UiText source={"item"} />{tools.length === 1 ? "" : "s"}
         </span>
       }
     >
@@ -75,7 +77,7 @@ export function ToolTracker() {
           name="tool-name"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Tool name (e.g. Festool sander)"
+          placeholder={translateUi("Tool name (e.g. Festool sander)")}
           className="intake-input h-10"
         />
         <Input
@@ -85,17 +87,16 @@ export function ToolTracker() {
           min={7}
           value={interval}
           onChange={(e) => setInterval(Number(e.target.value) || 180)}
-          placeholder="Days"
+          placeholder={translateUi("Days")}
           className="intake-input h-10"
-          aria-label="Service interval in days"
+          aria-label={translateUi("Service interval in days")}
         />
         <Button
           type="button"
           onClick={add}
           className="btn-glow btn-glow-hover h-10 rounded-full px-4 text-xs"
         >
-          <Plus className="mr-1 size-4" /> Add
-        </Button>
+          <Plus className="mr-1 size-4" /> <UiText source={"Add"} /></Button>
       </div>
 
       <div className="mt-4 space-y-2">
@@ -103,7 +104,7 @@ export function ToolTracker() {
           const due = nextDue(t);
           const status =
             due.days < 0
-              ? { label: "Overdue", cls: "bg-red-500/20 text-red-300" }
+              ? { label: translateUi("Overdue"), cls: "bg-red-500/20 text-red-300" }
               : due.days <= 14
                 ? { label: `${due.days}d`, cls: "bg-amber-400/20 text-amber-300" }
                 : { label: `${due.days}d`, cls: "bg-emerald-400/15 text-emerald-300" };
@@ -116,7 +117,7 @@ export function ToolTracker() {
                 type="button"
                 onClick={() => photoRefs.current[t.id]?.click()}
                 className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-lg bg-slate-800 text-slate-400 hover:text-orange"
-                aria-label="Add photo"
+                aria-label={translateUi("Add photo")}
               >
                 {t.photo ? (
                   <img src={t.photo} alt={t.name} className="h-full w-full object-cover" />
@@ -137,7 +138,7 @@ export function ToolTracker() {
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold text-white">{t.name}</p>
                 <p className="text-[11px] text-slate-400">
-                  Serviced {t.lastService} · every {t.intervalDays}d → due {due.date}
+                  <UiText source={"Serviced"} />{t.lastService}  <UiText source={"· every"} /> {t.intervalDays}<UiText source={"d → due"} /> {due.date}
                 </p>
               </div>
               <span
@@ -158,8 +159,7 @@ export function ToolTracker() {
                 }
                 className="rounded-full px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-orange hover:bg-orange/10"
               >
-                Serviced
-              </button>
+                <UiText source={"Serviced"} /></button>
               <button
                 type="button"
                 onClick={() => setTools((c) => c.filter((x) => x.id !== t.id))}

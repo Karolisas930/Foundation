@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * StepTracker — sticky top bar showing "Step X of N", prefill-demo button,
  * live percentage, and clickable segmented progress. Purely presentational;
@@ -15,28 +16,28 @@ interface Props {
 }
 
 export function StepTracker({ currentStep, progress, onGoToStep, onPrefillDemo }: Props) {
+  useUiLanguage();
   return (
     <div className="sticky top-[57px] z-20 -mx-5 mb-6 border-b border-white/10 bg-[#0f172a]/90 px-5 py-3 backdrop-blur-md sm:-mx-6 sm:px-6">
       <div className="flex min-w-0 items-center justify-between gap-3">
         <span className="chip-glow inline-flex items-center gap-2 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.22em] text-orange-glow">
-          Step {currentStep} of {SECTIONS.length}
+          <UiText source={"Step"} />{currentStep}  <UiText source={"of"} /> {SECTIONS.length}
         </span>
         <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
             onClick={onPrefillDemo}
-            title="Fill every field with realistic demo data"
+            title={translateUi("Fill every field with realistic demo data")}
             className="inline-flex items-center gap-1.5 rounded-full border border-orange/40 bg-orange/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-orange-glow transition hover:bg-orange/20"
           >
-            <Sparkles className="h-3 w-3" /> Prefill demo
-          </button>
+            <Sparkles className="h-3 w-3" /> <UiText source={"Prefill demo"} /></button>
           <span className="text-xs font-semibold text-white tabular-nums">{progress}%</span>
         </div>
       </div>
       <ol
         className="mt-3 grid gap-2"
         style={{ gridTemplateColumns: `repeat(${SECTIONS.length}, minmax(0, 1fr))` }}
-        aria-label="Onboarding progress"
+        aria-label={translateUi("Onboarding progress")}
       >
         {SECTIONS.map((s, i) => {
           const done = i < currentStep - 1;

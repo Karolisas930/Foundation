@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { useEffect, useState } from "react";
 import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -13,7 +14,7 @@ import "../styles/light-overrides.css";
 export const Route = createFileRoute("/reset-password")({
   head: () => ({
     meta: [
-      { title: "Set a new password — HANDWERK" },
+      { title: translateUi("Set a new password — HANDWERK") },
       { name: "description", content: "Set a new password for your HANDWERK account." },
     ],
   }),
@@ -29,6 +30,7 @@ function describeError(err: unknown, fallback: string): string {
 }
 
 function ResetPasswordPage() {
+  useUiLanguage();
   const navigate = useNavigate();
   const router = useRouter();
   const cloudReady = isSupabaseConfigured();
@@ -99,33 +101,28 @@ function ResetPasswordPage() {
           className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-white/[0.08] hover:text-white"
         >
           <ArrowLeft className="size-3.5" />
-          Back to sign in
-        </button>
+          <UiText source={"Back to sign in"} /></button>
 
         <div className="mb-6">
-          <h1 className="font-display text-2xl font-extrabold text-white">Set a new password</h1>
+          <h1 className="font-display text-2xl font-extrabold text-white"><UiText source={"Set a new password"} /></h1>
           <p className="mt-1 text-sm text-slate-300/80">
-            Enter a new password to finish resetting your account.
-          </p>
+            <UiText source={"Enter a new password to finish resetting your account."} /></p>
         </div>
 
         {!ready ? (
           <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4 text-sm text-slate-300">
-            Preparing your reset session…
-          </div>
+            <UiText source={"Preparing your reset session…"} /></div>
         ) : !hasSession ? (
           <div className="rounded-2xl border border-amber-400/30 bg-amber-500/10 p-4 text-sm text-amber-100">
-            <p className="font-semibold">This reset link is invalid or has expired.</p>
+            <p className="font-semibold"><UiText source={"This reset link is invalid or has expired."} /></p>
             <p className="mt-1 text-amber-200/80">
-              Request a new reset link from the sign-in page and try again.
-            </p>
+              <UiText source={"Request a new reset link from the sign-in page and try again."} /></p>
             <Button
               type="button"
               onClick={() => navigate({ to: "/login" })}
               className="mt-3 h-10 bg-orange text-white hover:bg-orange/90"
             >
-              Back to sign in
-            </Button>
+              <UiText source={"Back to sign in"} /></Button>
           </div>
         ) : (
           <form
@@ -134,14 +131,13 @@ function ResetPasswordPage() {
           >
             <div>
               <Label htmlFor="new-password" className="text-slate-200">
-                New password
-              </Label>
+                <UiText source={"New password"} /></Label>
               <div className="relative mt-1">
                 <Input
                   id="new-password"
                   type={show ? "text" : "password"}
                   autoComplete="new-password"
-                  placeholder="At least 8 characters"
+                  placeholder={translateUi("At least 8 characters")}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="dark-input intake-input border-white/15 bg-white/[0.06] pr-11 text-white placeholder:text-slate-400"
@@ -149,7 +145,7 @@ function ResetPasswordPage() {
                 <button
                   type="button"
                   onClick={() => setShow((v) => !v)}
-                  aria-label={show ? "Hide password" : "Show password"}
+                  aria-label={show ? translateUi("Hide password") : translateUi("Show password")}
                   className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-slate-400 transition hover:text-white"
                   tabIndex={-1}
                 >
@@ -159,13 +155,12 @@ function ResetPasswordPage() {
             </div>
             <div>
               <Label htmlFor="confirm-password" className="text-slate-200">
-                Confirm password
-              </Label>
+                <UiText source={"Confirm password"} /></Label>
               <Input
                 id="confirm-password"
                 type={show ? "text" : "password"}
                 autoComplete="new-password"
-                placeholder="Re-enter your new password"
+                placeholder={translateUi("Re-enter your new password")}
                 value={confirm}
                 onChange={(e) => setConfirm(e.target.value)}
                 className="dark-input intake-input mt-1 border-white/15 bg-white/[0.06] text-white placeholder:text-slate-400"
@@ -179,13 +174,11 @@ function ResetPasswordPage() {
               {busy ? (
                 <>
                   <ShieldCheck className="mr-2 size-4" />
-                  Saving…
-                </>
+                  <UiText source={"Saving…"} /></>
               ) : (
                 <>
                   <KeyRound className="mr-2 size-4" />
-                  Save new password
-                </>
+                  <UiText source={"Save new password"} /></>
               )}
             </Button>
           </form>

@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * ServiceAreaSection — service radius slider with numeric input.
  */
@@ -16,19 +17,19 @@ interface Props {
 }
 
 export function ServiceAreaSection({ editing, radius, setRadius, onDirty }: Props) {
+  useUiLanguage();
   const { t } = useTranslation();
   return (
     <SectionShell
       id="section-area"
       icon={MapPin}
       eyebrow="Step 3"
-      title="Service Area"
-      subtitle="How far you travel from your home base for jobs."
+      title={translateUi("Service Area")}
+      subtitle={translateUi("How far you travel from your home base for jobs.")}
     >
       <div>
         <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">
-          {t("profile.serviceRadius", "Service radius")} — {radius[0]} km
-        </Label>
+          {t("profile.serviceRadius", "Service radius")} — {radius[0]} <UiText source={"km"} /></Label>
         <div className="mt-3 flex items-center gap-3">
           <Slider
             min={1}
@@ -60,9 +61,9 @@ export function ServiceAreaSection({ editing, radius, setRadius, onDirty }: Prop
               }}
               readOnly={!editing}
               className="intake-input h-11 w-20 text-center text-base font-semibold"
-              aria-label="Service radius in kilometres"
+              aria-label={translateUi("Service radius in kilometres")}
             />
-            <span className="text-sm font-medium text-slate-400">km</span>
+            <span className="text-sm font-medium text-slate-400"><UiText source={"km"} /></span>
           </div>
         </div>
       </div>

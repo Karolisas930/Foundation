@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * ProjectBasicsCard — project title, required trade, and the conditional
  * trade-specific fields revealed once a trade is picked.
@@ -93,6 +94,7 @@ export function ProjectBasicsCard({
   updateTradeDetails: (patch: Partial<TradeDetails>) => void;
   resetTradeDetails: () => void;
 }) {
+  useUiLanguage();
   const suggested = useMemo(() => suggestTrade(projectTitle), [projectTitle]);
   const showSuggestion = Boolean(suggested) && suggested !== trade;
 
@@ -101,21 +103,21 @@ export function ProjectBasicsCard({
       tone={1}
       id="card_project_basics"
       icon={<FileText className="size-4" />}
-      title="Project basics"
+      title={translateUi("Project basics")}
     >
       <div className="space-y-5">
-        <Field id="projectTitle" label="Project title" required>
+        <Field id="projectTitle" label={translateUi("Project title")} required>
           <Input
             id="projectTitle"
             value={projectTitle}
             onChange={(e) => setProjectTitle(e.target.value)}
             maxLength={120}
-            placeholder="Replace garden wall & pour new foundation"
+            placeholder={translateUi("Replace garden wall & pour new foundation")}
             required
             className="intake-input"
           />
         </Field>
-        <Field id="trade" label="Required trade" required>
+        <Field id="trade" label={translateUi("Required trade")} required>
           {showSuggestion && suggested && (
             <button
               type="button"
@@ -128,11 +130,10 @@ export function ProjectBasicsCard({
             >
               <Sparkles className="size-3.5 shrink-0" />
               <span className="truncate">
-                Suggested: <span className="font-bold">{suggested}</span>
+                <UiText source={"Suggested:"} /><span className="font-bold">{suggested}</span>
               </span>
               <span className="ml-1 rounded-full bg-orange/20 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider">
-                Tap to apply
-              </span>
+                <UiText source={"Tap to apply"} /></span>
             </button>
           )}
           <TradeCombobox

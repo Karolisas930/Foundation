@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * SuccessScreen - post-submission view shown after a project is posted.
  * Surfaces the project summary and magic-link confirmation. The
@@ -25,6 +26,7 @@ export type SuccessState = {
 };
 
 export function SuccessScreen({ success }: { success: SuccessState }) {
+  useUiLanguage();
   const navigate = useNavigate();
   const [confirmed, setConfirmed] = useState(false);
 
@@ -82,11 +84,9 @@ export function SuccessScreen({ success }: { success: SuccessState }) {
             </span>
             <div className="min-w-0">
               <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-orange-glow">
-                Project posted
-              </p>
+                <UiText source={"Project posted"} /></p>
               <h1 className="mt-1 break-words font-display text-xl font-extrabold leading-tight text-white sm:text-2xl md:text-3xl">
-                Your project is live!
-              </h1>
+                <UiText source={"Your project is live!"} /></h1>
             </div>
           </div>
 
@@ -94,18 +94,15 @@ export function SuccessScreen({ success }: { success: SuccessState }) {
             <span className="font-semibold text-white break-words">
               "{success.project.title}"
             </span>{" "}
-            is now visible to verified Baden-Württemberg trades. The first matched bids are
-            already in your dashboard.
-          </p>
+            <UiText source={"is now visible to verified Baden-Württemberg trades. The first matched bids are already in your dashboard."} /></p>
 
           <div className="mt-6 rounded-2xl border border-emerald-400/25 bg-gradient-to-b from-emerald-500/[0.06] to-transparent p-5">
             <div className="mb-4 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-emerald-300">
-              <Sparkles className="size-3.5" /> Project summary
-            </div>
+              <Sparkles className="size-3.5" /> <UiText source={"Project summary"} /></div>
             <dl className="grid grid-cols-1 gap-2.5 text-sm sm:grid-cols-2">
-              <SummaryRow label="Trade" value={success.project.trade ?? "—"} />
+              <SummaryRow label={translateUi("Trade")} value={success.project.trade ?? "—"} />
               <SummaryRow
-                label="Location"
+                label={translateUi("Location")}
                 value={
                   [success.project.city, success.project.locationZip]
                     .filter(Boolean)
@@ -113,11 +110,11 @@ export function SuccessScreen({ success }: { success: SuccessState }) {
                 }
               />
               <SummaryRow
-                label="Budget"
+                label={translateUi("Budget")}
                 value={`€ ${success.project.budgetTotal.toLocaleString("de-DE")}`}
               />
               <SummaryRow
-                label="Preferred start"
+                label={translateUi("Preferred start")}
                 value={
                   success.project.desiredStart
                     ? success.project.desiredStart.toUpperCase()
@@ -125,12 +122,12 @@ export function SuccessScreen({ success }: { success: SuccessState }) {
                 }
               />
               <SummaryRow
-                label="Photos / docs"
+                label={translateUi("Photos / docs")}
                 value={`${success.mediaCount} file${success.mediaCount === 1 ? "" : "s"}`}
               />
-              <SummaryRow label="Voice brief" value={success.hasVoice ? "Attached" : "—"} />
+              <SummaryRow label={translateUi("Voice brief")} value={success.hasVoice ? "Attached" : "—"} />
               <div className="sm:col-span-2">
-                <SummaryRow label="Languages" value={success.project.language ?? "—"} />
+                <SummaryRow label={translateUi("Languages")} value={success.project.language ?? "—"} />
               </div>
             </dl>
           </div>
@@ -138,15 +135,12 @@ export function SuccessScreen({ success }: { success: SuccessState }) {
           <div className="mt-4 rounded-xl border border-white/15 bg-white/8 p-4">
             <div className="flex items-center gap-2 text-sm font-semibold text-white">
               <Mail className="size-4 text-orange-glow" />
-              {confirmed ? "You're confirmed! Opening your dashboard…" : "Confirm your email"}
+              {confirmed ? translateUi("You're confirmed! Opening your dashboard…") : translateUi("Confirm your email")}
             </div>
             {!confirmed && (
               <p className="mt-2 text-sm leading-6 text-slate-200">
-                We sent a confirmation link to{" "}
-                <span className="font-semibold text-white [overflow-wrap:anywhere]">{success.email}</span>. Tap it and
-                you'll go straight to your dashboard — this page will also move on by itself.
-                Check spam if it hasn't arrived.
-              </p>
+                <UiText source={"We sent a confirmation link to"} />{" "}
+                <span className="font-semibold text-white [overflow-wrap:anywhere]">{success.email}</span><UiText source={". Tap it and you'll go straight to your dashboard — this page will also move on by itself. Check spam if it hasn't arrived."} /></p>
             )}
           </div>
 
@@ -168,8 +162,7 @@ export function SuccessScreen({ success }: { success: SuccessState }) {
                 }}
                 className="h-11 rounded-full px-5 font-semibold text-slate-200 hover:bg-white/10 hover:text-white"
               >
-                Resend confirmation email
-              </Button>
+                <UiText source={"Resend confirmation email"} /></Button>
             </div>
           )}
         </div>

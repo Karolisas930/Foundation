@@ -1,3 +1,4 @@
+import { UiText, useUiLanguage } from "@/i18n/ui";
 /**
  * CompanyAutocomplete — business name typeahead & auto-fill.
  *
@@ -46,6 +47,7 @@ export function CompanyAutocomplete({
   maxLength = 120,
   ...rest
 }: Props) {
+  useUiLanguage();
   const [open, setOpen] = useState(false);
   const [activeIdx, setActiveIdx] = useState(-1);
   const [suggestions, setSuggestions] = useState<CompanySuggestion[]>([]);
@@ -189,14 +191,13 @@ export function CompanyAutocomplete({
           {loading && !hasResults && (
             <li className="flex items-center gap-2 px-3 py-2.5 text-xs text-white/60">
               <Loader2 className="h-3.5 w-3.5 animate-spin text-orange" />
-              <span>Looking up registered businesses…</span>
+              <span><UiText source={"Looking up registered businesses…"} /></span>
             </li>
           )}
 
           {!loading && !hasResults && (
             <li className="px-3 py-2.5 text-xs text-white/50">
-              No registered business found. You can keep typing manually.
-            </li>
+              <UiText source={"No registered business found. You can keep typing manually."} /></li>
           )}
 
           {suggestions.map((company, i) => (

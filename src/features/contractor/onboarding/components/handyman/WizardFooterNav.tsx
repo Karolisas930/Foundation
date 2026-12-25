@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * WizardFooterNav — bottom Back / % complete / Next|Finish row shared by
  * every step of the Handyman onboarding wizard.
@@ -24,6 +25,7 @@ export function WizardFooterNav({
   onNext,
   onFinish,
 }: Props) {
+  useUiLanguage();
   const isLast = currentStep >= totalSteps;
   return (
     <div className="mt-8 flex items-center justify-between gap-3">
@@ -38,18 +40,16 @@ export function WizardFooterNav({
         )}
       >
         <ArrowLeft className="mr-1.5 size-4" />
-        Back
-      </Button>
+        <UiText source={"Back"} /></Button>
       <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-slate-400 tabular-nums">
-        {Math.round((currentStep / SECTIONS.length) * 100)}% complete
-      </span>
+        {Math.round((currentStep / SECTIONS.length) * 100)}<UiText source={"% complete"} /></span>
       {!isLast ? (
         <Button
           type="button"
           onClick={onNext}
           className="btn-glow btn-glow-hover h-12 rounded-full px-6 text-sm font-semibold"
         >
-          Next <ArrowRight className="ml-1.5 size-4" />
+          <UiText source={"Next"} /><ArrowRight className="ml-1.5 size-4" />
         </Button>
       ) : (
         <Button
@@ -58,7 +58,7 @@ export function WizardFooterNav({
           disabled={submitting}
           className="btn-glow btn-glow-hover h-12 rounded-full px-6 text-sm font-semibold disabled:opacity-60"
         >
-          {submitting ? "Saving…" : "Finish"}
+          {submitting ? translateUi("Saving…") : translateUi("Finish")}
         </Button>
       )}
     </div>

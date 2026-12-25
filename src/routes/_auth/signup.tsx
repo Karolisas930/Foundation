@@ -1,3 +1,4 @@
+import { translateUi } from "@/i18n/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import { AuthPageBody } from "@/features/auth/route/AuthPageBody";
 import { isSector, type SignupSector } from "@/features/auth/route/types";
@@ -11,7 +12,7 @@ export const Route = createFileRoute("/_auth/signup")({
   }),
   head: () => ({
     meta: [
-      { title: "Create your account — HANDWERK" },
+      { title: translateUi("Create your account — HANDWERK") },
       { name: "description", content: "Create your HANDWERK account." },
       { property: "og:title", content: "Create your account — HANDWERK" },
       { property: "og:description", content: "Create your HANDWERK account." },

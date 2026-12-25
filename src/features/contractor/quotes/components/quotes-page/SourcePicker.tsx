@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -67,6 +68,7 @@ function PickerEmpty({
 }
 
 export function SourcePicker({ onPick }: { onPick: (s: QuoteSource, p?: Prefill) => void }) {
+  useUiLanguage();
   const MARKETPLACE_CLIENTS = useMarketplaceClients();
   const fetchFeed = useServerFn(listContractorJobFeed);
   const feedQuery = useQuery({
@@ -135,22 +137,22 @@ export function SourcePicker({ onPick }: { onPick: (s: QuoteSource, p?: Prefill)
         <SourceTile
           active={tab === "lead"}
           icon={Sparkles}
-          label="Marketplace lead"
-          hint={feedQuery.isPending ? "loading…" : `${leads.length} open`}
+          label={translateUi("Marketplace lead")}
+          hint={feedQuery.isPending ? translateUi("loading…") : `${leads.length} open`}
           onClick={() => setTab("lead")}
         />
         <SourceTile
           active={tab === "client"}
           icon={Users}
-          label="Matched client"
+          label={translateUi("Matched client")}
           hint={`${MARKETPLACE_CLIENTS.length} in book`}
           onClick={() => setTab("client")}
         />
         <SourceTile
           active={tab === "manual"}
           icon={PencilLine}
-          label="Manual"
-          hint="Start blank"
+          label={translateUi("Manual")}
+          hint={translateUi("Start blank")}
           onClick={() => onPick("manual")}
         />
       </div>
@@ -166,8 +168,8 @@ export function SourcePicker({ onPick }: { onPick: (s: QuoteSource, p?: Prefill)
             onChange={(e) => setQ(e.target.value)}
             placeholder={
               tab === "lead"
-                ? "Search leads by title, city, trade"
-                : "Search clients by name or city"
+                ? translateUi("Search leads by title, city, trade")
+                : translateUi("Search clients by name or city")
             }
             className="border-white/10 bg-white/5 pl-9 text-slate-100 placeholder:text-slate-400"
           />
@@ -188,17 +190,17 @@ export function SourcePicker({ onPick }: { onPick: (s: QuoteSource, p?: Prefill)
           ) : feedQuery.isError ? (
             <PickerEmpty
               icon={Sparkles}
-              title="Could not load leads"
+              title={translateUi("Could not load leads")}
               hint={(feedQuery.error as Error).message}
-              cta="Start manual quote"
+              cta={translateUi("Start manual quote")}
               onCta={() => onPick("manual")}
             />
           ) : filteredLeads.length === 0 ? (
             <PickerEmpty
               icon={Sparkles}
-              title="No matched leads right now"
-              hint="Open leads from the marketplace will show up here. You can still start a manual quote."
-              cta="Start manual quote"
+              title={translateUi("No matched leads right now")}
+              hint={translateUi("Open leads from the marketplace will show up here. You can still start a manual quote.")}
+              cta={translateUi("Start manual quote")}
               onCta={() => onPick("manual")}
             />
           ) : (
@@ -213,8 +215,7 @@ export function SourcePicker({ onPick }: { onPick: (s: QuoteSource, p?: Prefill)
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-wider text-orange-glow">
                       <Sparkles className="h-3 w-3" aria-hidden />
-                      Lead
-                      {p.trade ? (
+                      <UiText source={"Lead"} />{p.trade ? (
                         <span className="rounded-full border border-white/10 bg-white/5 px-1.5 py-0.5 text-slate-300">
                           {p.trade}
                         </span>
@@ -258,7 +259,7 @@ export function SourcePicker({ onPick }: { onPick: (s: QuoteSource, p?: Prefill)
                 <div className="min-w-0">
                   <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                     {c.type === "eu_business"
-                      ? "EU business"
+                      ? translateUi("EU business")
                       : c.type === "business"
                         ? "Business"
                         : "Private"}

@@ -1,0 +1,119 @@
+{
+  "source": "https://github.com/Karolisas930/Foundation",
+  "revision": "6468b09",
+  "capabilities": [
+    {
+      "capability": "code",
+      "source": "Inspected repository",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "564 source files imported; target framework pins and generated Cloud files retained; clean compiler check and source tests passed"
+    },
+    {
+      "capability": "schema",
+      "source": "Inspected repository",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "Eight migrations applied: 41 application tables, RLS, signup profiles, source RPCs, and relationship indexes; private receipts/verifications buckets created"
+    },
+    {
+      "capability": "records",
+      "source": "Inspected repository",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "Provide CSV/JSON exports of application tables; preview has no existing production records"
+    },
+    {
+      "capability": "auth identities",
+      "source": "Inspected repository",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "Provide original user IDs and emails; verified-email identity mapping and existing-user password setup await exports"
+    },
+    {
+      "capability": "authorization",
+      "source": "Inspected repository",
+      "outcome": "migrate",
+      "status": "partially_verified",
+      "next_action": "Source access boundaries preserved; temporary signed-in homeowner CRUD passed; full cross-user and admin checks not run"
+    },
+    {
+      "capability": "uploaded file bytes",
+      "source": "Inspected repository",
+      "outcome": "preserve",
+      "status": "pending",
+      "next_action": "Private Cloud buckets recreated; existing R2 file bytes and R2 configuration are absent"
+    },
+    {
+      "capability": "external providers",
+      "source": "Inspected repository",
+      "outcome": "preserve",
+      "status": "pending",
+      "next_action": "R2, Resend, business-registry and Lovable AI source implementations retained; configure credentials and verify safe provider paths"
+    },
+    {
+      "capability": "public endpoints",
+      "source": "Inspected repository",
+      "outcome": "preserve",
+      "status": "partially_verified",
+      "next_action": "Health handler returned 200 (source skips database probe); private verification documents rejected unsigned callers with 401; public media rejected private keys with 400; real storage and transcription await configuration"
+    },
+    {
+      "capability": "callbacks",
+      "source": "Inspected repository",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "Auth callback preserved; real email confirmation, recovery and provider callbacks not exercised"
+    },
+    {
+      "capability": "webhooks",
+      "source": "Inspected repository",
+      "outcome": "migrate",
+      "status": "not_detected",
+      "next_action": "No implemented payment webhook found in source routes; descriptive source comments are not a working payment integration"
+    },
+    {
+      "capability": "schedules",
+      "source": "Inspected repository",
+      "outcome": "migrate",
+      "status": "not_detected",
+      "next_action": "Source cron-auth helper preserved; no schedule handler or deployment schedule configuration found"
+    },
+    {
+      "capability": "secrets",
+      "source": "Inspected repository",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "Cloud public environment configuration is provided; external provider credentials were not included in public source"
+    },
+    {
+      "capability": "cutover",
+      "source": "Inspected repository",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "Not published; external provider callback changes await publishing"
+    },
+    {
+      "capability": "verification",
+      "source": "Inspected repository",
+      "outcome": "migrate",
+      "status": "partially_verified",
+      "next_action": "45 tests passed; home, login, signup, onboarding, directory and reset screens checked in Chromium; temporary-account property CRUD and reload persistence passed; source health and unsigned private-file rejection checked"
+    }
+  ],
+  "limitations": [
+    "Existing records and accounts absent from GitHub source",
+    "Source Google/Apple sign-in implementations not enabled or verified here",
+    "Source health handler does not test database connectivity",
+    "Source footer /about and /trust-safety links have no corresponding route in repository",
+    "Source third-party configuration and real email-link checks remain pending"
+  ],
+  "database_verification": {
+    "application_tables": 41,
+    "all_tables_have_rls": true,
+    "private_10mb_buckets": 2,
+    "signup_profile_trigger_enabled": true,
+    "anonymous_pending_project_claim_forbidden": true,
+    "temporary_properties_remaining": 0
+  }
+}

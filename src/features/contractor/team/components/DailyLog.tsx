@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * DailyLog — Site diary for owners and crew.
  *
@@ -50,6 +51,7 @@ import { useStaffActivitySync } from "@/features/contractor/team/hooks/useStaffA
 type StaffActivitySync = ReturnType<typeof useStaffActivitySync>;
 
 export function DailyLog() {
+  useUiLanguage();
   const { members: roster } = useTeamMembers();
   const permissions = useTeamPermissions();
   const activitySync = useStaffActivitySync();
@@ -104,10 +106,9 @@ export function DailyLog() {
             <BookMarked className="h-5 w-5" strokeWidth={1.75} />
           </div>
           <div>
-            <h1 className="text-xl font-semibold text-white">Daily Log</h1>
+            <h1 className="text-xl font-semibold text-white"><UiText source={"Daily Log"} /></h1>
             <p className="mt-1 text-sm text-white/60">
-              Site diary — log hours, capture receipts, and add before/after job photos.
-            </p>
+              <UiText source={"Site diary — log hours, capture receipts, and add before/after job photos."} /></p>
           </div>
         </div>
         <div className="relative">
@@ -118,7 +119,7 @@ export function DailyLog() {
             <SelectContent>
               {activeStaff.map((m) => (
                 <SelectItem key={m.id} value={m.id}>
-                  {m.name} {m.id === "owner" ? "· You" : ""}
+                  {m.name} {m.id === "owner" ? translateUi("· You") : ""}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -143,22 +144,18 @@ export function DailyLog() {
             onClick={() => void activitySync.flush().then(activitySync.refreshRemote)}
           >
             <RefreshCw className={`mr-1.5 h-3.5 w-3.5 ${activitySync.syncing ? "animate-spin" : ""}`} />
-            Retry now
-          </Button>
+            <UiText source={"Retry now"} /></Button>
         </div>
       )}
 
       <Tabs defaultValue="time" className="mt-6">
         <TabsList className="w-full justify-start bg-white/[0.03]">
           <TabsTrigger value="time">
-            <Clock className="mr-1.5 h-3.5 w-3.5" /> Time
-          </TabsTrigger>
+            <Clock className="mr-1.5 h-3.5 w-3.5" /> <UiText source={"Time"} /></TabsTrigger>
           <TabsTrigger value="receipts">
-            <Receipt className="mr-1.5 h-3.5 w-3.5" /> Receipts
-          </TabsTrigger>
+            <Receipt className="mr-1.5 h-3.5 w-3.5" /> <UiText source={"Receipts"} /></TabsTrigger>
           <TabsTrigger value="photos">
-            <Camera className="mr-1.5 h-3.5 w-3.5" /> Photos
-          </TabsTrigger>
+            <Camera className="mr-1.5 h-3.5 w-3.5" /> <UiText source={"Photos"} /></TabsTrigger>
         </TabsList>
         <TabsContent value="time" className="mt-4">
           <TimeTrackingSection member={member} activitySync={activitySync} />
@@ -183,6 +180,7 @@ function TimeTrackingSection({
   member: TeamMember;
   activitySync: StaffActivitySync;
 }) {
+  useUiLanguage();
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [hours, setHours] = useState("");
   const [jobRef, setJobRef] = useState("");
@@ -231,7 +229,7 @@ function TimeTrackingSection({
     <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
       <div className="grid gap-3 sm:grid-cols-4">
         <div className="sm:col-span-1">
-          <Label>Date</Label>
+          <Label><UiText source={"Date"} /></Label>
           <Input
             type="date"
             value={date}
@@ -240,7 +238,7 @@ function TimeTrackingSection({
           />
         </div>
         <div className="sm:col-span-1">
-          <Label>Hours</Label>
+          <Label><UiText source={"Hours"} /></Label>
           <Input
             type="number"
             min={0}
@@ -252,16 +250,16 @@ function TimeTrackingSection({
           />
         </div>
         <div className="sm:col-span-2">
-          <Label>Job ref (optional)</Label>
+          <Label><UiText source={"Job ref (optional)"} /></Label>
           <Input
             value={jobRef}
             onChange={(e) => setJobRef(e.target.value)}
-            placeholder="Job #123 or address"
+            placeholder={translateUi("Job #123 or address")}
             className="mt-1"
           />
         </div>
         <div className="sm:col-span-4">
-          <Label>Note (optional)</Label>
+          <Label><UiText source={"Note (optional)"} /></Label>
           <Textarea
             value={note}
             onChange={(e) => setNote(e.target.value)}
@@ -272,13 +270,12 @@ function TimeTrackingSection({
       </div>
       <div className="mt-3 flex justify-end">
         <Button onClick={submit} className="bg-orange-500 hover:bg-orange-600">
-          <Plus className="mr-1.5 h-4 w-4" /> Add entry
-        </Button>
+          <Plus className="mr-1.5 h-4 w-4" /> <UiText source={"Add entry"} /></Button>
       </div>
 
       <div className="mt-4 space-y-2">
         {member.timeLogs.length === 0 && (
-          <p className="text-xs text-white/50">No hours logged yet.</p>
+          <p className="text-xs text-white/50"><UiText source={"No hours logged yet."} /></p>
         )}
         {member.timeLogs
           .slice()
@@ -304,13 +301,13 @@ function TimeTrackingSection({
                   ) : (
                     <CloudOff className="h-3 w-3" />
                   )}
-                  {l.syncStatus === "synced" ? "Synced" : "Waiting to sync"}
+                  {l.syncStatus === "synced" ? translateUi("Synced") : translateUi("Waiting to sync")}
                 </p>
               </div>
               <button
                 onClick={() => void deleteEntry(l.id)}
                 className="grid h-8 w-8 place-items-center rounded-full text-white/50 hover:bg-red-500/10 hover:text-red-400"
-                aria-label="Delete entry"
+                aria-label={translateUi("Delete entry")}
               >
                 <X className="h-4 w-4" />
               </button>
@@ -330,6 +327,7 @@ function ReceiptsSection({
   member: TeamMember;
   activitySync: StaffActivitySync;
 }) {
+  useUiLanguage();
   const [label, setLabel] = useState("");
   const [amount, setAmount] = useState("");
   const [vendor, setVendor] = useState("");
@@ -409,16 +407,16 @@ function ReceiptsSection({
     <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
       <div className="grid gap-3 sm:grid-cols-4">
         <div className="sm:col-span-2">
-          <Label>Label</Label>
+          <Label><UiText source={"Label"} /></Label>
           <Input
             value={label}
             onChange={(e) => setLabel(e.target.value)}
-            placeholder="Materials, fuel…"
+            placeholder={translateUi("Materials, fuel…")}
             className="mt-1"
           />
         </div>
         <div className="sm:col-span-1">
-          <Label>Amount (€)</Label>
+          <Label><UiText source={"Amount (€)"} /></Label>
           <Input
             type="number"
             step="0.01"
@@ -428,7 +426,7 @@ function ReceiptsSection({
           />
         </div>
         <div className="sm:col-span-1">
-          <Label>Date</Label>
+          <Label><UiText source={"Date"} /></Label>
           <Input
             type="date"
             value={date}
@@ -437,21 +435,21 @@ function ReceiptsSection({
           />
         </div>
         <div className="sm:col-span-2">
-          <Label>Vendor (optional)</Label>
+          <Label><UiText source={"Vendor (optional)"} /></Label>
           <Input
             value={vendor}
             onChange={(e) => setVendor(e.target.value)}
-            placeholder="OBI, Bauhaus…"
+            placeholder={translateUi("OBI, Bauhaus…")}
             className="mt-1"
           />
         </div>
         <div className="sm:col-span-2">
-          <Label>Photo (optional)</Label>
+          <Label><UiText source={"Photo (optional)"} /></Label>
           <Input type="file" accept="image/*,application/pdf" onChange={onFile} className="mt-1" />
           {dataUrl?.startsWith("data:image/") && (
             <img
               src={dataUrl}
-              alt="Receipt preview"
+              alt={translateUi("Receipt preview")}
               className="mt-2 h-20 w-auto rounded-lg border border-white/10 object-cover"
             />
           )}
@@ -459,12 +457,11 @@ function ReceiptsSection({
       </div>
       <div className="mt-3 flex justify-end">
         <Button onClick={submit} className="bg-orange-500 hover:bg-orange-600">
-          <Plus className="mr-1.5 h-4 w-4" /> Add receipt
-        </Button>
+          <Plus className="mr-1.5 h-4 w-4" /> <UiText source={"Add receipt"} /></Button>
       </div>
 
       <div className="mt-4 space-y-2">
-        {member.receipts.length === 0 && <p className="text-xs text-white/50">No receipts yet.</p>}
+        {member.receipts.length === 0 && <p className="text-xs text-white/50"><UiText source={"No receipts yet."} /></p>}
         {member.receipts
           .slice()
           .sort((a, b) => b.date.localeCompare(a.date))
@@ -497,7 +494,7 @@ function ReceiptsSection({
                   ) : (
                     <CloudOff className="h-3 w-3" />
                   )}
-                  {r.syncStatus === "synced" ? "Synced" : "Waiting to sync"}
+                  {r.syncStatus === "synced" ? translateUi("Synced") : translateUi("Waiting to sync")}
                 </p>
               </div>
               {r.mediaKey && (
@@ -505,7 +502,7 @@ function ReceiptsSection({
                   type="button"
                   onClick={() => void openReceipt(r.id)}
                   className="grid h-8 w-8 place-items-center rounded-full text-white/50 hover:bg-white/10 hover:text-white"
-                  aria-label="Open receipt"
+                  aria-label={translateUi("Open receipt")}
                 >
                   <ExternalLink className="h-4 w-4" />
                 </button>
@@ -513,7 +510,7 @@ function ReceiptsSection({
               <button
                 onClick={() => void deleteEntry(r.id)}
                 className="grid h-8 w-8 place-items-center rounded-full text-white/50 hover:bg-red-500/10 hover:text-red-400"
-                aria-label="Delete receipt"
+                aria-label={translateUi("Delete receipt")}
               >
                 <X className="h-4 w-4" />
               </button>
@@ -527,6 +524,7 @@ function ReceiptsSection({
 /* --------------------------- Photos --------------------------- */
 
 function PhotosSection({ member }: { member: TeamMember }) {
+  useUiLanguage();
   const [kind, setKind] = useState<"before" | "after">("before");
   const [jobRef, setJobRef] = useState("");
   const [note, setNote] = useState("");
@@ -548,27 +546,27 @@ function PhotosSection({ member }: { member: TeamMember }) {
     <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
       <div className="grid gap-3 sm:grid-cols-4">
         <div className="sm:col-span-1">
-          <Label>Type</Label>
+          <Label><UiText source={"Type"} /></Label>
           <Select value={kind} onValueChange={(v) => setKind(v as "before" | "after")}>
             <SelectTrigger className="mt-1">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="before">Before</SelectItem>
-              <SelectItem value="after">After</SelectItem>
+              <SelectItem value="before"><UiText source={"Before"} /></SelectItem>
+              <SelectItem value="after"><UiText source={"After"} /></SelectItem>
             </SelectContent>
           </Select>
         </div>
         <div className="sm:col-span-3">
-          <Label>Job ref (optional)</Label>
+          <Label><UiText source={"Job ref (optional)"} /></Label>
           <Input value={jobRef} onChange={(e) => setJobRef(e.target.value)} className="mt-1" />
         </div>
         <div className="sm:col-span-4">
-          <Label>Note (optional)</Label>
+          <Label><UiText source={"Note (optional)"} /></Label>
           <Input value={note} onChange={(e) => setNote(e.target.value)} className="mt-1" />
         </div>
         <div className="sm:col-span-4">
-          <Label>Upload photo</Label>
+          <Label><UiText source={"Upload photo"} /></Label>
           <Input
             type="file"
             accept="image/*"
@@ -581,7 +579,7 @@ function PhotosSection({ member }: { member: TeamMember }) {
 
       <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
         {member.photos.length === 0 && (
-          <p className="col-span-full text-xs text-white/50">No photos yet.</p>
+          <p className="col-span-full text-xs text-white/50"><UiText source={"No photos yet."} /></p>
         )}
         {member.photos
           .slice()
@@ -605,7 +603,7 @@ function PhotosSection({ member }: { member: TeamMember }) {
               <button
                 onClick={() => removePhoto(member.id, p.id)}
                 className="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-black/60 text-white/80 opacity-0 transition group-hover:opacity-100 hover:bg-red-500/80 hover:text-white"
-                aria-label="Delete photo"
+                aria-label={translateUi("Delete photo")}
               >
                 <X className="h-3.5 w-3.5" />
               </button>

@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * MyProjectsList — sidebar list of the homeowner's projects. Selecting
  * one raises it to the parent so ProjectDetailsPanel can render it.
@@ -18,11 +19,12 @@ export function MyProjectsList({
   selectedId: string | null;
   onSelect: (id: string) => void;
 }) {
+  useUiLanguage();
   return (
     <>
       <div className="flex items-center justify-between">
         <h2 className="text-[11px] font-bold uppercase tracking-[0.28em] text-slate-400">
-          My projects ({projects.length})
+          <UiText source={"My projects ("} />{projects.length})
         </h2>
       </div>
       {[...projects].reverse().map((p) => {
@@ -58,8 +60,7 @@ export function MyProjectsList({
             <div className="mt-3 flex items-center justify-between text-xs">
               <span className="text-slate-300">€{p.budgetTotal.toLocaleString("de-DE")}</span>
               <span className="inline-flex items-center gap-1 font-semibold text-orange-glow">
-                <Handshake className="size-3" /> {bidCount} bid
-                {bidCount === 1 ? "" : "s"}
+                <Handshake className="size-3" /> {bidCount} <UiText source={"bid"} />{bidCount === 1 ? "" : "s"}
               </span>
             </div>
             <div className="mt-3 flex justify-end">
@@ -70,7 +71,7 @@ export function MyProjectsList({
                     : "bg-white/10 text-slate-200 group-hover:bg-orange group-hover:text-white"
                 }`}
               >
-                {isActive ? "Viewing" : "Manage"} →
+                {isActive ? translateUi("Viewing") : translateUi("Manage")} →
               </span>
             </div>
           </button>

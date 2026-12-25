@@ -1,15 +1,16 @@
+import { UiText, useUiLanguage } from "@/i18n/ui";
 import { useMemo } from "react";
 import { Camera, Mic, PenLine, Receipt as ReceiptIcon, Sparkles } from "lucide-react";
 import type { SiteDiaryEntry, SiteDiaryKind } from "@/features/contractor/team/site-diary-store";
 import { formatTs, labelFor } from "./utils";
 
 export function TimelinePanel({ entries }: { entries: SiteDiaryEntry[] }) {
+  useUiLanguage();
   const sorted = useMemo(() => [...entries].sort((a, b) => b.createdAt - a.createdAt), [entries]);
   if (sorted.length === 0) {
     return (
       <div className="rounded-xl border border-dashed border-white/15 bg-white/[0.02] p-6 text-center text-sm text-white/60">
-        Nothing captured yet for this job.
-      </div>
+        <UiText source={"Nothing captured yet for this job."} /></div>
     );
   }
   return (

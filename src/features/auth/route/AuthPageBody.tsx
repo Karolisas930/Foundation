@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { useState } from "react";
 import { Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
@@ -24,6 +25,7 @@ export function AuthPageBody({
   initialMode: Mode;
   sector?: SignupSector;
 }) {
+  useUiLanguage();
   const navigate = useNavigate();
   const router = useRouter();
   const [mode, setMode] = useState<Mode>(initialMode);
@@ -56,15 +58,15 @@ export function AuthPageBody({
 
   const headings: Record<Mode, { title: string; sub: string }> = {
     signin: {
-      title: "Sign in",
+      title: translateUi("Sign in"),
       sub: "Continue with a social account, a magic link, or your password.",
     },
     signup: {
-      title: "Create your account",
+      title: translateUi("Create your account"),
       sub: "Set an email and password to get started.",
     },
     forgot: {
-      title: "Reset your password",
+      title: translateUi("Reset your password"),
       sub: "We'll send a reset link to your email, or a verification code by SMS.",
     },
   };
@@ -88,25 +90,19 @@ export function AuthPageBody({
         {confirmed ? (
           <>
             <h1 className="mt-4 font-display text-2xl font-extrabold text-white">
-              You're confirmed!
-            </h1>
+              <UiText source={"You're confirmed!"} /></h1>
             <p className="mt-2 text-sm leading-6 text-slate-300">
-              Taking you to your dashboard…
-            </p>
+              <UiText source={"Taking you to your dashboard…"} /></p>
           </>
         ) : (
           <>
             <h1 className="mt-4 font-display text-2xl font-extrabold text-white">
-              Check your inbox
-            </h1>
+              <UiText source={"Check your inbox"} /></h1>
             <p className="mt-2 text-sm leading-6 text-slate-300">
-              We sent a confirmation link to{" "}
-              <span className="font-semibold text-white">{awaitingConfirmation}</span>. Open it and
-              you'll be taken straight to your dashboard.
-            </p>
+              <UiText source={"We sent a confirmation link to"} />{" "}
+              <span className="font-semibold text-white">{awaitingConfirmation}</span><UiText source={". Open it and you'll be taken straight to your dashboard."} /></p>
             <p className="mt-2 text-xs text-slate-400">
-              Nothing there? Check spam, or send the email again.
-            </p>
+              <UiText source={"Nothing there? Check spam, or send the email again."} /></p>
           </>
         )}
         <div className="mt-5 flex flex-col gap-2">
@@ -116,7 +112,7 @@ export function AuthPageBody({
             disabled={actions.busy !== null}
             className="h-11 w-full bg-orange text-white hover:bg-orange/90"
           >
-            {actions.busy === "signup" ? "Sending…" : "Resend confirmation email"}
+            {actions.busy === "signup" ? translateUi("Sending…") : translateUi("Resend confirmation email")}
           </Button>
           <Button
             type="button"
@@ -124,8 +120,7 @@ export function AuthPageBody({
             onClick={() => setAwaitingConfirmation(null)}
             className="h-11 w-full text-slate-200 hover:bg-white/[0.06] hover:text-white"
           >
-            Use a different email
-          </Button>
+            <UiText source={"Use a different email"} /></Button>
         </div>
       </div>
     );
@@ -139,8 +134,7 @@ export function AuthPageBody({
         className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-white/[0.08] hover:text-white"
       >
         <ArrowLeft className="size-3.5" />
-        Back
-      </button>
+        <UiText source={"Back"} /></button>
 
       <div className="mb-6">
         <h1 className="font-display text-2xl font-extrabold text-white">{headings[mode].title}</h1>
@@ -166,7 +160,7 @@ export function AuthPageBody({
           <SocialAuthPanel busy={actions.busy} onProvider={actions.signInWithProvider} />
 
           <div className="my-4 flex items-center gap-3 text-[10px] uppercase tracking-wider text-slate-400">
-            <span className="h-px flex-1 bg-white/10" /> or{" "}
+            <span className="h-px flex-1 bg-white/10" />  <UiText source={"or"} />{" "}
             <span className="h-px flex-1 bg-white/10" />
           </div>
 
@@ -192,21 +186,18 @@ export function AuthPageBody({
       <p className="mt-4 text-center text-sm text-slate-400">
         {mode === "signup" ? (
           <>
-            Already have an account?{" "}
+            <UiText source={"Already have an account?"} />{" "}
             <Link to="/login" className="font-semibold text-orange hover:text-orange-glow">
-              Sign in
-            </Link>
+              <UiText source={"Sign in"} /></Link>
           </>
         ) : mode === "signin" ? (
           <>
-            New here?{" "}
+            <UiText source={"New here?"} />{" "}
             <Link to="/signup" className="font-semibold text-orange hover:text-orange-glow">
-              Create an account
-            </Link>
+              <UiText source={"Create an account"} /></Link>
             {" · "}
             <Link to="/onboarding" className="font-semibold text-slate-300 hover:text-white">
-              Guided onboarding
-            </Link>
+              <UiText source={"Guided onboarding"} /></Link>
           </>
         ) : null}
       </p>

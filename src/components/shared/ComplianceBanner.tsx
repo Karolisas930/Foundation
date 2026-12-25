@@ -1,3 +1,4 @@
+import { UiText, useUiLanguage } from "@/i18n/ui";
 /**
  * ComplianceBanner — shown on the contractor dashboard and every restricted
  * lead / chat surface when `evaluateLeadGate` denies access.
@@ -18,6 +19,7 @@ export function ComplianceBanner({
   onUploadClick?: () => void;
   className?: string;
 }) {
+  useUiLanguage();
   if (gate.canUnlockLeads) return null;
   return (
     <div
@@ -38,8 +40,7 @@ export function ComplianceBanner({
               className="h-8 gap-1.5 bg-amber-500 text-xs font-bold text-slate-900 hover:bg-amber-400"
             >
               <Upload className="h-3.5 w-3.5" />
-              Meisterbrief hochladen
-            </Button>
+              <UiText source={"Meisterbrief hochladen"} /></Button>
           </div>
         ) : null}
       </div>

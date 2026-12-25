@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * InvoiceHistorySheet — professional Invoice History & Stats dashboard for
  * the Voice-to-Invoice tool.
@@ -57,32 +58,32 @@ import {
 } from "./invoice-store";
 
 const STATUS_META: Record<InvoiceStatus, { label: string; className: string }> = {
-  draft: { label: "Draft", className: "bg-white/10 text-white/70 border-white/15" },
-  sent: { label: "Sent", className: "bg-sky-500/15 text-sky-200 border-sky-400/30" },
+  draft: { get label() { return translateUi("Draft"); }, className: "bg-white/10 text-white/70 border-white/15" },
+  sent: { get label() { return translateUi("Sent"); }, className: "bg-sky-500/15 text-sky-200 border-sky-400/30" },
   paid: {
-    label: "Paid",
+    get label() { return translateUi("Paid"); },
     className: "bg-emerald-500/15 text-emerald-200 border-emerald-400/30",
   },
   overdue: {
-    label: "Overdue",
+    get label() { return translateUi("Overdue"); },
     className: "bg-orange/15 text-orange border-orange/40",
   },
 };
 
 const STATUS_FILTERS: Array<{ key: "all" | InvoiceStatus; label: string }> = [
-  { key: "all", label: "All" },
-  { key: "draft", label: "Drafts" },
-  { key: "sent", label: "Sent" },
-  { key: "paid", label: "Paid" },
-  { key: "overdue", label: "Overdue" },
+  { key: "all", get label() { return translateUi("All"); } },
+  { key: "draft", get label() { return translateUi("Drafts"); } },
+  { key: "sent", get label() { return translateUi("Sent"); } },
+  { key: "paid", get label() { return translateUi("Paid"); } },
+  { key: "overdue", get label() { return translateUi("Overdue"); } },
 ];
 
 const DATE_RANGES: Array<{ key: "all" | "7d" | "30d" | "90d" | "year"; label: string }> = [
-  { key: "all", label: "All time" },
+  { key: "all", get label() { return translateUi("All time"); } },
   { key: "7d", label: "7d" },
   { key: "30d", label: "30d" },
   { key: "90d", label: "90d" },
-  { key: "year", label: "This year" },
+  { key: "year", get label() { return translateUi("This year"); } },
 ];
 
 const OPTIONAL_LEGAL_KEYS: Array<{
@@ -90,28 +91,28 @@ const OPTIONAL_LEGAL_KEYS: Array<{
   label: string;
   placeholder?: string;
 }> = [
-  { key: "address", label: "Street address", placeholder: "Hauptstraße 42" },
-  { key: "taxNumber", label: "Steuernummer", placeholder: "12/345/67890" },
-  { key: "iban", label: "IBAN", placeholder: "DE00 0000 0000 0000 0000 00" },
-  { key: "bic", label: "BIC", placeholder: "DEUTDEDBXXX" },
-  { key: "bankName", label: "Bank name", placeholder: "Sparkasse" },
+  { key: "address", get label() { return translateUi("Street address"); }, get placeholder() { return translateUi("Hauptstraße 42"); } },
+  { key: "taxNumber", get label() { return translateUi("Steuernummer"); }, placeholder: "12/345/67890" },
+  { key: "iban", get label() { return translateUi("IBAN"); }, get placeholder() { return translateUi("DE00 0000 0000 0000 0000 00"); } },
+  { key: "bic", get label() { return translateUi("BIC"); }, get placeholder() { return translateUi("DEUTDEDBXXX"); } },
+  { key: "bankName", get label() { return translateUi("Bank name"); }, get placeholder() { return translateUi("Sparkasse"); } },
 ];
 
 const FIELD_META: Record<keyof CompanyLegalInfo, { label: string; placeholder?: string }> = {
-  companyName: { label: "Company / Trade name", placeholder: "Mustermann Handwerk" },
-  address: { label: "Street address", placeholder: "Hauptstraße 42" },
-  postalCode: { label: "Postal code", placeholder: "70173" },
-  city: { label: "City", placeholder: "Stuttgart" },
-  state: { label: "State", placeholder: "Baden-Württemberg" },
-  email: { label: "Contact email", placeholder: "kontakt@example.de" },
-  phone: { label: "Contact phone", placeholder: "+49 …" },
-  companyRegistration: { label: "Company Registration (HRB)", placeholder: "HRB 123456" },
-  vatId: { label: "USt-IdNr", placeholder: "DE123456789" },
-  managingDirector: { label: "Managing Director", placeholder: "Max Mustermann" },
-  taxNumber: { label: "Steuernummer", placeholder: "12/345/67890" },
-  iban: { label: "IBAN", placeholder: "DE00 …" },
-  bic: { label: "BIC", placeholder: "DEUTDEDBXXX" },
-  bankName: { label: "Bank name", placeholder: "Sparkasse" },
+  companyName: { get label() { return translateUi("Company / Trade name"); }, get placeholder() { return translateUi("Mustermann Handwerk"); } },
+  address: { get label() { return translateUi("Street address"); }, get placeholder() { return translateUi("Hauptstraße 42"); } },
+  postalCode: { get label() { return translateUi("Postal code"); }, placeholder: "70173" },
+  city: { get label() { return translateUi("City"); }, get placeholder() { return translateUi("Stuttgart"); } },
+  state: { get label() { return translateUi("State"); }, get placeholder() { return translateUi("Baden-Württemberg"); } },
+  email: { get label() { return translateUi("Contact email"); }, placeholder: "kontakt@example.de" },
+  phone: { get label() { return translateUi("Contact phone"); }, placeholder: "+49 …" },
+  companyRegistration: { get label() { return translateUi("Company Registration (HRB)"); }, get placeholder() { return translateUi("HRB 123456"); } },
+  vatId: { get label() { return translateUi("USt-IdNr"); }, get placeholder() { return translateUi("DE123456789"); } },
+  managingDirector: { get label() { return translateUi("Managing Director"); }, get placeholder() { return translateUi("Max Mustermann"); } },
+  taxNumber: { get label() { return translateUi("Steuernummer"); }, placeholder: "12/345/67890" },
+  iban: { get label() { return translateUi("IBAN"); }, get placeholder() { return translateUi("DE00 …"); } },
+  bic: { get label() { return translateUi("BIC"); }, get placeholder() { return translateUi("DEUTDEDBXXX"); } },
+  bankName: { get label() { return translateUi("Bank name"); }, get placeholder() { return translateUi("Sparkasse"); } },
 };
 
 function formatEuro(n: number) {
@@ -142,6 +143,7 @@ export function InvoiceHistorySheet({
   open: boolean;
   onOpenChange: (o: boolean) => void;
 }) {
+  useUiLanguage();
   const invoices = useAllInvoices();
   const templateFile = useInvoiceTemplateFile();
   const company = useCompanyLegalInfo();
@@ -239,29 +241,27 @@ export function InvoiceHistorySheet({
         <SheetHeader className="px-6 pt-6">
           <SheetTitle className="flex items-center gap-2 text-white">
             <FileText className="size-5 text-orange" strokeWidth={1.5} />
-            Invoice History & Stats
-          </SheetTitle>
+            <UiText source={"Invoice History & Stats"} /></SheetTitle>
           <SheetDescription>
-            Professional overview of every invoice created with Voice-to-Invoice.
-          </SheetDescription>
+            <UiText source={"Professional overview of every invoice created with Voice-to-Invoice."} /></SheetDescription>
         </SheetHeader>
 
         {/* KPI overview */}
         <div className="grid grid-cols-3 gap-2.5 px-6 pt-4">
           <KpiCard
-            label="Total billed"
+            label={translateUi("Total billed")}
             value={formatEuro(kpis.total)}
             hint={`${kpis.count} invoice${kpis.count === 1 ? "" : "s"}`}
             accent="text-white"
           />
           <KpiCard
-            label="Paid"
+            label={translateUi("Paid")}
             value={formatEuro(kpis.paid)}
             hint={`${kpis.paidCount} settled`}
             accent="text-emerald-300"
           />
           <KpiCard
-            label="Outstanding"
+            label={translateUi("Outstanding")}
             value={formatEuro(kpis.outstanding)}
             hint={`${kpis.count - kpis.paidCount} open`}
             accent="text-orange"
@@ -272,23 +272,21 @@ export function InvoiceHistorySheet({
         <div className="grid grid-cols-1 gap-2.5 px-6 pt-3 sm:grid-cols-2">
           <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
             <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-white/45">
-              <Clock className="size-3.5" strokeWidth={1.5} /> Avg. payment time
-            </div>
+              <Clock className="size-3.5" strokeWidth={1.5} /> <UiText source={"Avg. payment time"} /></div>
             <p className="mt-1 font-display text-lg font-bold text-white">
               {avgPaymentDays == null ? "—" : `${avgPaymentDays.toFixed(1)} days`}
             </p>
             <p className="text-[11px] text-white/45">
               {avgPaymentDays == null
-                ? "Available after your first paid invoice."
-                : "From sent to settled."}
+                ? translateUi("Available after your first paid invoice.")
+                : translateUi("From sent to settled.")}
             </p>
           </div>
           <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
             <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-white/45">
-              <Users className="size-3.5" strokeWidth={1.5} /> Top clients
-            </div>
+              <Users className="size-3.5" strokeWidth={1.5} /> <UiText source={"Top clients"} /></div>
             {topClients.length === 0 ? (
-              <p className="mt-1 text-[12px] text-white/55">No clients yet.</p>
+              <p className="mt-1 text-[12px] text-white/55"><UiText source={"No clients yet."} /></p>
             ) : (
               <ul className="mt-1 space-y-1">
                 {topClients.map((c) => (
@@ -314,7 +312,7 @@ export function InvoiceHistorySheet({
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search client or description…"
+              placeholder={translateUi("Search client or description…")}
               className="intake-input pl-9"
             />
           </div>
@@ -346,7 +344,7 @@ export function InvoiceHistorySheet({
         <div className="px-6 pt-4">
           <div className="mb-2 flex items-center justify-between gap-2">
             <h4 className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/45">
-              Invoices ({filtered.length})
+              <UiText source={"Invoices ("} />{filtered.length})
             </h4>
             <button
               type="button"
@@ -361,16 +359,15 @@ export function InvoiceHistorySheet({
               className="inline-flex items-center gap-1.5 rounded-full border border-orange/40 bg-orange/10 px-3 py-1 text-[11px] font-semibold text-orange hover:bg-orange/20 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Download className="size-3" strokeWidth={1.75} />
-              Export for DATEV (CSV)
-            </button>
+              <UiText source={"Export for DATEV (CSV)"} /></button>
           </div>
 
           <ul className="divide-y divide-white/5 rounded-xl border border-white/10 bg-white/[0.03]">
             {filtered.length === 0 && (
               <li className="px-4 py-8 text-center text-sm text-white/50">
                 {invoices.length === 0
-                  ? "No invoices yet. Use “Voice to Invoice” to create one."
-                  : "No invoices match those filters."}
+                  ? translateUi("No invoices yet. Use “Voice to Invoice” to create one.")
+                  : translateUi("No invoices match those filters.")}
               </li>
             )}
             {filtered.map((inv) => {
@@ -388,7 +385,7 @@ export function InvoiceHistorySheet({
                       </p>
                       {inv.lastResendAt && (
                         <p className="mt-0.5 text-[10px] text-sky-300/80">
-                          Re-sent {new Date(inv.lastResendAt).toLocaleDateString()}
+                          <UiText source={"Re-sent"} />{new Date(inv.lastResendAt).toLocaleDateString()}
                         </p>
                       )}
                     </div>
@@ -412,8 +409,7 @@ export function InvoiceHistorySheet({
                       onClick={() => handleResend(inv)}
                       className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/30 bg-sky-500/10 px-2.5 py-1 text-[11px] font-semibold text-sky-200 hover:bg-sky-500/20"
                     >
-                      <Send className="size-3" strokeWidth={1.5} /> Resend Invoice
-                    </button>
+                      <Send className="size-3" strokeWidth={1.5} /> <UiText source={"Resend Invoice"} /></button>
                     {inv.status !== "paid" && (
                       <button
                         type="button"
@@ -423,8 +419,7 @@ export function InvoiceHistorySheet({
                         }}
                         className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-200 hover:bg-emerald-500/20"
                       >
-                        <Landmark className="size-3" strokeWidth={1.5} /> Mark paid
-                      </button>
+                        <Landmark className="size-3" strokeWidth={1.5} /> <UiText source={"Mark paid"} /></button>
                     )}
                     <button
                       type="button"
@@ -435,7 +430,7 @@ export function InvoiceHistorySheet({
                         }
                       }}
                       className="ml-auto inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] text-white/50 hover:bg-white/5 hover:text-orange"
-                      aria-label="Delete invoice"
+                      aria-label={translateUi("Delete invoice")}
                     >
                       <Trash2 className="size-3" strokeWidth={1.5} />
                     </button>
@@ -455,10 +450,9 @@ export function InvoiceHistorySheet({
           >
             <span className="inline-flex items-center gap-2">
               <Settings2 className="size-4 text-orange" strokeWidth={1.5} />
-              Template & legal information
-            </span>
+              <UiText source={"Template & legal information"} /></span>
             <span className="text-[11px] text-white/50">
-              {missing.length > 0 ? `${missing.length} missing` : "Complete"}
+              {missing.length > 0 ? `${missing.length} missing` : translateUi("Complete")}
             </span>
           </button>
         </div>
@@ -468,8 +462,7 @@ export function InvoiceHistorySheet({
             {/* Template picker */}
             <div className="px-6 pt-4">
               <h4 className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/45">
-                Invoice template
-              </h4>
+                <UiText source={"Invoice template"} /></h4>
               <div className="mt-2 rounded-xl border border-white/10 bg-white/[0.03] p-4">
                 {templateFile ? (
                   <div className="flex items-center gap-3">
@@ -477,8 +470,7 @@ export function InvoiceHistorySheet({
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium text-white">{templateFile.name}</p>
                       <p className="text-[11px] text-white/45">
-                        Custom template · {(templateFile.size / 1024).toFixed(0)} KB
-                      </p>
+                        <UiText source={"Custom template ·"} />{(templateFile.size / 1024).toFixed(0)} <UiText source={"KB"} /></p>
                     </div>
                     <button
                       type="button"
@@ -487,7 +479,7 @@ export function InvoiceHistorySheet({
                         toast.success("Reverted to auto-generated template.");
                       }}
                       className="rounded-full p-2 text-white/60 hover:bg-white/5 hover:text-orange"
-                      aria-label="Remove custom template"
+                      aria-label={translateUi("Remove custom template")}
                     >
                       <Trash2 className="h-4 w-4" strokeWidth={1.5} />
                     </button>
@@ -497,11 +489,9 @@ export function InvoiceHistorySheet({
                     <Sparkles className="size-6 text-orange" strokeWidth={1.5} />
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium text-white">
-                        Auto-generated professional template
-                      </p>
+                        <UiText source={"Auto-generated professional template"} /></p>
                       <p className="text-[11px] text-white/45">
-                        Built from your account information. Upload your own to override.
-                      </p>
+                        <UiText source={"Built from your account information. Upload your own to override."} /></p>
                     </div>
                   </div>
                 )}
@@ -519,7 +509,7 @@ export function InvoiceHistorySheet({
                   className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/15 bg-transparent px-4 py-2.5 text-[13px] font-medium text-white/85 transition hover:border-orange/50 hover:text-orange"
                 >
                   <Upload className="h-4 w-4" strokeWidth={1.25} />
-                  {templateFile ? "Replace template" : "Upload custom template"}
+                  {templateFile ? translateUi("Replace template") : translateUi("Upload custom template")}
                 </button>
               </div>
             </div>
@@ -528,14 +518,13 @@ export function InvoiceHistorySheet({
             <div className="px-6 pt-5">
               <div className="flex items-center justify-between">
                 <h4 className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/45">
-                  Company & legal information
-                </h4>
+                  <UiText source={"Company & legal information"} /></h4>
                 <button
                   type="button"
                   onClick={() => setShowLegalForm((s) => !s)}
                   className="text-[11px] font-medium text-orange underline-offset-4 hover:underline"
                 >
-                  {showLegalForm ? "Hide" : "Edit"}
+                  {showLegalForm ? translateUi("Hide") : translateUi("Edit")}
                 </button>
               </div>
 
@@ -546,7 +535,7 @@ export function InvoiceHistorySheet({
                     strokeWidth={1.5}
                   />
                   <div className="min-w-0 flex-1 text-[12px] text-orange">
-                    <p className="font-semibold">Missing for a legally-complete template:</p>
+                    <p className="font-semibold"><UiText source={"Missing for a legally-complete template:"} /></p>
                     <p className="mt-0.5 text-orange/90">{missing.join(" · ")}</p>
                   </div>
                 </div>
@@ -557,8 +546,7 @@ export function InvoiceHistorySheet({
                     strokeWidth={1.5}
                   />
                   <p className="text-[12px] text-emerald-200">
-                    All legal fields present — invoices will render with your full imprint.
-                  </p>
+                    <UiText source={"All legal fields present — invoices will render with your full imprint."} /></p>
                 </div>
               )}
 
@@ -591,8 +579,7 @@ export function InvoiceHistorySheet({
 
         <div className="px-6 pb-8 pt-6">
           <Button variant="outline" className="w-full" onClick={() => onOpenChange(false)}>
-            <X className="h-4 w-4" strokeWidth={1.5} /> Close
-          </Button>
+            <X className="h-4 w-4" strokeWidth={1.5} /> <UiText source={"Close"} /></Button>
         </div>
       </SheetContent>
     </Sheet>

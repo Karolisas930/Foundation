@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * ContractorProfileDialog — modal quick-view of a contractor's company
  * (used when the bid has no public profileId link).
@@ -25,6 +26,7 @@ export function ContractorProfileDialog({
   onClose: () => void;
   onMessage: (bid: EcosystemProposal) => void;
 }) {
+  useUiLanguage();
   return (
     <Dialog open={!!bid} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-md">
@@ -37,24 +39,20 @@ export function ContractorProfileDialog({
                 </span>
                 <span className="font-display text-lg font-extrabold">{bid.company}</span>
               </DialogTitle>
-              <DialogDescription>Verified contractor on the HANDWERK network.</DialogDescription>
+              <DialogDescription><UiText source={"Verified contractor on the HANDWERK network."} /></DialogDescription>
             </DialogHeader>
             <div className="grid grid-cols-3 gap-2">
-              <ProfileStat icon={Star} label="Rating" value={bid.rating.toFixed(1)} />
-              <ProfileStat icon={Award} label="Match" value={`${getMatchScore(bid.id)}%`} />
-              <ProfileStat icon={MapPin} label="Base" value={bid.city ?? "—"} />
+              <ProfileStat icon={Star} label={translateUi("Rating")} value={bid.rating.toFixed(1)} />
+              <ProfileStat icon={Award} label={translateUi("Match")} value={`${getMatchScore(bid.id)}%`} />
+              <ProfileStat icon={MapPin} label={translateUi("Base")} value={bid.city ?? "—"} />
             </div>
             <div className="rounded-lg border bg-muted/30 p-3 text-sm leading-6 text-muted-foreground">
-              Specialised crew, insured, German/English-speaking. Available across Baden-Württemberg
-              with rapid quote turnaround and on-site QA after completion.
-            </div>
+              <UiText source={"Specialised crew, insured, German/English-speaking. Available across Baden-Württemberg with rapid quote turnaround and on-site QA after completion."} /></div>
             <DialogFooter>
               <Button variant="ghost" onClick={onClose}>
-                Close
-              </Button>
+                <UiText source={"Close"} /></Button>
               <Button onClick={() => onMessage(bid)} className="bg-orange hover:bg-orange/90">
-                <MessageSquare className="mr-1.5 size-4" /> Message
-              </Button>
+                <MessageSquare className="mr-1.5 size-4" /> <UiText source={"Message"} /></Button>
             </DialogFooter>
           </>
         )}

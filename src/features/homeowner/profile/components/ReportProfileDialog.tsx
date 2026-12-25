@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { useState } from "react";
 import { Flag } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
@@ -26,19 +27,19 @@ type Reason = ProfileReportReason;
 const REASON_OPTIONS: { value: Reason; label: string }[] = [
   {
     value: "unauthorized_trade",
-    label: "Verdacht auf unberechtigte Handwerksausübung / Schwarzarbeit",
+    get label() { return translateUi("Verdacht auf unberechtigte Handwerksausübung / Schwarzarbeit"); },
   },
   {
     value: "forged_documents",
-    label: "Gefälschte oder unvollständige Dokumente (Meisterbrief / Versicherung)",
+    get label() { return translateUi("Gefälschte oder unvollständige Dokumente (Meisterbrief / Versicherung)"); },
   },
   {
     value: "misconduct",
-    label: "Unangemessenes Verhalten oder betrügerische Absichten",
+    get label() { return translateUi("Unangemessenes Verhalten oder betrügerische Absichten"); },
   },
   {
     value: "other",
-    label: "Sonstiges (Bitte im Freitextfeld beschreiben)",
+    get label() { return translateUi("Sonstiges (Bitte im Freitextfeld beschreiben)"); },
   },
 ];
 
@@ -48,6 +49,7 @@ interface ReportProfileDialogProps {
 }
 
 export function ReportProfileDialog({ reportedId, disabled }: ReportProfileDialogProps) {
+  useUiLanguage();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState<Reason | null>(null);
   const [notes, setNotes] = useState("");
@@ -96,19 +98,16 @@ export function ReportProfileDialog({ reportedId, disabled }: ReportProfileDialo
           type="button"
           disabled={disabled}
           className="inline-flex items-center gap-1.5 rounded-full border border-rose-400/25 bg-rose-500/[0.06] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-rose-300/90 transition hover:bg-rose-500/[0.12] hover:text-rose-200 disabled:cursor-not-allowed disabled:opacity-50"
-          aria-label="Profil melden"
+          aria-label={translateUi("Profil melden")}
         >
           <Flag className="size-3.5" strokeWidth={1.75} />
-          Profil melden
-        </button>
+          <UiText source={"Profil melden"} /></button>
       </DialogTrigger>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>Diesen Betrieb melden</DialogTitle>
+          <DialogTitle><UiText source={"Diesen Betrieb melden"} /></DialogTitle>
           <DialogDescription>
-            Bitte wähle einen Grund. Deine Meldung wird vertraulich an unser Compliance-Team
-            weitergeleitet.
-          </DialogDescription>
+            <UiText source={"Bitte wähle einen Grund. Deine Meldung wird vertraulich an unser Compliance-Team weitergeleitet."} /></DialogDescription>
         </DialogHeader>
 
         <RadioGroup
@@ -130,14 +129,14 @@ export function ReportProfileDialog({ reportedId, disabled }: ReportProfileDialo
 
         <div className="mt-4 space-y-2">
           <Label htmlFor="report-notes" className="text-sm font-medium">
-            Zusätzliche Anmerkungen{" "}
-            <span className="text-xs font-normal text-muted-foreground">(optional)</span>
+            <UiText source={"Zusätzliche Anmerkungen"} />{" "}
+            <span className="text-xs font-normal text-muted-foreground"><UiText source={"(optional)"} /></span>
           </Label>
           <Textarea
             id="report-notes"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            placeholder="Weitere Details, Kontext, Beispiele …"
+            placeholder={translateUi("Weitere Details, Kontext, Beispiele …")}
             rows={4}
             maxLength={2000}
           />
@@ -145,10 +144,9 @@ export function ReportProfileDialog({ reportedId, disabled }: ReportProfileDialo
 
         <DialogFooter className="mt-2 gap-2 sm:gap-2">
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={submitting}>
-            Abbrechen
-          </Button>
+            <UiText source={"Abbrechen"} /></Button>
           <Button variant="destructive" onClick={handleSubmit} disabled={!canSubmit}>
-            {submitting ? "Wird gesendet …" : "Meldung absenden"}
+            {submitting ? translateUi("Wird gesendet …") : translateUi("Meldung absenden")}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,16 +1,28 @@
-# Account Access Fix
+# HANDWERK — Foundation import
 
-Okay, export the file 100% and diagnos why I cannot open dashboard after creating account, so basically when you go through registration form, when you submit you get confirmation email to activate the account when you press on it you end up seeing the home page for 1-2 second before it breaks. And after that you get blue screen after click the email confirming link I would like to be taken to dashboard handyman mand or homeowner depends of with registration flow you whent
+Imported from the public `main` branch of [Karolisas930/Foundation](https://github.com/Karolisas930/Foundation), revision `6468b09`.
 
-This project was built with [Lovable](https://lovable.dev).
+The original marketplace routes, feature modules, styling, and tests are preserved. Lovable's pinned TanStack packages, generated Cloud clients, and runtime wrappers remain platform-managed. Application tables and access policies were restored in Lovable Cloud; existing production records and accounts were not included in the repository.
+
+## Import verification and remaining setup
+
+- Compilation passed; 45 tests passed across 12 test files.
+- Home and sign-in screens were checked in Chromium.
+- A temporary test account exercised property creation, persistence after reload, editing, and deletion. The temporary properties were removed.
+- Existing users and application data require CSV/JSON exports. Do not copy passwords or sessions; existing-user identity linking and first-login verification remain pending.
+- R2 file access, Resend invoice email, business-registry lookup, AI calls, and Google/Apple sign-in retain their source implementations but have not been verified against configured providers here.
+- The source health endpoint checks its handler, not database connectivity. Some source footer links have no corresponding source route.
+- Source SQL is archived under `db/import` and `db/source-manual`; only the reviewed application migrations were applied. Historical sandbox/bootstrap grant helpers were deliberately not replayed.
+
+Detailed capability status: `.lovable/migrate-external-project/ledger.json`.
 
 ## Build with Lovable
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/4a278aca-d968-44b9-ad5c-b7c1925eec58).
+Open your project in the [Lovable editor](https://lovable.dev) and keep building.
 
 - **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
+- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
 
 ## Development
 
@@ -22,3 +34,10 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+## Built with
+
+- TanStack Start
+- TypeScript
+- React
+- Tailwind CSS

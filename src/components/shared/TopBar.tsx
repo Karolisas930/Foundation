@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * TopBar — canonical top bar used across every page.
  *
@@ -34,9 +35,9 @@ interface TopBarProps {
 }
 
 const GUEST_NAV: ReadonlyArray<{ to: string; label: string }> = [
-  { to: "/", label: "Home" },
-  { to: "/#how-it-works", label: "How it works" },
-  { to: "/#for-trades", label: "For Trades" },
+  { to: "/", get label() { return translateUi("Home"); } },
+  { to: "/#how-it-works", get label() { return translateUi("How it works"); } },
+  { to: "/#for-trades", get label() { return translateUi("For Trades"); } },
 ];
 
 export function TopBar({
@@ -45,6 +46,7 @@ export function TopBar({
   signInLabel = "Sign In",
   showMenu,
 }: TopBarProps) {
+  useUiLanguage();
   const { isAuthenticated, user } = useAuth();
   const signedIn = isAuthenticated && !!user;
 
@@ -76,10 +78,10 @@ export function TopBar({
           {renderSignedInMenu && <AppSideMenu />}
           <Link
             to={logoTo}
-            aria-label="Go to home"
+            aria-label={translateUi("Go to home")}
             className="flex items-center gap-2 font-display text-lg font-bold tracking-tight text-white transition-opacity hover:opacity-90 sm:text-xl"
           >
-            <span className="text-orange">HANDWERK</span>
+            <span className="text-orange"><UiText source={"HANDWERK"} /></span>
           </Link>
         </div>
 
@@ -133,7 +135,7 @@ export function TopBar({
                   type="button"
                   variant="ghost"
                   size="icon"
-                  aria-label={guestMenuOpen ? "Close menu" : "Open menu"}
+                  aria-label={guestMenuOpen ? translateUi("Close menu") : translateUi("Open menu")}
                   aria-expanded={guestMenuOpen}
                   className="relative h-10 w-10 rounded-full text-white transition-colors hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-orange/60 md:hidden"
                 >
@@ -163,11 +165,10 @@ export function TopBar({
               >
                 <SheetHeader className="border-b border-white/10 p-4 text-left">
                   <SheetTitle className="font-display text-lg font-bold tracking-tight text-white">
-                    <span className="text-orange">HANDWERK</span>
+                    <span className="text-orange"><UiText source={"HANDWERK"} /></span>
                   </SheetTitle>
                   <SheetDescription className="text-xs text-white/55">
-                    Explore the platform
-                  </SheetDescription>
+                    <UiText source={"Explore the platform"} /></SheetDescription>
                 </SheetHeader>
 
                 <nav className="flex flex-col gap-1 overflow-y-auto p-3">
@@ -199,7 +200,7 @@ export function TopBar({
                         asChild
                         className="btn-glow btn-glow-hover h-12 w-full rounded-full text-sm font-semibold"
                       >
-                        <Link to={signInTo as "/login"}>{signInLabel}</Link>
+                        <Link to={signInTo as "/login"}>{translateUi(signInLabel === "Sign In" ? "Sign in" : signInLabel)}</Link>
                       </Button>
                     </SheetClose>
                   </div>

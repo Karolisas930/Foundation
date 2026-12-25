@@ -1,21 +1,23 @@
+import { translateUi, useUiLanguage } from "@/i18n/ui";
 import { Languages, MapPin, Wallet, Wrench } from "lucide-react";
 import type { MatchScoreBreakdown } from "./matching-engine";
 
 /** Per-factor chips: Budget (/30), Distance (/30), Trade (/25), Language (/15). */
 export function MatchBreakdown({ score }: { score: MatchScoreBreakdown }) {
+  useUiLanguage();
   const items = [
-    { icon: Wallet, label: "Budget", value: score.budget, max: 30 },
+    { icon: Wallet, label: translateUi("Budget"), value: score.budget, max: 30 },
     {
       icon: MapPin,
       label: score.distanceKm !== null ? `${Math.round(score.distanceKm)} km` : "Distance",
       value: score.distance,
       max: 30,
     },
-    { icon: Wrench, label: "Trade", value: score.trade, max: 25 },
-    { icon: Languages, label: "Language", value: score.language, max: 15 },
+    { icon: Wrench, label: translateUi("Trade"), value: score.trade, max: 25 },
+    { icon: Languages, label: translateUi("Language"), value: score.language, max: 15 },
   ];
   return (
-    <div className="flex flex-wrap gap-1.5" aria-label="Match breakdown">
+    <div className="flex flex-wrap gap-1.5" aria-label={translateUi("Match breakdown")}>
       {items.map(({ icon: Icon, label, value, max }) => {
         const pct = Math.round((value / max) * 100);
         const tone =

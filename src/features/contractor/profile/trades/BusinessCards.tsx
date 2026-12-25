@@ -1,19 +1,21 @@
+import { translateUi, useUiLanguage } from "@/i18n/ui";
 import { SectorCard } from "./SectorCard";
 
 export function BusinessCards() {
+  useUiLanguage();
   return (
     <>
       <SectorCard
-        title="Multi-Crew Allocation Matrix"
-        subtitle="Active site field teams across Mannheim & Heidelberg."
+        title={translateUi("Multi-Crew Allocation Matrix")}
+        subtitle={translateUi("Active site field teams across Mannheim & Heidelberg.")}
       />
       <SectorCard
-        title="Team & Crew Onboarding"
-        subtitle="Invite field crew members to access the company dashboard."
+        title={translateUi("Team & Crew Onboarding")}
+        subtitle={translateUi("Invite field crew members to access the company dashboard.")}
       />
       <SectorCard
-        title="Išlaidos Mobile Expense Capture"
-        subtitle="Drop or photograph receipts straight from the smartphone."
+        title={translateUi("Išlaidos Mobile Expense Capture")}
+        subtitle={translateUi("Drop or photograph receipts straight from the smartphone.")}
       />
     </>
   );

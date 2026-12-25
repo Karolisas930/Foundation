@@ -1,3 +1,4 @@
+import { UiText, useUiLanguage } from "@/i18n/ui";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { CATEGORIES } from "./constants";
@@ -12,13 +13,13 @@ export function CategoryStep({
   onSelect: (id: string) => void;
   onAdvance: () => void;
 }) {
+  useUiLanguage();
   return (
     <Card className="bg-slate-900 border-slate-700 text-white">
       <CardHeader>
-        <CardTitle>Choose a category</CardTitle>
+        <CardTitle><UiText source={"Choose a category"} /></CardTitle>
         <CardDescription>
-          Select a trade category that best describes your project.
-        </CardDescription>
+          <UiText source={"Select a trade category that best describes your project."} /></CardDescription>
       </CardHeader>
       <CardContent>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">

@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { useRef, useState } from "react";
 import { Receipt as ReceiptIcon, Sparkles, Upload, X } from "lucide-react";
 import { toast } from "sonner";
@@ -46,6 +47,7 @@ function pseudoOcr(file: File): {
 }
 
 export function SmartReceiptAI() {
+  useUiLanguage();
   const [items, setItems] = useState<SmartReceipt[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -80,7 +82,7 @@ export function SmartReceiptAI() {
     if (next.length) {
       setItems((c) => [...next, ...c]);
       toast.success(`${next.length} receipt${next.length === 1 ? "" : "s"} scanned`, {
-        description: "Vendor, amount and category auto-detected. Edit if needed.",
+        description: translateUi("Vendor, amount and category auto-detected. Edit if needed."),
       });
     }
   }
@@ -99,12 +101,11 @@ export function SmartReceiptAI() {
     <ProSection
       id="pro-receipt-ai"
       icon={Sparkles}
-      title="Smart Receipt AI"
-      subtitle="Snap a photo — we extract vendor, amount and date, and pre-categorize for your tax return."
+      title={translateUi("Smart Receipt AI")}
+      subtitle={translateUi("Snap a photo — we extract vendor, amount and date, and pre-categorize for your tax return.")}
       badge={
         <span className="rounded-full bg-emerald-400/15 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
-          €{total.toFixed(2)} scanned
-        </span>
+          €{total.toFixed(2)} <UiText source={"scanned"} /></span>
       }
     >
       <button
@@ -115,10 +116,9 @@ export function SmartReceiptAI() {
         <div className="grid size-10 place-items-center rounded-full border border-white/15 bg-white/5 text-orange">
           <Upload className="size-4" />
         </div>
-        <span className="text-sm font-semibold text-white">Snap or upload a receipt</span>
+        <span className="text-sm font-semibold text-white"><UiText source={"Snap or upload a receipt"} /></span>
         <span className="text-[11px] text-slate-500">
-          JPG · PNG · PDF — auto-OCR & tax category
-        </span>
+          <UiText source={"JPG · PNG · PDF — auto-OCR & tax category"} /></span>
       </button>
       <input
         ref={inputRef}
@@ -165,7 +165,7 @@ export function SmartReceiptAI() {
                 value={r.vendor}
                 onChange={(e) => update(r.id, "vendor", e.target.value)}
                 className="intake-input h-8 text-xs"
-                aria-label="Vendor"
+                aria-label={translateUi("Vendor")}
               />
               <Input
                 id={`receipt-amount-${r.id}`}
@@ -175,7 +175,7 @@ export function SmartReceiptAI() {
                 value={r.amount}
                 onChange={(e) => update(r.id, "amount", Number(e.target.value) || 0)}
                 className="intake-input h-8 text-xs"
-                aria-label="Amount"
+                aria-label={translateUi("Amount")}
               />
               <Input
                 id={`receipt-date-${r.id}`}
@@ -184,7 +184,7 @@ export function SmartReceiptAI() {
                 value={r.date}
                 onChange={(e) => update(r.id, "date", e.target.value)}
                 className="intake-input h-8 text-xs"
-                aria-label="Date"
+                aria-label={translateUi("Date")}
               />
               <Select
                 value={r.category}
@@ -193,7 +193,7 @@ export function SmartReceiptAI() {
                 <SelectTrigger
                   id={`receipt-category-${r.id}`}
                   className="intake-input h-8 text-xs"
-                  aria-label="Category"
+                  aria-label={translateUi("Category")}
                 >
                   <SelectValue />
                 </SelectTrigger>
@@ -210,7 +210,7 @@ export function SmartReceiptAI() {
               type="button"
               onClick={() => setItems((c) => c.filter((x) => x.id !== r.id))}
               className="grid size-7 shrink-0 place-items-center rounded-full text-slate-400 hover:bg-white/5 hover:text-orange"
-              aria-label="Remove"
+              aria-label={translateUi("Remove")}
             >
               <X className="size-3.5" />
             </button>

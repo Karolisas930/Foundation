@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * PendingMatchesStrip — inline UI inside /messages and /notifications for the
  * signed-in user to accept pending matches. Once BOTH parties accept, the
@@ -25,6 +26,7 @@ type MatchRow = {
 };
 
 export function PendingMatchesStrip() {
+  useUiLanguage();
   const [userId, setUserId] = useState<string | null>(null);
   const [rows, setRows] = useState<MatchRow[] | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -64,7 +66,7 @@ export function PendingMatchesStrip() {
     <section className="mt-4 rounded-2xl border border-white/[0.05] bg-white/[0.025] p-4">
       <div className="mb-3 flex items-center gap-2">
         <Handshake className="h-4 w-4 text-orange-300" />
-        <h3 className="text-sm font-bold text-slate-100">Deine Matches</h3>
+        <h3 className="text-sm font-bold text-slate-100"><UiText source={"Deine Matches"} /></h3>
       </div>
       <ul className="space-y-2">
         {rows.map((m) => {
@@ -81,11 +83,11 @@ export function PendingMatchesStrip() {
             >
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold text-slate-100">
-                  {iAmContractor ? "Anfrage von Kunde" : "Handwerker-Profil"}{" "}
+                  {iAmContractor ? translateUi("Anfrage von Kunde") : translateUi("Handwerker-Profil")}{" "}
                   <span className="text-xs font-mono text-slate-400">{other.slice(0, 8)}</span>
                 </p>
                 <p className="text-xs text-slate-400">
-                  Status:{" "}
+                  <UiText source={"Status:"} />{" "}
                   <span
                     className={
                       unlocked
@@ -96,7 +98,7 @@ export function PendingMatchesStrip() {
                     }
                   >
                     {unlocked
-                      ? "unlocked — Kontaktdaten sichtbar"
+                      ? translateUi("unlocked — Kontaktdaten sichtbar")
                       : iAccepted
                         ? "warten auf Gegenseite"
                         : "pending — deine Bestätigung nötig"}
@@ -110,11 +112,10 @@ export function PendingMatchesStrip() {
                     className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500/15 px-3 py-2 text-xs font-bold text-emerald-200 ring-1 ring-emerald-400/30 hover:bg-emerald-500/20"
                   >
                     <ShieldCheck className="h-3.5 w-3.5" />
-                    Kontakt anzeigen
-                    <ExternalLink className="h-3 w-3" />
+                    <UiText source={"Kontakt anzeigen"} /><ExternalLink className="h-3 w-3" />
                   </a>
                 ) : iAccepted ? (
-                  <span className="text-xs text-slate-500">warten …</span>
+                  <span className="text-xs text-slate-500"><UiText source={"warten …"} /></span>
                 ) : (
                   <Button
                     size="sm"
@@ -136,7 +137,7 @@ export function PendingMatchesStrip() {
                       }
                     }}
                   >
-                    {busyId === m.id ? "…" : "Annehmen"}
+                    {busyId === m.id ? "…" : translateUi("Annehmen")}
                   </Button>
                 )}
               </div>

@@ -1,19 +1,21 @@
+import { translateUi, useUiLanguage } from "@/i18n/ui";
 import { SectorCard } from "./SectorCard";
 
 export function ArchitectCards() {
+  useUiLanguage();
   return (
     <>
       <SectorCard
-        title="Official German HOAI Phase Progress Timeline"
-        subtitle="Leistungsphasen mapping bubbles from LP 1 through LP 9."
+        title={translateUi("Official German HOAI Phase Progress Timeline")}
+        subtitle={translateUi("Leistungsphasen mapping bubbles from LP 1 through LP 9.")}
       />
       <SectorCard
-        title="CAD Blueprint Vector Gallery"
-        subtitle="Upload technical drawings into the three dedicated slots."
+        title={translateUi("CAD Blueprint Vector Gallery")}
+        subtitle={translateUi("Upload technical drawings into the three dedicated slots.")}
       />
       <SectorCard
-        title="Premium Architektenkammer Verified Profile"
-        subtitle="Certified member of the German Chamber of Architects."
+        title={translateUi("Premium Architektenkammer Verified Profile")}
+        subtitle={translateUi("Certified member of the German Chamber of Architects.")}
       />
     </>
   );

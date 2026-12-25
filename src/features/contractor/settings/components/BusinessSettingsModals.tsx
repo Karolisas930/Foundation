@@ -1,3 +1,4 @@
+import { translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * BusinessSettingsModals — thin dispatcher wrapping the individual modal
  * components that live under ./business-settings/. Re-exports the public
@@ -20,6 +21,7 @@ export function BusinessSettingsModals({
   modal: BusinessSettingsModal;
   onChange: (m: BusinessSettingsModal) => void;
 }) {
+  useUiLanguage();
   const close = () => onChange(null);
   return (
     <>
@@ -35,8 +37,8 @@ export function BusinessSettingsModals({
         open={modal === "meister"}
         onOpenChange={(o) => (o ? onChange("meister") : close())}
         storageKey={KEYS.meister}
-        title="Master Craftsman & Chamber Verification"
-        subtitle="Meisterbrief or HWK certificate"
+        title={translateUi("Master Craftsman & Chamber Verification")}
+        subtitle={translateUi("Meisterbrief or HWK certificate")}
         helper="PDF or photo · max 10 MB"
         accept="application/pdf,image/*"
       />
@@ -44,8 +46,8 @@ export function BusinessSettingsModals({
         open={modal === "insurance"}
         onOpenChange={(o) => (o ? onChange("insurance") : close())}
         storageKey={KEYS.insurance}
-        title="Business Liability Insurance Proof"
-        subtitle="Betriebshaftpflicht policy document"
+        title={translateUi("Business Liability Insurance Proof")}
+        subtitle={translateUi("Betriebshaftpflicht policy document")}
         helper="PDF or photo · max 10 MB"
         accept="application/pdf,image/*"
       />
@@ -53,8 +55,8 @@ export function BusinessSettingsModals({
         open={modal === "handwerkskarte"}
         onOpenChange={(o) => (o ? onChange("handwerkskarte") : close())}
         storageKey={KEYS.handwerkskarte}
-        title="Handwerkskarte & Gewerbeanmeldung"
-        subtitle="Trade card and business registration"
+        title={translateUi("Handwerkskarte & Gewerbeanmeldung")}
+        subtitle={translateUi("Trade card and business registration")}
         helper="PDF or photo · max 10 MB"
         accept="application/pdf,image/*"
       />
@@ -62,8 +64,8 @@ export function BusinessSettingsModals({
         open={modal === "freistellung"}
         onOpenChange={(o) => (o ? onChange("freistellung") : close())}
         storageKey={KEYS.freistellung}
-        title="Freistellungsbescheinigung (§ 48b EStG)"
-        subtitle="Tax withholding exemption certificate"
+        title={translateUi("Freistellungsbescheinigung (§ 48b EStG)")}
+        subtitle={translateUi("Tax withholding exemption certificate")}
         helper="PDF · valid certificate from your Finanzamt"
         accept="application/pdf,image/*"
       />

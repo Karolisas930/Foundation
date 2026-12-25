@@ -1,7 +1,9 @@
 import { useTranslation } from "react-i18next";
 import { ChevronDown } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
 
-import { supportedLanguages } from "@/i18n/config";
+import { availableLanguageCodes, selectLanguage, supportedLanguages } from "@/i18n/config";
 import { cn } from "@/lib/utils";
 
 interface LanguageSelectorProps {
@@ -18,7 +20,8 @@ interface LanguageSelectorProps {
  */
 export function LanguageSelector({ className, compact = false }: LanguageSelectorProps) {
   const { t, i18n } = useTranslation();
-  const current = (i18n as any).resolvedLanguage ?? i18n.language ?? "en";
+  const [pending, setPending] = useState(false);
+  const current = i18n.language ?? "en";
 
   const currentLang = supportedLanguages.find((l) => l.code === current) ?? supportedLanguages[0];
   const currentThree =
@@ -48,11 +51,18 @@ export function LanguageSelector({ className, compact = false }: LanguageSelecto
         style={{ color: "transparent", textShadow: "0 0 0 transparent" }}
         aria-label={t("language")}
         value={current}
-        onChange={(e) => {
+        disabled={pending}
+        aria-busy={pending}
+        onChange={async (e) => {
           const nextLang = e.target.value;
-          i18n.changeLanguage(nextLang);
-          document.documentElement.lang = nextLang;
-          document.documentElement.dir = nextLang === "ar" ? "rtl" : "ltr";
+          setPending(true);
+          try {
+            await selectLanguage(nextLang);
+          } catch {
+            toast.error(t("language.loadError", { defaultValue: "Language could not be loaded. Please try again." }));
+          } finally {
+            setPending(false);
+          }
         }}
         className={cn(
           "h-10 appearance-none rounded-full border border-orange/50 bg-white/10 text-sm font-bold tracking-wide text-transparent shadow-sm transition-colors",
@@ -68,8 +78,8 @@ export function LanguageSelector({ className, compact = false }: LanguageSelecto
                 ? "DEU"
                 : lang.code.toUpperCase().slice(0, 3);
           return (
-            <option key={lang.code} value={lang.code} className="text-foreground">
-              {compact ? `${lang.flag} ${threeLetter}` : `${lang.flag} ${lang.label}`}
+            <option key={lang.code} value={lang.code} disabled={!availableLanguageCodes.includes(lang.code)} className="text-foreground">
+              {compact ? `${lang.flag} ${threeLetter}` : `${lang.flag} ${lang.label}`}{availableLanguageCodes.includes(lang.code) ? "" : ` — ${t("language.pending", { defaultValue: "Awaiting translation" })}`}
             </option>
           );
         })}

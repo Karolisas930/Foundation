@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { Loader2, Mail, MoreVertical } from "lucide-react";
 import {
   DropdownMenu,
@@ -20,20 +21,18 @@ export function RecentEntriesList({
   onResendInvoice: (entry: ScanEntry) => void | Promise<void>;
   resendingId: string | null;
 }) {
+  useUiLanguage();
   return (
     <div className="mt-6 border-t border-white/10 pt-4">
       <div className="mb-2 flex items-center justify-between">
         <h4 className="font-display text-sm font-bold uppercase tracking-[0.14em] text-white">
-          Recent Entries
-        </h4>
+          <UiText source={"Recent Entries"} /></h4>
         <span className="text-[10px] uppercase tracking-wider text-slate-500">
-          {entries.length} logged
-        </span>
+          {entries.length} <UiText source={"logged"} /></span>
       </div>
       {entries.length === 0 ? (
         <p className="rounded-lg border border-white/5 bg-white/[0.02] px-3 py-4 text-center text-xs text-slate-500">
-          No entries yet — capture, upload or log a receipt to begin.
-        </p>
+          <UiText source={"No entries yet — capture, upload or log a receipt to begin."} /></p>
       ) : (
         <ul className="space-y-2">
           {entries.map((e) => {
@@ -68,14 +67,14 @@ export function RecentEntriesList({
                 <div className="flex items-center gap-2">
                   <div className="shrink-0 text-right">
                     <p className="text-sm font-semibold text-white">{fmtEUR(e.amount)}</p>
-                    <p className="text-[10px] font-medium text-orange">Reserve {fmtEUR(reserve)}</p>
+                    <p className="text-[10px] font-medium text-orange"><UiText source={"Reserve"} /> {fmtEUR(reserve)}</p>
                   </div>
                   {isInvoice ? (
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <button
                           type="button"
-                          aria-label="Aktionen"
+                          aria-label={translateUi("Aktionen")}
                           disabled={isResending}
                           className="inline-flex size-8 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-slate-300 transition hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange/50 disabled:opacity-50"
                         >
@@ -91,8 +90,7 @@ export function RecentEntriesList({
                         className="w-64 border-white/10 bg-[oklch(0.18_0.02_260/0.95)] p-1 text-white backdrop-blur"
                       >
                         <DropdownMenuLabel className="text-[10px] uppercase tracking-wider text-slate-400">
-                          Rechnungsaktionen
-                        </DropdownMenuLabel>
+                          <UiText source={"Rechnungsaktionen"} /></DropdownMenuLabel>
                         <DropdownMenuSeparator className="bg-white/10" />
                         <DropdownMenuItem
                           onSelect={(ev) => {
@@ -104,8 +102,7 @@ export function RecentEntriesList({
                         >
                           <Mail className="size-4 text-orange" />
                           <span className="text-sm font-medium">
-                            Rechnung per E-Mail senden / erneut senden
-                          </span>
+                            <UiText source={"Rechnung per E-Mail senden / erneut senden"} /></span>
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>

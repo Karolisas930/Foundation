@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { useMemo, useState } from "react";
 import { MapPin, Plus, Route as RouteIcon, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -18,6 +19,7 @@ import { ExtraSection, uid, useLocalState } from "./shared";
 type Stop = { id: string; address: string; window: string; minutes: number; needs: string };
 
 export function RouteOptimizer() {
+  useUiLanguage();
   const [stops, setStops] = useLocalState<Stop[]>("handyman.routeOptimizer.v1", []);
   const [draft, setDraft] = useState<Stop>({
     id: "",
@@ -55,20 +57,20 @@ export function RouteOptimizer() {
     <ExtraSection
       id="pro-route-optimizer"
       icon={RouteIcon}
-      title="Smart Daily Route Optimizer"
-      subtitle="Add today's stops with time windows. We sequence them and pad travel time for traffic, weather and material pickups."
+      title={translateUi("Smart Daily Route Optimizer")}
+      subtitle={translateUi("Add today's stops with time windows. We sequence them and pad travel time for traffic, weather and material pickups.")}
     >
       <div className="grid gap-2 sm:grid-cols-[1.4fr_0.8fr_0.6fr_1fr_auto]">
         <Input
           value={draft.address}
           onChange={(e) => setDraft((d) => ({ ...d, address: e.target.value }))}
-          placeholder="Address or job site"
+          placeholder={translateUi("Address or job site")}
           className="intake-input h-10"
         />
         <Input
           value={draft.window}
           onChange={(e) => setDraft((d) => ({ ...d, window: e.target.value }))}
-          placeholder="Window e.g. 10:00"
+          placeholder={translateUi("Window e.g. 10:00")}
           className="intake-input h-10"
         />
         <Input
@@ -80,7 +82,7 @@ export function RouteOptimizer() {
         <Input
           value={draft.needs}
           onChange={(e) => setDraft((d) => ({ ...d, needs: e.target.value }))}
-          placeholder="Materials / tools needed"
+          placeholder={translateUi("Materials / tools needed")}
           className="intake-input h-10"
         />
         <Button
@@ -93,23 +95,21 @@ export function RouteOptimizer() {
       </div>
       <div className="mt-3 flex items-center gap-3">
         <Label className="text-[11px] uppercase tracking-wider text-slate-400">
-          Today's weather
-        </Label>
+          <UiText source={"Today's weather"} /></Label>
         <Select value={weather} onValueChange={(v) => setWeather(v as typeof weather)}>
           <SelectTrigger className="intake-input h-9 w-44">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="clear">Clear / dry</SelectItem>
-            <SelectItem value="rain">Rain (+10 min)</SelectItem>
-            <SelectItem value="snow">Snow / ice (+20 min)</SelectItem>
+            <SelectItem value="clear"><UiText source={"Clear / dry"} /></SelectItem>
+            <SelectItem value="rain"><UiText source={"Rain (+10 min)"} /></SelectItem>
+            <SelectItem value="snow"><UiText source={"Snow / ice (+20 min)"} /></SelectItem>
           </SelectContent>
         </Select>
       </div>
       {optimized.length === 0 ? (
         <p className="mt-4 rounded-lg border border-white/10 bg-white/[0.03] p-3 text-xs text-slate-400">
-          No stops yet. Add at least two to see an optimized order.
-        </p>
+          <UiText source={"No stops yet. Add at least two to see an optimized order."} /></p>
       ) : (
         <ol className="mt-3 space-y-2">
           {optimized.map((s, i) => (
@@ -123,19 +123,18 @@ export function RouteOptimizer() {
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline justify-between gap-2">
                   <p className="truncate text-sm font-semibold text-white">{s.address}</p>
-                  <span className="text-[11px] text-orange">ETA {s.eta}</span>
+                  <span className="text-[11px] text-orange"><UiText source={"ETA"} /> {s.eta}</span>
                 </div>
                 <p className="text-[11px] text-slate-400">
                   <MapPin className="mr-1 inline size-3" />
                   {s.window ? `Window ${s.window} · ` : ""}
-                  {s.minutes} min on site
-                  {s.needs ? ` · ${s.needs}` : ""}
+                  {s.minutes} <UiText source={"min on site"} />{s.needs ? ` · ${s.needs}` : ""}
                 </p>
               </div>
               <button
                 onClick={() => setStops((arr) => arr.filter((x) => x.id !== s.id))}
                 className="text-slate-400 hover:text-rose-300"
-                aria-label="Remove stop"
+                aria-label={translateUi("Remove stop")}
               >
                 <Trash2 className="size-4" />
               </button>

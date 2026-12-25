@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -19,7 +20,7 @@ import "../styles/light-overrides.css";
 export const Route = createFileRoute("/supabase-setup")({
   head: () => ({
     meta: [
-      { title: "Connect your Supabase project — HANDWERK" },
+      { title: translateUi("Connect your Supabase project — HANDWERK") },
       {
         name: "description",
         content:
@@ -38,6 +39,7 @@ export const Route = createFileRoute("/supabase-setup")({
 });
 
 function SupabaseSetupPage() {
+  useUiLanguage();
   const navigate = useNavigate();
   const existing = loadSupabaseRuntimeConfig();
   const [url, setUrl] = useState(existing?.url ?? "");
@@ -109,8 +111,7 @@ function SupabaseSetupPage() {
           className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-white/[0.08] hover:text-white"
         >
           <ArrowLeft className="size-3.5" />
-          Back home
-        </button>
+          <UiText source={"Back home"} /></button>
 
         <div className="mb-6 flex items-start gap-3">
           <div className="rounded-xl border border-white/10 bg-white/[0.04] p-2">
@@ -118,12 +119,9 @@ function SupabaseSetupPage() {
           </div>
           <div>
             <h1 className="font-display text-2xl font-extrabold text-white">
-              Connect your Supabase project
-            </h1>
+              <UiText source={"Connect your Supabase project"} /></h1>
             <p className="mt-1 text-sm text-slate-300/80">
-              Point this app at your own Supabase instance. Values are stored in this browser only —
-              nothing is baked into the codebase.
-            </p>
+              <UiText source={"Point this app at your own Supabase instance. Values are stored in this browser only — nothing is baked into the codebase."} /></p>
           </div>
         </div>
 
@@ -131,10 +129,8 @@ function SupabaseSetupPage() {
           <p className="flex items-start gap-2">
             <ShieldAlert className="mt-0.5 size-4 shrink-0" />
             <span>
-              Only paste the <strong>publishable</strong> (or legacy anon) key. Never paste a{" "}
-              <code>service_role</code> / <code>sb_secret_</code> key into a browser — it bypasses
-              Row Level Security.
-            </span>
+              <UiText source={"Only paste the"} /><strong><UiText source={"publishable"} /></strong>  <UiText source={"(or legacy anon) key. Never paste a"} />{" "}
+              <code><UiText source={"service_role"} /></code> / <code><UiText source={"sb_secret_"} /></code> <UiText source={"key into a browser — it bypasses Row Level Security."} /></span>
           </p>
         </div>
 
@@ -144,8 +140,7 @@ function SupabaseSetupPage() {
         >
           <div>
             <Label htmlFor="sb-url" className="text-slate-200">
-              Project URL
-            </Label>
+              <UiText source={"Project URL"} /></Label>
             <Input
               id="sb-url"
               type="url"
@@ -157,27 +152,24 @@ function SupabaseSetupPage() {
               className="dark-input intake-input mt-1 border-white/15 bg-white/[0.06] text-white placeholder:text-slate-400"
             />
             <p className="mt-1 text-xs text-slate-400">
-              Supabase dashboard → Project Settings → API → Project URL.
-            </p>
+              <UiText source={"Supabase dashboard → Project Settings → API → Project URL."} /></p>
           </div>
 
           <div>
             <Label htmlFor="sb-key" className="text-slate-200">
-              Publishable (or anon) key
-            </Label>
+              <UiText source={"Publishable (or anon) key"} /></Label>
             <Input
               id="sb-key"
               type="password"
               autoComplete="off"
               spellCheck={false}
-              placeholder="sb_publishable_… or eyJhbGciOi…"
+              placeholder={translateUi("sb_publishable_… or eyJhbGciOi…")}
               value={publishableKey}
               onChange={(e) => setPublishableKey(e.target.value)}
               className="dark-input intake-input mt-1 border-white/15 bg-white/[0.06] text-white placeholder:text-slate-400"
             />
             <p className="mt-1 text-xs text-slate-400">
-              Project Settings → API → publishable / anon key.
-            </p>
+              <UiText source={"Project Settings → API → publishable / anon key."} /></p>
           </div>
 
           <div className="flex flex-col gap-2 sm:flex-row">
@@ -187,7 +179,7 @@ function SupabaseSetupPage() {
               className="h-11 flex-1 bg-orange text-white hover:bg-orange/90"
             >
               <Save className="mr-2 size-4" />
-              {busy ? "Testing…" : "Test & save"}
+              {busy ? translateUi("Testing…") : translateUi("Test & save")}
             </Button>
             {existing ? (
               <Button
@@ -197,19 +189,17 @@ function SupabaseSetupPage() {
                 className="h-11 border-white/15 bg-white/[0.04] text-slate-200 hover:bg-white/[0.08]"
               >
                 <RotateCcw className="mr-2 size-4" />
-                Clear override
-              </Button>
+                <UiText source={"Clear override"} /></Button>
             ) : null}
           </div>
 
           {existing ? (
             <p className="text-xs text-emerald-300/80">
-              Currently connected to <code className="text-emerald-200">{existing.url}</code>
+              <UiText source={"Currently connected to"} /><code className="text-emerald-200">{existing.url}</code>
             </p>
           ) : (
             <p className="text-xs text-slate-400">
-              No runtime override set — the app is using the default build-time configuration.
-            </p>
+              <UiText source={"No runtime override set — the app is using the default build-time configuration."} /></p>
           )}
         </form>
       </section>

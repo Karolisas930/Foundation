@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /** Team & Staff overview backed by permanent, owner-scoped staff records. */
 import { useMemo, useState } from "react";
 import { AlertCircle, Search, Shield, UserPlus, UsersRound } from "lucide-react";
@@ -29,6 +30,7 @@ import { roleLabel } from "./team/TeamPills";
 export { initials, roleLabel, RolePill, StatusPill } from "./team/TeamPills";
 
 export function TeamPage() {
+  useUiLanguage();
   const { members: team, loading, error, refresh } = useTeamMembers();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [inviteOpen, setInviteOpen] = useState(false);
@@ -136,19 +138,16 @@ export function TeamPage() {
             <UsersRound className="h-5 w-5" strokeWidth={1.75} />
           </div>
           <div>
-            <h1 className="text-xl font-semibold text-white">Team & Staff</h1>
+            <h1 className="text-xl font-semibold text-white"><UiText source={"Team & Staff"} /></h1>
             <p className="mt-1 text-sm text-white/60">
-              Manage crew, roles, and permissions. Owners see everything; staff access is scoped by
-              permission group.
-            </p>
+              <UiText source={"Manage crew, roles, and permissions. Owners see everything; staff access is scoped by permission group."} /></p>
           </div>
         </div>
         <Button
           onClick={() => setInviteOpen(true)}
           className="shrink-0 rounded-full bg-orange-500 text-white hover:bg-orange-600"
         >
-          <UserPlus className="mr-1.5 h-4 w-4" /> Invite
-        </Button>
+          <UserPlus className="mr-1.5 h-4 w-4" /> <UiText source={"Invite"} /></Button>
       </div>
 
       <TeamStatsGrid total={stats.total} activeThisMonth={stats.activeThisMonth} pending={stats.pending} />
@@ -156,34 +155,34 @@ export function TeamPage() {
       {error && (
         <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-red-400/30 bg-red-500/10 px-4 py-3 text-sm text-red-100">
           <span className="flex items-center gap-2"><AlertCircle className="h-4 w-4 shrink-0" />{error}</span>
-          <Button size="sm" variant="outline" onClick={() => void refresh()}>Retry</Button>
+          <Button size="sm" variant="outline" onClick={() => void refresh()}><UiText source={"Retry"} /></Button>
         </div>
       )}
 
       <div className="mt-5 flex flex-col gap-2 sm:flex-row">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" />
-          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by name, email, or role…" className="pl-9" />
+          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={translateUi("Search by name, email, or role…")} className="pl-9" />
         </div>
         <Select value={roleFilter} onValueChange={(v) => setRoleFilter(v as typeof roleFilter)}>
-          <SelectTrigger className="sm:w-44"><SelectValue placeholder="All roles" /></SelectTrigger>
+          <SelectTrigger className="sm:w-44"><SelectValue placeholder={translateUi("All roles")} /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All roles</SelectItem>
+            <SelectItem value="all"><UiText source={"All roles"} /></SelectItem>
             {EXTENDED_ROLES.map((role) => <SelectItem key={role.value} value={role.value}>{role.label}</SelectItem>)}
           </SelectContent>
         </Select>
         <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as typeof statusFilter)}>
-          <SelectTrigger className="sm:w-36"><SelectValue placeholder="Status" /></SelectTrigger>
+          <SelectTrigger className="sm:w-36"><SelectValue placeholder={translateUi("Status")} /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All statuses</SelectItem>
-            <SelectItem value="active">Active</SelectItem>
-            <SelectItem value="pending">Pending</SelectItem>
-            <SelectItem value="inactive">Inactive</SelectItem>
+            <SelectItem value="all"><UiText source={"All statuses"} /></SelectItem>
+            <SelectItem value="active"><UiText source={"Active"} /></SelectItem>
+            <SelectItem value="pending"><UiText source={"Pending"} /></SelectItem>
+            <SelectItem value="inactive"><UiText source={"Inactive"} /></SelectItem>
           </SelectContent>
         </Select>
       </div>
 
-      {loading && <p className="mt-4 text-center text-sm text-white/50">Loading your team…</p>}
+      {loading && <p className="mt-4 text-center text-sm text-white/50"><UiText source={"Loading your team…"} /></p>}
       <TeamMembersList
         members={filtered}
         onOpen={(member) => setSelectedId(member.id)}
@@ -196,9 +195,9 @@ export function TeamPage() {
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-400/30 bg-amber-500/[0.06] px-4 py-3 text-sm text-amber-100">
           <div className="flex items-center gap-2">
             <Shield className="h-4 w-4 text-amber-300" />
-            <span>Previewing workspace as {perms.memberName ?? "restricted staff"}.</span>
+            <span><UiText source={"Previewing workspace as"} /> {perms.memberName ?? "restricted staff"}.</span>
           </div>
-          <Button size="sm" variant="outline" onClick={() => setImpersonatedMember(null)}>Return to owner view</Button>
+          <Button size="sm" variant="outline" onClick={() => setImpersonatedMember(null)}><UiText source={"Return to owner view"} /></Button>
         </div>
       )}
 

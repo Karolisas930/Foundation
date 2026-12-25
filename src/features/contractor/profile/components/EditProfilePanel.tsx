@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * EditProfilePanel — the ONE place a user edits their profile.
  *
@@ -105,6 +106,7 @@ function SectionCard({
 }
 
 export function EditProfilePanel(p: EditProfilePanelProps) {
+  useUiLanguage();
   // Fields that don't yet live on the profile prop shape are held locally
   // so the page stays self-contained without touching sibling components.
   const [title, setTitle] = useState("");
@@ -122,16 +124,15 @@ export function EditProfilePanel(p: EditProfilePanelProps) {
           <button
             type="button"
             onClick={p.onPrefillDemo}
-            title="Reset every field to realistic demo data"
+            title={translateUi("Reset every field to realistic demo data")}
             className="inline-flex items-center gap-1.5 rounded-full border border-orange/40 bg-orange/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-orange-glow transition hover:bg-orange/20"
           >
-            <Sparkles className="h-3.5 w-3.5" /> Prefill demo
-          </button>
+            <Sparkles className="h-3.5 w-3.5" /> <UiText source={"Prefill demo"} /></button>
         </div>
       )}
 
       {/* Profile Photo & Banner */}
-      <SectionCard icon={ImagePlus} title="Profile Photo & Banner">
+      <SectionCard icon={ImagePlus} title={translateUi("Profile Photo & Banner")}>
         <div
           style={{ backgroundColor: "#151F32", borderColor: "#2F3336" }}
           className="rounded-xl border p-3"
@@ -140,7 +141,7 @@ export function EditProfilePanel(p: EditProfilePanelProps) {
             {p.cover && (
               <img
                 src={p.cover}
-                alt="Banner preview"
+                alt={translateUi("Banner preview")}
                 className="absolute inset-0 h-full w-full object-cover"
               />
             )}
@@ -150,7 +151,7 @@ export function EditProfilePanel(p: EditProfilePanelProps) {
               className="absolute right-2 top-2 inline-flex items-center gap-1.5 rounded-full bg-white/[0.10] px-3 py-1.5 text-xs font-semibold text-white ring-1 ring-white/15 backdrop-blur transition hover:bg-white/[0.18]"
             >
               <Camera className="size-3.5" />
-              {p.cover ? "Replace banner" : "Upload banner"}
+              {p.cover ? translateUi("Replace banner") : translateUi("Upload banner")}
             </button>
             <input
               ref={bannerInput}
@@ -165,10 +166,10 @@ export function EditProfilePanel(p: EditProfilePanelProps) {
                 type="button"
                 onClick={() => logoInput.current?.click()}
                 className="grid size-16 place-items-center overflow-hidden rounded-full bg-white/[0.08] text-white shadow-lg ring-4 ring-[#151F32] transition hover:bg-white/[0.15]"
-                aria-label="Upload profile photo"
+                aria-label={translateUi("Upload profile photo")}
               >
                 {p.avatar ? (
-                  <img src={p.avatar} alt="Profile preview" className="size-full object-cover" />
+                  <img src={p.avatar} alt={translateUi("Profile preview")} className="size-full object-cover" />
                 ) : (
                   <ImagePlus className="size-5 text-white/70" />
                 )}
@@ -183,40 +184,38 @@ export function EditProfilePanel(p: EditProfilePanelProps) {
             </div>
           </div>
           <p className="mt-8 text-[11px] font-medium text-white/40">
-            Your photo and banner appear on your public profile after saving.
-          </p>
+            <UiText source={"Your photo and banner appear on your public profile after saving."} /></p>
         </div>
       </SectionCard>
 
       {/* Personal & Business */}
-      <SectionCard icon={User} title="Your Name">
+      <SectionCard icon={User} title={translateUi("Your Name")}>
         <div className="grid gap-4 sm:grid-cols-2">
           <ProfileInfoBox
-            label="First Name"
+            label={translateUi("First Name")}
             value={p.firstName}
             onChange={p.setFirstName}
-            placeholder="First name"
+            placeholder={translateUi("First name")}
           />
           <ProfileInfoBox
-            label="Last Name"
+            label={translateUi("Last Name")}
             value={p.lastName}
             onChange={p.setLastName}
-            placeholder="Last name"
+            placeholder={translateUi("Last name")}
           />
         </div>
       </SectionCard>
 
-      <SectionCard icon={Building2} title="Business">
+      <SectionCard icon={Building2} title={translateUi("Business")}>
         <ProfileInfoBox
-          label="Business / Company Name"
+          label={translateUi("Business / Company Name")}
           value={p.businessName}
           onChange={p.setBusinessName}
-          placeholder="e.g. Müller Elektrotechnik GmbH"
+          placeholder={translateUi("e.g. Müller Elektrotechnik GmbH")}
         />
         <div className="space-y-2">
           <label className="block text-[11px] font-bold uppercase tracking-[0.12em] text-white/60">
-            Professional Title
-          </label>
+            <UiText source={"Professional Title"} /></label>
           <div className="relative">
             <BadgeCheck className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-orange/80" />
             <input
@@ -226,7 +225,7 @@ export function EditProfilePanel(p: EditProfilePanelProps) {
                 setTitle(e.target.value);
                 p.setTrade(e.target.value);
               }}
-              placeholder="e.g. Master Electrician"
+              placeholder={translateUi("e.g. Master Electrician")}
               style={{ backgroundColor: "#151F32", borderColor: "#2F3336" }}
               className="block w-full rounded-xl border py-3 pl-9 pr-4 text-base font-medium text-white placeholder:text-white/40 outline-none transition focus:border-orange/60 focus:ring-2 focus:ring-orange/30"
             />
@@ -235,11 +234,10 @@ export function EditProfilePanel(p: EditProfilePanelProps) {
       </SectionCard>
 
       {/* Contact */}
-      <SectionCard icon={Phone} title="Contact">
+      <SectionCard icon={Phone} title={translateUi("Contact")}>
         <div className="space-y-2">
           <label className="block text-[11px] font-bold uppercase tracking-[0.12em] text-white/60">
-            Business Phone Number
-          </label>
+            <UiText source={"Business Phone Number"} /></label>
           <div className="relative">
             <Phone className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-orange/80" />
             <input
@@ -254,8 +252,7 @@ export function EditProfilePanel(p: EditProfilePanelProps) {
         </div>
         <div className="space-y-2">
           <label className="block text-[11px] font-bold uppercase tracking-[0.12em] text-white/60">
-            Public Contact Email
-          </label>
+            <UiText source={"Public Contact Email"} /></label>
           <div className="relative">
             <Mail className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-orange/80" />
             <input
@@ -271,15 +268,15 @@ export function EditProfilePanel(p: EditProfilePanelProps) {
       </SectionCard>
 
       {/* Service Area & Project Preferences */}
-      <SectionCard icon={MapPin} title="Service Area & Project Preferences">
-        <ProfileInfoBox label="City" value={city} onChange={setCity} placeholder="e.g. Berlin" />
+      <SectionCard icon={MapPin} title={translateUi("Service Area & Project Preferences")}>
+        <ProfileInfoBox label={translateUi("City")} value={city} onChange={setCity} placeholder={translateUi("e.g. Berlin")} />
         <RadiusSlider value={p.radiusKm} onChange={p.setRadiusKm} />
 
         {/* Minimum Project Size — mirrors the registration form styling */}
         <div className="space-y-2">
           <div className="flex items-baseline justify-between">
             <label className="text-[11px] font-bold uppercase tracking-[0.12em] text-white/60">
-              Minimum project size —{" "}
+              <UiText source={"Minimum project size —"} />{" "}
               <span className="text-orange-glow">€{p.minProjectSize.toLocaleString("de-DE")}</span>
             </label>
           </div>
@@ -291,33 +288,31 @@ export function EditProfilePanel(p: EditProfilePanelProps) {
             value={p.minProjectSize}
             onChange={(e) => p.setMinProjectSize(Number(e.target.value))}
             className="profile-slider w-full accent-orange"
-            aria-label="Minimum project size in euros"
+            aria-label={translateUi("Minimum project size in euros")}
           />
           <p className="text-[11px] text-white/40">
-            Leads below this budget are routed silently to your Alerts feed.
-          </p>
+            <UiText source={"Leads below this budget are routed silently to your Alerts feed."} /></p>
         </div>
       </SectionCard>
 
       {/* Address */}
-      <SectionCard icon={Home} title="Address">
+      <SectionCard icon={Home} title={translateUi("Address")}>
         <ProfileInfoBox
-          label="Street & Number"
+          label={translateUi("Street & Number")}
           value={street}
           onChange={setStreet}
-          placeholder="e.g. Hauptstraße 12"
+          placeholder={translateUi("e.g. Hauptstraße 12")}
         />
         <div className="grid gap-4 sm:grid-cols-2">
           <ProfileInfoBox
-            label="Postal Code"
+            label={translateUi("Postal Code")}
             value={postal}
             onChange={setPostal}
             placeholder="10115"
           />
           <label className="block">
             <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-400">
-              Country
-            </span>
+              <UiText source={"Country"} /></span>
             <CountrySelect
               id="profile-country"
               value={normalizeCountry(country)}
@@ -329,12 +324,12 @@ export function EditProfilePanel(p: EditProfilePanelProps) {
       </SectionCard>
 
       {/* Language */}
-      <SectionCard icon={LanguagesIcon} title="Language">
+      <SectionCard icon={LanguagesIcon} title={translateUi("Language")}>
         <LanguagesSelector selected={p.languages} onToggle={p.toggleLanguage} />
       </SectionCard>
 
       {/* Short Bio */}
-      <SectionCard icon={FileText} title="Short Bio / Description (optional)">
+      <SectionCard icon={FileText} title={translateUi("Short Bio / Description (optional)")}>
         <BioSection value={p.bio} onChange={p.setBio} />
       </SectionCard>
 

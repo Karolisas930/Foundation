@@ -1,3 +1,4 @@
+import { translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * OverviewPanel — Public-facing profile for homeowners
  * Clean, trustworthy, and designed to help trades win jobs.
@@ -47,6 +48,7 @@ function ContactEditor({
   instagram: string;
   onSave: (c: { phone: string; website: string; instagram: string }) => Promise<void> | void;
 }) {
+  useUiLanguage();
   const { t } = useTranslation();
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -66,7 +68,7 @@ function ContactEditor({
         type="button"
         onClick={open}
         className="flex w-full flex-col gap-2.5 rounded-lg text-left transition hover:bg-white/[0.03]"
-        aria-label="Edit contact details"
+        aria-label={translateUi("Edit contact details")}
       >
         {rows.map(({ Icon, key, label }) => {
           const val = { phone, website, instagram }[key];

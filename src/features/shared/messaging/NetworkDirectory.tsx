@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -146,6 +147,7 @@ function usePros(): { pros: Pro[]; loading: boolean } {
 /* ---------------------------------------------------------- Component ---- */
 
 export function NetworkDirectory() {
+  useUiLanguage();
   const [activeTrade, setActiveTrade] = useState<string>("Alle");
   const [query, setQuery] = useState("");
   const [chatPro, setChatPro] = useState<Pro | null>(null);
@@ -209,10 +211,10 @@ export function NetworkDirectory() {
         </div>
         <div className="min-w-0 flex-1">
           <p className="truncate text-xs font-bold text-slate-100">
-            Smart-Match{CURRENT_PRO.trade ? ` für ${CURRENT_PRO.trade}` : ""}{CURRENT_PRO.city ? ` · ${CURRENT_PRO.city}` : ""}
+            <UiText source={"Smart-Match"} />{CURRENT_PRO.trade ? ` für ${CURRENT_PRO.trade}` : ""}{CURRENT_PRO.city ? ` · ${CURRENT_PRO.city}` : ""}
           </p>
           <p className="truncate text-[11px] text-slate-400">
-            Ergänzende Gewerke zuerst: {complementary.join(" · ") || "—"}
+            <UiText source={"Ergänzende Gewerke zuerst:"} />{complementary.join(" · ") || "—"}
           </p>
         </div>
         <span className="hidden shrink-0 items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-300 ring-1 ring-emerald-400/30 sm:inline-flex">
@@ -226,7 +228,7 @@ export function NetworkDirectory() {
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Firma, Gewerk oder Stadt suchen…"
+          placeholder={translateUi("Firma, Gewerk oder Stadt suchen…")}
           className="flex-1 bg-transparent text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none"
         />
       </div>
@@ -266,8 +268,7 @@ export function NetworkDirectory() {
       {/* Directory feed */}
       {results.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-white/10 bg-slate-900/40 p-8 text-center text-sm text-slate-400">
-          Keine passenden Betriebe gefunden.
-        </div>
+          <UiText source={"Keine passenden Betriebe gefunden."} /></div>
       ) : grouped ? (
         <div className="space-y-5">
           {grouped.map(([trade, list]) => (
@@ -277,12 +278,11 @@ export function NetworkDirectory() {
                   {trade}
                   {complementary.includes(trade) && (
                     <span className="ml-2 rounded-full bg-orange-glow/15 px-2 py-0.5 text-[9px] font-bold text-orange-glow ring-1 ring-orange-glow/30">
-                      EMPFOHLEN
-                    </span>
+                      <UiText source={"EMPFOHLEN"} /></span>
                   )}
                 </h3>
                 <span className="text-[10px] font-medium text-slate-500">
-                  {list.length} {list.length === 1 ? "Betrieb" : "Betriebe"}
+                  {list.length} {list.length === 1 ? translateUi("Betrieb") : translateUi("Betriebe")}
                 </span>
               </div>
               <ul className="space-y-2">
@@ -309,6 +309,7 @@ export function NetworkDirectory() {
 /* --------------------------------------------------------------- Card ---- */
 
 function ProCard({ pro, onMessage }: { pro: Pro; onMessage: () => void }) {
+  useUiLanguage();
   const statusColor =
     pro.online === "online"
       ? "bg-emerald-400"
@@ -349,7 +350,7 @@ function ProCard({ pro, onMessage }: { pro: Pro; onMessage: () => void }) {
         <div className="flex items-center gap-1.5">
           <p className="truncate text-sm font-bold text-slate-50">{pro.company}</p>
           {pro.verified && (
-            <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-sky-400" aria-label="Verifiziert" />
+            <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-sky-400" aria-label={translateUi("Verifiziert")} />
           )}
         </div>
 
@@ -382,7 +383,7 @@ function ProCard({ pro, onMessage }: { pro: Pro; onMessage: () => void }) {
         aria-label={`Nachricht senden an ${pro.company}`}
       >
         <MessageSquarePlus className="h-3.5 w-3.5" />
-        <span className="hidden sm:inline">Nachricht</span>
+        <span className="hidden sm:inline"><UiText source={"Nachricht"} /></span>
       </button>
     </li>
   );
@@ -393,6 +394,7 @@ function ProCard({ pro, onMessage }: { pro: Pro; onMessage: () => void }) {
 type ChatMsg = { id: string; from: "me" | "them"; text: string; time: string };
 
 function B2BChatOverlay({ pro, onClose }: { pro: Pro; onClose: () => void }) {
+  useUiLanguage();
   const [input, setInput] = useState("");
   const [msgs, setMsgs] = useState<ChatMsg[]>([]);
 
@@ -430,14 +432,13 @@ function B2BChatOverlay({ pro, onClose }: { pro: Pro; onClose: () => void }) {
             </div>
             <p className="flex items-center gap-1 text-[11px] text-emerald-300">
               <Lock className="h-3 w-3" />
-              End-zu-End verschlüsselt · B2B
-            </p>
+              <UiText source={"End-zu-End verschlüsselt · B2B"} /></p>
           </div>
           <button
             type="button"
             onClick={onClose}
             className="rounded-full p-2 text-slate-400 transition hover:bg-white/5 hover:text-white"
-            aria-label="Schließen"
+            aria-label={translateUi("Schließen")}
           >
             <X className="h-4 w-4" />
           </button>
@@ -447,9 +448,7 @@ function B2BChatOverlay({ pro, onClose }: { pro: Pro; onClose: () => void }) {
         <div className="mx-4 mt-3 flex items-start gap-2 rounded-xl border border-emerald-400/20 bg-emerald-500/5 p-2.5 text-[11px] text-emerald-200">
           <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           <p>
-            Diese Unterhaltung ist Ende-zu-Ende verschlüsselt. Ideal für Werkzeug-Sharing,
-            Backup-Anfragen oder das Weitergeben lokaler Leads.
-          </p>
+            <UiText source={"Diese Unterhaltung ist Ende-zu-Ende verschlüsselt. Ideal für Werkzeug-Sharing, Backup-Anfragen oder das Weitergeben lokaler Leads."} /></p>
         </div>
 
         {/* Messages */}
@@ -501,7 +500,7 @@ function B2BChatOverlay({ pro, onClose }: { pro: Pro; onClose: () => void }) {
                   ? "bg-gradient-to-br from-orange-glow to-orange-500 text-white shadow-[0_8px_20px_-8px_rgba(255,140,40,0.7)]"
                   : "bg-slate-800 text-slate-500",
               )}
-              aria-label="Senden"
+              aria-label={translateUi("Senden")}
             >
               <Send className="h-4 w-4" />
             </button>

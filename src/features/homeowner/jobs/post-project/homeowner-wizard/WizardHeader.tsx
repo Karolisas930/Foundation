@@ -1,8 +1,10 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { ArrowLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { STEP_LABELS, type StepIndex } from "./constants";
 
 export function WizardHeader({ step, onBack }: { step: StepIndex; onBack: () => void }) {
+  useUiLanguage();
   return (
     <header>
       <div className="flex items-center justify-between">
@@ -12,36 +14,32 @@ export function WizardHeader({ step, onBack }: { step: StepIndex; onBack: () => 
           className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.22em] text-slate-400 hover:text-orange-glow"
         >
           <ArrowLeft className="size-3.5" />
-          {step === 0 ? "Home" : "Back"}
+          {step === 0 ? translateUi("Home") : translateUi("Back")}
         </button>
         <span className="chip-glow inline-flex items-center gap-2 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.22em] text-orange-glow">
-          Step {step + 1} of 3
-        </span>
+          <UiText source={"Step"} />{step + 1} <UiText source={"of 3"} /></span>
       </div>
 
       <h1 className="mt-6 font-display text-3xl font-extrabold leading-tight text-white sm:text-4xl">
         {step === 0 && (
           <>
-            Which trade do you{" "}
+            <UiText source={"Which trade do you"} />{" "}
             <span className="bg-gradient-to-r from-orange to-orange-glow bg-clip-text text-transparent">
-              need?
-            </span>
+              <UiText source={"need?"} /></span>
           </>
         )}
         {step === 1 && (
           <>
-            Where is the{" "}
+            <UiText source={"Where is the"} />{" "}
             <span className="bg-gradient-to-r from-orange to-orange-glow bg-clip-text text-transparent">
-              project?
-            </span>
+              <UiText source={"project?"} /></span>
           </>
         )}
         {step === 2 && (
           <>
-            What's your{" "}
+            <UiText source={"What's your"} />{" "}
             <span className="bg-gradient-to-r from-orange to-orange-glow bg-clip-text text-transparent">
-              budget?
-            </span>
+              <UiText source={"budget?"} /></span>
           </>
         )}
       </h1>
@@ -58,8 +56,9 @@ export function WizardHeader({ step, onBack }: { step: StepIndex; onBack: () => 
 }
 
 function ProgressBar({ step }: { step: StepIndex }) {
+  useUiLanguage();
   return (
-    <ol className="mt-6 grid grid-cols-3 gap-2" aria-label="Wizard progress">
+    <ol className="mt-6 grid grid-cols-3 gap-2" aria-label={translateUi("Wizard progress")}>
       {STEP_LABELS.map((label, i) => {
         const done = i < step;
         const active = i === step;

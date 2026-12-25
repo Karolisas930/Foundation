@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * TradeAccordion — categorised, collapsible card grid used by the Trades
  * step of the HandymanOnboarding flow. Owns its own open-category state
@@ -62,6 +63,7 @@ export function TradeAccordion({
   search,
   onToggle,
 }: TradeAccordionProps) {
+  useUiLanguage();
   const q = search.trim().toLowerCase();
   // Single-open accordion — opening a category collapses the previous one.
   const [openId, setOpenId] = useState<string | null>(() => categories[0]?.id ?? null);
@@ -69,7 +71,7 @@ export function TradeAccordion({
   const groups = useMemo(() => {
     const base = categories.map((c) => ({ ...c }));
     if (customTrades.length > 0) {
-      base.push({ id: "cat-custom", label: "Your custom trades", trades: [...customTrades] });
+      base.push({ id: "cat-custom", label: translateUi("Your custom trades"), trades: [...customTrades] });
     }
     if (!q) return base;
     return base
@@ -91,8 +93,7 @@ export function TradeAccordion({
   if (groups.length === 0) {
     return (
       <p className="rounded-xl border border-slate-800 bg-[#0f172a]/70 px-4 py-6 text-center text-xs text-slate-400">
-        No trades match your search. Press the “Add” button above to create a custom trade.
-      </p>
+        <UiText source={"No trades match your search. Press the “Add” button above to create a custom trade."} /></p>
     );
   }
 
@@ -116,8 +117,7 @@ export function TradeAccordion({
                 <CatIcon className="size-4 shrink-0 text-orange-glow" />
                 <span className="truncate text-sm font-semibold text-white">{cat.label}</span>
                 <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  {cat.trades.length} trades
-                </span>
+                  {cat.trades.length} <UiText source={"trades"} /></span>
               </span>
               <ChevronDown
                 className={cn(

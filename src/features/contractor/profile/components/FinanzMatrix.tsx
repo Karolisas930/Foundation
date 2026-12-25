@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * FinanzMatrix — Financial & Tax Tools for Tradespeople
  * Sub-components live under ./finanz-matrix/.
@@ -45,6 +46,7 @@ import {
 import { ScanReceiptDrawer } from "./finanz-matrix/ScanReceiptDrawer";
 
 export default function FinanzMatrix() {
+  useUiLanguage();
   const [datevLive, setDatevLive] = useState(true);
   const [scannerOpen, setScannerOpen] = useState(false);
   const [voiceListening, setVoiceListening] = useState(false);
@@ -334,20 +336,19 @@ export default function FinanzMatrix() {
       <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-6">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <h3 className="font-display text-lg font-bold text-white">Finanz & Tax Tools</h3>
-            <p className="text-slate-400 text-sm">Keep your books clean for tax time.</p>
+            <h3 className="font-display text-lg font-bold text-white"><UiText source={"Finanz & Tax Tools"} /></h3>
+            <p className="text-slate-400 text-sm"><UiText source={"Keep your books clean for tax time."} /></p>
           </div>
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button size="sm" className="btn-glow shrink-0">
                 <Sparkles className="mr-2 size-4" />
-                Quick Action
-                <ChevronDown className="ml-2 size-4" />
+                <UiText source={"Quick Action"} /><ChevronDown className="ml-2 size-4" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-80 p-2">
-              <DropdownMenuLabel className="text-sm">Log something new</DropdownMenuLabel>
+              <DropdownMenuLabel className="text-sm"><UiText source={"Log something new"} /></DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 onSelect={(e) => {
@@ -358,10 +359,9 @@ export default function FinanzMatrix() {
               >
                 <Camera className="mr-3 size-5 text-orange" />
                 <div className="flex flex-col">
-                  <span className="font-semibold text-sm">Scan Expense Receipt</span>
+                  <span className="font-semibold text-sm"><UiText source={"Scan Expense Receipt"} /></span>
                   <span className="text-xs text-muted-foreground">
-                    Camera + auto-extract vendor & VAT
-                  </span>
+                    <UiText source={"Camera + auto-extract vendor & VAT"} /></span>
                 </div>
               </DropdownMenuItem>
               <DropdownMenuItem
@@ -374,10 +374,9 @@ export default function FinanzMatrix() {
               >
                 <Upload className="mr-3 size-5 text-orange" />
                 <div className="flex flex-col">
-                  <span className="font-semibold text-sm">Upload PDF / Image</span>
+                  <span className="font-semibold text-sm"><UiText source={"Upload PDF / Image"} /></span>
                   <span className="text-xs text-muted-foreground">
-                    Import from files or gallery
-                  </span>
+                    <UiText source={"Import from files or gallery"} /></span>
                 </div>
               </DropdownMenuItem>
               <DropdownMenuItem
@@ -393,9 +392,9 @@ export default function FinanzMatrix() {
                 />
                 <div className="flex flex-col">
                   <span className="font-semibold text-sm">
-                    {voiceListening ? "Listening…" : "Voice Log Expense"}
+                    {voiceListening ? translateUi("Listening…") : translateUi("Voice Log Expense")}
                   </span>
-                  <span className="text-xs text-muted-foreground">Speak amount and vendor</span>
+                  <span className="text-xs text-muted-foreground"><UiText source={"Speak amount and vendor"} /></span>
                 </div>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
@@ -409,10 +408,9 @@ export default function FinanzMatrix() {
               >
                 <Mail className="mr-3 size-5 text-orange" />
                 <div className="flex flex-col">
-                  <span className="font-semibold text-sm">Rechnung an Privatkunden senden</span>
+                  <span className="font-semibold text-sm"><UiText source={"Rechnung an Privatkunden senden"} /></span>
                   <span className="text-xs text-muted-foreground">
-                    § 35a EStG · Arbeit/Material getrennt · 30% Rücklage
-                  </span>
+                    <UiText source={"§ 35a EStG · Arbeit/Material getrennt · 30% Rücklage"} /></span>
                 </div>
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -424,16 +422,16 @@ export default function FinanzMatrix() {
         <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
           <div className="flex items-center gap-2 mb-3">
             <Truck className="size-5 text-orange" />
-            <span className="font-semibold">Mileage</span>
+            <span className="font-semibold"><UiText source={"Mileage"} /></span>
           </div>
-          <p className="text-3xl font-display font-bold text-white">4.820 km</p>
-          <p className="text-xs text-emerald-400">€1.446 tax deductible</p>
+          <p className="text-3xl font-display font-bold text-white"><UiText source={"4.820 km"} /></p>
+          <p className="text-xs text-emerald-400"><UiText source={"€1.446 tax deductible"} /></p>
         </div>
 
         <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5 transition-shadow duration-500">
           <div className="flex items-center gap-2 mb-3">
             <Receipt className="size-5 text-orange" />
-            <span className="font-semibold">Receipts</span>
+            <span className="font-semibold"><UiText source={"Receipts"} /></span>
           </div>
           <p
             key={`r-${flashKey}`}
@@ -441,13 +439,13 @@ export default function FinanzMatrix() {
           >
             {fmtEUR(receiptsTotal)}
           </p>
-          <p className="text-xs text-emerald-400">{receiptCount} receipts • 19% VAT recoverable</p>
+          <p className="text-xs text-emerald-400">{receiptCount}  <UiText source={"receipts • 19% VAT recoverable"} /></p>
         </div>
 
         <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.06] to-white/[0.02] p-5 transition-shadow duration-500">
           <div className="flex items-center gap-2 mb-3">
             <ShieldCheck className="size-5 text-orange" />
-            <span className="font-semibold">Finanzamt Reserve</span>
+            <span className="font-semibold"><UiText source={"Finanzamt Reserve"} /></span>
           </div>
           <p
             key={`f-${flashKey}`}
@@ -457,27 +455,25 @@ export default function FinanzMatrix() {
           </p>
           <div className="mt-3">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-red-500/15 px-2.5 py-1 text-[11px] font-medium text-red-300 ring-1 ring-inset ring-red-500/25">
-              ⚠️ Recommended tax safety buffer for Q2
-            </span>
+              <UiText source={"⚠️ Recommended tax safety buffer for Q2"} /></span>
           </div>
         </div>
       </div>
 
       <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-6">
-        <h4 className="font-semibold text-white mb-4">Export for Accountant</h4>
+        <h4 className="font-semibold text-white mb-4"><UiText source={"Export for Accountant"} /></h4>
 
         <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-emerald-500/20 bg-emerald-500/[0.08] px-4 py-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <Lock className="size-4 shrink-0 text-emerald-400" />
             <p className="text-xs sm:text-sm text-slate-200 leading-snug">
-              <span className="font-semibold text-emerald-300">Linked to DATEV Enterprise.</span>{" "}
+              <span className="font-semibold text-emerald-300"><UiText source={"Linked to DATEV Enterprise."} /></span>{" "}
               <span className="text-slate-300">
-                Your accountant has real-time access to these logs.
-              </span>
+                <UiText source={"Your accountant has real-time access to these logs."} /></span>
             </p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            <span className="text-[10px] uppercase tracking-wide text-emerald-300/80">Live</span>
+            <span className="text-[10px] uppercase tracking-wide text-emerald-300/80"><UiText source={"Live"} /></span>
             <Switch checked={datevLive} onCheckedChange={setDatevLive} />
           </div>
         </div>
@@ -488,27 +484,23 @@ export default function FinanzMatrix() {
             className="w-full justify-start"
             variant="outline"
           >
-            <FileText className="mr-3 size-5" /> Export Fahrtenbuch (CSV)
-          </Button>
+            <FileText className="mr-3 size-5" /> <UiText source={"Export Fahrtenbuch (CSV)"} /></Button>
           <Button
             onClick={() => handleExport("Receipts Package")}
             className="w-full justify-start"
             variant="outline"
           >
-            <Receipt className="mr-3 size-5" /> Download All Receipts (ZIP)
-          </Button>
+            <Receipt className="mr-3 size-5" /> <UiText source={"Download All Receipts (ZIP)"} /></Button>
           <Button
             onClick={() => handleExport("Full Tax Package")}
             className="w-full justify-start btn-glow"
           >
-            <Download className="mr-3 size-5" /> Full Accountant Export (DATEV ready)
-          </Button>
+            <Download className="mr-3 size-5" /> <UiText source={"Full Accountant Export (DATEV ready)"} /></Button>
         </div>
       </div>
 
       <div className="text-center text-xs text-slate-500">
-        Connect your bank or email for automatic imports (coming soon)
-      </div>
+        <UiText source={"Connect your bank or email for automatic imports (coming soon)"} /></div>
 
       <ScanReceiptDrawer
         open={scannerOpen}

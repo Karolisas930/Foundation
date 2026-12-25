@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * ProposalsPanel — the "Incoming speed quotations & proposals" panel.
  * Renders every bid on the selected project with breakdown, match badge,
@@ -29,6 +30,7 @@ export function ProposalsPanel({
   onDecline?: (bid: EcosystemProposal) => void;
   onOpenProfile: (bid: EcosystemProposal) => void;
 }) {
+  useUiLanguage();
   const isAccepted = project.status === "awarded";
 
   return (
@@ -37,21 +39,18 @@ export function ProposalsPanel({
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-orange/90">
-            Incoming
-          </p>
+            <UiText source={"Incoming"} /></p>
           <h3 className="mt-2 font-display text-2xl font-extrabold text-white">
-            Speed quotations &amp; proposals
-          </h3>
+            <UiText source={"Speed quotations &amp; proposals"} /></h3>
           <p className="mt-1 text-sm text-slate-400">
             {isAccepted
-              ? "This project is awarded — other bids are archived."
-              : "Bids streaming in from matched B2B contractors."}
+              ? translateUi("This project is awarded — other bids are archived.")
+              : translateUi("Bids streaming in from matched B2B contractors.")}
           </p>
         </div>
         {!isAccepted && proposals.length > 0 && (
           <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-orange/40 bg-orange/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-orange-glow">
-            <span className="live-dot" /> Live
-          </span>
+            <span className="live-dot" /> <UiText source={"Live"} /></span>
         )}
       </div>
 
@@ -65,8 +64,7 @@ export function ProposalsPanel({
         {proposals.length === 0 ? (
           <div className="rounded-xl border border-dashed border-white/10 bg-white/[0.02] p-6 text-center text-sm text-slate-400">
             <Handshake className="mx-auto mb-2 size-5 text-orange/80" />
-            Bids will appear here as soon as matched tradespeople respond.
-          </div>
+            <UiText source={"Bids will appear here as soon as matched tradespeople respond."} /></div>
         ) : (
           proposals.map((bid, idx) => {
             const total = bid.labor + bid.materials + bid.travel;
@@ -116,7 +114,7 @@ export function ProposalsPanel({
                               </>
                             )}
                             <span className="text-slate-600">·</span>
-                            <span className="text-orange/80">Profil ansehen →</span>
+                            <span className="text-orange/80"><UiText source={"Profil ansehen →"} /></span>
                           </div>
                         </div>
                       </Link>
@@ -160,16 +158,15 @@ export function ProposalsPanel({
                 </div>
 
                 <div className="mt-4 grid grid-cols-3 gap-2">
-                  <Breakdown label="Labor" value={bid.labor} />
-                  <Breakdown label="Materials" value={bid.materials} />
-                  <Breakdown label="Travel" value={bid.travel} />
+                  <Breakdown label={translateUi("Labor")} value={bid.labor} />
+                  <Breakdown label={translateUi("Materials")} value={bid.materials} />
+                  <Breakdown label={translateUi("Travel")} value={bid.travel} />
                 </div>
 
                 <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                   <div>
                     <div className="text-[10px] font-bold uppercase tracking-[0.22em] text-slate-500">
-                      Total proposal
-                    </div>
+                      <UiText source={"Total proposal"} /></div>
                     <div className="font-display text-2xl font-extrabold text-white">
                       €{total.toLocaleString("de-DE")}
                     </div>
@@ -180,8 +177,7 @@ export function ProposalsPanel({
                       onClick={() => onChat(bid)}
                       className="h-10 gap-1.5 rounded-full border-white/15 bg-transparent text-slate-100 hover:bg-white/10 hover:text-white"
                     >
-                      <MessageSquare className="size-4" /> Chat
-                    </Button>
+                      <MessageSquare className="size-4" /> <UiText source={"Chat"} /></Button>
                     {!isAccepted && onDecline && (
                       <Button
                         variant="ghost"
@@ -189,8 +185,7 @@ export function ProposalsPanel({
                         disabled={busyBidId === bid.id}
                         className="h-10 gap-1.5 rounded-full text-slate-300 hover:bg-white/10 hover:text-white"
                       >
-                        <XCircle className="size-4" /> Decline
-                      </Button>
+                        <XCircle className="size-4" /> <UiText source={"Decline"} /></Button>
                     )}
                     <Button
                       onClick={() => onAccept(bid)}
@@ -198,7 +193,7 @@ export function ProposalsPanel({
                       className="h-10 gap-1.5 rounded-full bg-orange text-white hover:bg-orange/90 disabled:opacity-50"
                     >
                       <Handshake className="size-4" />
-                      {isAccepted ? "Accepted" : busyBidId === bid.id ? "Working…" : "Accept bid"}
+                      {isAccepted ? translateUi("Accepted") : busyBidId === bid.id ? "Working…" : "Accept bid"}
                     </Button>
                   </div>
                 </div>

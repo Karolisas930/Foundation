@@ -1,3 +1,4 @@
+import { UiText, useUiLanguage } from "@/i18n/ui";
 /**
  * ResendConfirmationForm — shared "send me that email again" control.
  *
@@ -30,6 +31,7 @@ export function ResendConfirmationForm({
   /** Renders inline without its own heading. */
   compact?: boolean;
 }) {
+  useUiLanguage();
   const [email, setEmail] = useState(defaultEmail);
   const [sending, setSending] = useState(false);
   const [cooldown, setCooldown] = useState(0);
@@ -83,8 +85,7 @@ export function ResendConfirmationForm({
       {!defaultEmail && (
         <div className="space-y-2 text-left">
           <Label htmlFor="resend-email" className="text-xs text-slate-300">
-            Your email address
-          </Label>
+            <UiText source={"Your email address"} /></Label>
           <Input
             id="resend-email"
             type="email"
@@ -100,8 +101,7 @@ export function ResendConfirmationForm({
         {label}
       </Button>
       <p className="text-center text-[11px] leading-4 text-slate-400">
-        Links expire after a while. Didn't get it? Check your spam folder first.
-      </p>
+        <UiText source={"Links expire after a while. Didn't get it? Check your spam folder first."} /></p>
     </form>
   );
 }

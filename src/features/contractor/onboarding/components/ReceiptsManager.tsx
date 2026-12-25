@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * ReceiptsManager — Built for real tradespeople.
  * Fast receipt snapping, voice-friendly material log, team sharing.
@@ -55,6 +56,7 @@ export function ReceiptsManager({
   teamMembers,
   memberById,
 }: ReceiptsManagerProps) {
+  useUiLanguage();
   const receiptInputRef = useRef<HTMLInputElement>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<{
     type: "receipt" | "material";
@@ -80,13 +82,12 @@ export function ReceiptsManager({
             <Receipt className="size-5" />
           </div>
           <div className="min-w-0 flex-1">
-            <h3 className="font-display text-lg font-bold text-white">Receipts & Materials</h3>
-            <p className="text-xs text-slate-400">Snap receipts. Log materials. Share with team.</p>
+            <h3 className="font-display text-lg font-bold text-white"><UiText source={"Receipts & Materials"} /></h3>
+            <p className="text-xs text-slate-400"><UiText source={"Snap receipts. Log materials. Share with team."} /></p>
 
             <div className="mt-4 flex gap-2">
               <Button onClick={() => receiptInputRef.current?.click()} className="flex-1 btn-glow">
-                <Upload className="mr-2 size-4" /> Upload Receipt
-              </Button>
+                <Upload className="mr-2 size-4" /> <UiText source={"Upload Receipt"} /></Button>
               <Button
                 onClick={() => {
                   /* future voice receipt */
@@ -94,8 +95,7 @@ export function ReceiptsManager({
                 variant="outline"
                 className="flex-1"
               >
-                <Mic className="mr-2 size-4" /> Voice Log
-              </Button>
+                <Mic className="mr-2 size-4" /> <UiText source={"Voice Log"} /></Button>
             </div>
 
             <input
@@ -136,14 +136,13 @@ export function ReceiptsManager({
             {/* Material Log */}
             <div className="mt-8 pt-6 border-t border-white/10">
               <h4 className="font-display text-sm font-bold uppercase tracking-wider text-white flex items-center gap-2">
-                <Package className="size-4" /> Materials
-              </h4>
+                <Package className="size-4" /> <UiText source={"Materials"} /></h4>
 
               <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <Input
                   id="material-item"
                   name="material-item"
-                  placeholder="Item (e.g. Tiles)"
+                  placeholder={translateUi("Item (e.g. Tiles)")}
                   value={materialDraft.item}
                   onChange={(e) => setMaterialDraft((d) => ({ ...d, item: e.target.value }))}
                 />
@@ -151,7 +150,7 @@ export function ReceiptsManager({
                   id="material-cost"
                   name="material-cost"
                   type="number"
-                  placeholder="Cost €"
+                  placeholder={translateUi("Cost €")}
                   value={materialDraft.cost || ""}
                   onChange={(e) =>
                     setMaterialDraft((d) => ({ ...d, cost: Number(e.target.value) || 0 }))
@@ -160,8 +159,7 @@ export function ReceiptsManager({
               </div>
 
               <Button onClick={onAddMaterial} className="mt-3 w-full btn-glow">
-                <Plus className="mr-2 size-4" /> Log Material
-              </Button>
+                <Plus className="mr-2 size-4" /> <UiText source={"Log Material"} /></Button>
             </div>
           </div>
         </div>
@@ -171,11 +169,11 @@ export function ReceiptsManager({
       <AlertDialog open={!!deleteConfirm} onOpenChange={() => setDeleteConfirm(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete this?</AlertDialogTitle>
-            <AlertDialogDescription>This cannot be undone.</AlertDialogDescription>
+            <AlertDialogTitle><UiText source={"Delete this?"} /></AlertDialogTitle>
+            <AlertDialogDescription><UiText source={"This cannot be undone."} /></AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel><UiText source={"Cancel"} /></AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
                 if (deleteConfirm) {
@@ -186,8 +184,7 @@ export function ReceiptsManager({
               }}
               className="bg-red-600"
             >
-              Delete
-            </AlertDialogAction>
+              <UiText source={"Delete"} /></AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

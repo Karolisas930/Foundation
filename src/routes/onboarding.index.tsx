@@ -1,3 +1,4 @@
+import { translateUi } from "@/i18n/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import { OnboardingChooser } from "./-onboarding-chooser";
 import "../styles/light-overrides.css";
@@ -5,7 +6,7 @@ import "../styles/light-overrides.css";
 export const Route = createFileRoute("/onboarding/")({
   head: () => ({
     meta: [
-      { title: "Get started — HANDWERK" },
+      { title: translateUi("Get started — HANDWERK") },
       {
         name: "description",
         content:

@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { lazy, Suspense } from "react";
 import { FileText, Hammer } from "lucide-react";
 
@@ -41,6 +42,7 @@ export interface ProjectStepProps {
 }
 
 export function ProjectStep(props: ProjectStepProps) {
+  useUiLanguage();
   const {
     projectTitle,
     setProjectTitle,
@@ -66,7 +68,7 @@ export function ProjectStep(props: ProjectStepProps) {
 
   return (
     <>
-      <Suspense fallback={<LazyCardFallback label="voice intake" />}>
+      <Suspense fallback={<LazyCardFallback label={translateUi("voice intake")} />}>
         <QuickVoiceCard
           onAudioCaptured={(blob) => {
             setAudioUrl((prev) => {
@@ -98,15 +100,15 @@ export function ProjectStep(props: ProjectStepProps) {
         tone={1}
         id="card_project_title"
         icon={<FileText className="size-4" />}
-        title="Project title"
+        title={translateUi("Project title")}
       >
-        <Field id="projectTitle" label="What needs doing?" required>
+        <Field id="projectTitle" label={translateUi("What needs doing?")} required>
           <Input
             id="projectTitle"
             value={projectTitle}
             onChange={(e) => setProjectTitle(e.target.value)}
             maxLength={120}
-            placeholder="Replace garden wall & pour new foundation"
+            placeholder={translateUi("Replace garden wall & pour new foundation")}
             className="intake-input"
           />
         </Field>
@@ -116,8 +118,8 @@ export function ProjectStep(props: ProjectStepProps) {
         tone={2}
         id="card_trade_grid"
         icon={<Hammer className="size-4" />}
-        title="Which trade do you need?"
-        subtitle="Tap the closest match — you can refine details next."
+        title={translateUi("Which trade do you need?")}
+        subtitle={translateUi("Tap the closest match — you can refine details next.")}
       >
         <TradeAccordion
           categories={TRADE_CATEGORIES as unknown as { id: string; label: string; trades: string[] }[]}
@@ -133,7 +135,7 @@ export function ProjectStep(props: ProjectStepProps) {
         {trade && (
           <div className="mt-5 rounded-lg border border-slate-800 bg-[#0f172a]/60 p-4">
             <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.18em] text-orange-glow">
-              Selected: <span className="text-white">{trade}</span>
+              <UiText source={"Selected:"} /><span className="text-white">{trade}</span>
             </p>
             <TradeDetailsFields trade={trade} details={tradeDetails} update={updateTradeDetails} />
           </div>

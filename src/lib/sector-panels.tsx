@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * Sector-panel wrappers used by the Chameleon dashboard.
  * Each panel renders the requested sector's surface as a full page.
@@ -47,15 +48,15 @@ function SectorShell({
 
 // Default exports of the lazy chunks
 export function BuildPanel(_: { sector: SectorId }) {
+  useUiLanguage();
   return (
     <SectorShell
       eyebrow="Build · Control center"
-      title="Build control"
-      subtitle="Cross-sector operations overview — full control panel coming online."
+      title={translateUi("Build control")}
+      subtitle={translateUi("Cross-sector operations overview — full control panel coming online.")}
     >
       <p className="text-sm text-slate-600">
-        The Build control surface hasn't been wired into this workspace yet.
-      </p>
+        <UiText source={"The Build control surface hasn't been wired into this workspace yet."} /></p>
     </SectorShell>
   );
 }
@@ -67,55 +68,60 @@ export function HomeownerPanel(_: { sector: SectorId }) {
   return <HomeownerDashboard />;
 }
 export function BusinessPanel(_: { sector: SectorId }) {
+  useUiLanguage();
   return (
     <SectorShell
       eyebrow="Business · Corporate"
-      title="Business cockpit"
-      subtitle="Crew allocation, expense capture, and onboarding for your field teams."
+      title={translateUi("Business cockpit")}
+      subtitle={translateUi("Crew allocation, expense capture, and onboarding for your field teams.")}
     >
       <BusinessCards />
     </SectorShell>
   );
 }
 export function ArchitectPanel(_: { sector: SectorId }) {
+  useUiLanguage();
   return (
     <SectorShell
       eyebrow="Architect · Planning office"
-      title="Architecture & Building Control"
-      subtitle="HOAI phase timeline, CAD blueprint gallery, and chamber verification."
+      title={translateUi("Architecture & Building Control")}
+      subtitle={translateUi("HOAI phase timeline, CAD blueprint gallery, and chamber verification.")}
     >
       <ArchitectCards />
     </SectorShell>
   );
 }
 export function SecurityPanel(_: { sector: SectorId }) {
+  useUiLanguage();
   return (
     <SectorShell
       eyebrow="Security · Site operations"
-      title="Security operations"
-      subtitle="§ 34a certified shifts, guard rosters, live CCTV monitoring."
+      title={translateUi("Security operations")}
+      subtitle={translateUi("§ 34a certified shifts, guard rosters, live CCTV monitoring.")}
     >
       <SecurityCards />
     </SectorShell>
   );
 }
 export function LogisticsPanel(_: { sector: SectorId }) {
+  useUiLanguage();
   return (
     <SectorShell
       eyebrow="Logistics · Fleet"
-      title="Heavy haul & dispatch"
-      subtitle="Güterkraftverkehr compliance, machinery fleet, on-site dispatch log."
+      title={translateUi("Heavy haul & dispatch")}
+      subtitle={translateUi("Güterkraftverkehr compliance, machinery fleet, on-site dispatch log.")}
     >
       <LogisticsCards />
     </SectorShell>
   );
 }
 export function DisposalPanel(_: { sector: SectorId }) {
+  useUiLanguage();
   return (
     <SectorShell
       eyebrow="Disposal · Entsorgung"
-      title="Waste & containers"
-      subtitle="Environmental compliance, container fleet, electronic waste manifests."
+      title={translateUi("Waste & containers")}
+      subtitle={translateUi("Environmental compliance, container fleet, electronic waste manifests.")}
     >
       <DisposalCards />
     </SectorShell>

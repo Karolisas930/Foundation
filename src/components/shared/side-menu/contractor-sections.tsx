@@ -1,3 +1,4 @@
+import { translateUi } from "@/i18n/ui";
 import type { useNavigate } from "@tanstack/react-router";
 import {
   AlertTriangle,
@@ -68,42 +69,42 @@ export function getContractorSections(
 
   return [
     {
-      heading: "Dashboard",
+      heading: translateUi("Dashboard"),
       collapsible: true,
       defaultOpen: false,
       items: [
-        { key: "overview", label: "Overview", icon: LayoutDashboard, route: "home" },
+        { key: "overview", label: translateUi("Overview"), icon: LayoutDashboard, route: "home" },
         {
           key: "radar",
-          label: "Job Radar",
+          label: translateUi("Job Radar"),
           icon: Radar,
           action: () => {
             setOpen(false);
             setJobRadarOpen(true);
           },
         },
-        { key: "calendar", label: "Calendar", icon: CalendarIcon, route: "calendar" },
-        { key: "notifications", label: "Notifications", icon: Bell, route: "notifications" },
+        { key: "calendar", label: translateUi("Calendar"), icon: CalendarIcon, route: "calendar" },
+        { key: "notifications", label: translateUi("Notifications"), icon: Bell, route: "notifications" },
       ],
     },
     {
-      heading: "Jobs",
+      heading: translateUi("Jobs"),
       collapsible: true,
       defaultOpen: false,
       items: [
         {
           key: "post-help",
-          label: "Post Help Request",
+          label: translateUi("Post Help Request"),
           icon: Handshake,
           action: () => {
             setOpen(false);
             setHelpRequestOpen(true);
           },
-          hint: "Ask nearby trades",
+          hint: translateUi("Ask nearby trades"),
         },
         {
           key: "active-jobs",
-          label: "Active Jobs",
+          label: translateUi("Active Jobs"),
           icon: Briefcase,
           action: () => {
             setOpen(false);
@@ -112,7 +113,7 @@ export function getContractorSections(
         },
         {
           key: "quotes",
-          label: "Quotes",
+          label: translateUi("Quotes"),
           icon: FileText,
           action: () => {
             setOpen(false);
@@ -121,7 +122,7 @@ export function getContractorSections(
         },
         {
           key: "voice",
-          label: "Voice to Invoice",
+          label: translateUi("Voice to Invoice"),
           icon: Mic,
           action: () => {
             setOpen(false);
@@ -130,25 +131,25 @@ export function getContractorSections(
         },
         {
           key: "site-diary",
-          label: "Site Diary",
+          label: translateUi("Site Diary"),
           icon: BookOpen,
           action: () => {
             setOpen(false);
             setSiteDiaryOpen(true);
           },
-          hint: "Photos · Voice · Receipts",
+          hint: translateUi("Photos · Voice · Receipts"),
         },
         {
           key: "subs",
-          label: "Subcontractor Matcher",
+          label: translateUi("Subcontractor Matcher"),
           icon: Handshake,
           action: () => soon("Subcontractor & Helper Matcher"),
-          hint: "Coming soon",
+          hint: translateUi("Coming soon"),
         },
       ],
     },
     {
-      heading: "Trade Tools",
+      heading: translateUi("Trade Tools"),
       collapsible: true,
       defaultOpen: false,
       items: TRADE_SPECIALTY_IDS.map((id) => {
@@ -168,13 +169,13 @@ export function getContractorSections(
       }),
     },
     {
-      heading: "Finance",
+      heading: translateUi("Finance"),
       collapsible: true,
       defaultOpen: false,
       items: [
         {
           key: "km",
-          label: "KM Tracker",
+          label: translateUi("KM Tracker"),
           icon: Gauge,
           action: () => {
             setOpen(false);
@@ -183,7 +184,7 @@ export function getContractorSections(
         },
         {
           key: "invoices",
-          label: "Invoices",
+          label: translateUi("Invoices"),
           icon: FileText,
           action: () => {
             setOpen(false);
@@ -192,7 +193,7 @@ export function getContractorSections(
         },
         {
           key: "receipts",
-          label: "Receipts",
+          label: translateUi("Receipts"),
           icon: Receipt,
           action: () => {
             setOpen(false);
@@ -201,7 +202,7 @@ export function getContractorSections(
         },
         {
           key: "tax-tools",
-          label: "Tax Tools",
+          label: translateUi("Tax Tools"),
           icon: Scale,
           action: () => {
             setOpen(false);
@@ -210,7 +211,7 @@ export function getContractorSections(
         },
         {
           key: "bank-details",
-          label: "Bank Details",
+          label: translateUi("Bank Details"),
           icon: Landmark,
           action: () => {
             setOpen(false);
@@ -221,43 +222,43 @@ export function getContractorSections(
       ],
     },
     {
-      heading: "Business",
+      heading: translateUi("Business"),
       collapsible: true,
       defaultOpen: false,
       items: [
-        { key: "team-staff", label: "Team & Staff", icon: UsersRound, route: "team" },
-        { key: "staff-hours", label: "Staff Hours", icon: Clock, route: "staff-hours" },
+        { key: "team-staff", label: translateUi("Team & Staff"), icon: UsersRound, route: "team" },
+        { key: "staff-hours", label: translateUi("Staff Hours"), icon: Clock, route: "staff-hours" },
         {
           key: "staff-locations",
-          label: "Staff Locations",
+          label: translateUi("Staff Locations"),
           icon: MapPin,
           route: "team-locations",
-          hint: "Consent-based",
+          hint: translateUi("Consent-based"),
         },
         {
           key: "customers",
-          label: "Customers (CRM)",
+          label: translateUi("Customers (CRM)"),
           icon: UsersRound,
           action: () => soon("Customers (CRM)"),
-          hint: "Coming soon",
+          hint: translateUi("Coming soon"),
         },
         {
           key: "documents",
-          label: "Documents",
+          label: translateUi("Documents"),
           icon: FolderOpen,
           action: () => soon("Documents"),
-          hint: "Coming soon",
+          hint: translateUi("Coming soon"),
         },
         {
           key: "equipment",
-          label: "Equipment Register",
+          label: translateUi("Equipment Register"),
           icon: Wrench,
           action: () => soon("Equipment Register"),
-          hint: "Coming soon",
+          hint: translateUi("Coming soon"),
         },
         {
           key: "business-legal",
-          label: "Business & Legal",
+          label: translateUi("Business & Legal"),
           icon: Building2,
           action: () => {
             setOpen(false);
@@ -272,61 +273,61 @@ export function getContractorSections(
       ],
     },
     {
-      heading: "Insights",
+      heading: translateUi("Insights"),
       collapsible: true,
       defaultOpen: false,
       items: [
-        { key: "performance", label: "Performance", icon: BarChart3, route: "performance" },
-        { key: "reports", label: "Downloads & Reports", icon: PieChart, route: "reports" },
+        { key: "performance", label: translateUi("Performance"), icon: BarChart3, route: "performance" },
+        { key: "reports", label: translateUi("Downloads & Reports"), icon: PieChart, route: "reports" },
       ],
     },
     {
-      heading: "Settings",
+      heading: translateUi("Settings"),
       collapsible: true,
       defaultOpen: false,
       items: [
-        { key: "security", label: "Security", icon: Shield, route: "security" },
+        { key: "security", label: translateUi("Security"), icon: Shield, route: "security" },
         {
           key: "subscription-billing",
-          label: "Subscription",
+          label: translateUi("Subscription"),
           icon: CreditCard,
           action: () => soon("Subscription & Billing"),
         },
-        { key: "preferences", label: "Preferences", icon: Settings, route: "settings" },
+        { key: "preferences", label: translateUi("Preferences"), icon: Settings, route: "settings" },
       ],
     },
     {
-      heading: "Help",
+      heading: translateUi("Help"),
       collapsible: true,
       defaultOpen: false,
       items: [
         {
           key: "help-faq",
-          label: "FAQ",
+          label: translateUi("FAQ"),
           icon: HelpCircle,
           action: () => soon("Help Center / FAQ"),
-          hint: "Coming soon",
+          hint: translateUi("Coming soon"),
         },
         {
           key: "contact-support",
-          label: "Support",
+          label: translateUi("Support"),
           icon: LifeBuoy,
           action: () => soon("Contact Support"),
-          hint: "Coming soon",
+          hint: translateUi("Coming soon"),
         },
         {
           key: "community-guides",
-          label: "Community",
+          label: translateUi("Community"),
           icon: BookOpen,
           action: () => soon("Community & Guides"),
-          hint: "Coming soon",
+          hint: translateUi("Coming soon"),
         },
         {
           key: "report-problem",
-          label: "Report Problem",
+          label: translateUi("Report Problem"),
           icon: AlertTriangle,
           action: () => soon("Report a Problem"),
-          hint: "Coming soon",
+          hint: translateUi("Coming soon"),
         },
       ],
     },

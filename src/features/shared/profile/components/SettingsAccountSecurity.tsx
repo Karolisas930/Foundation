@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { useState } from "react";
 import { Key, User } from "lucide-react";
 import { toast } from "sonner";
@@ -17,6 +18,7 @@ import {
 import { VoiceDictateButton } from "@/features/contractor/onboarding/components/VoiceDictateButton";
 
 export function SettingsAccountSecurity() {
+  useUiLanguage();
   const [editProfileOpen, setEditProfileOpen] = useState(false);
   const [resetPwOpen, setResetPwOpen] = useState(false);
 
@@ -35,7 +37,7 @@ export function SettingsAccountSecurity() {
           aria-hidden
         />
         <div className="relative space-y-4">
-          <h4 className="font-semibold text-white">Your Account</h4>
+          <h4 className="font-semibold text-white"><UiText source={"Your Account"} /></h4>
           <div className="grid grid-cols-2 gap-3">
             <button
               type="button"
@@ -43,7 +45,7 @@ export function SettingsAccountSecurity() {
               className="group flex h-12 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 text-xs font-medium text-white transition hover:border-orange/40 hover:bg-white/[0.06] sm:text-sm"
             >
               <User className="size-4 shrink-0 text-orange" />
-              <span className="truncate">Edit Public Profile</span>
+              <span className="truncate"><UiText source={"Edit Public Profile"} /></span>
             </button>
             <button
               type="button"
@@ -51,7 +53,7 @@ export function SettingsAccountSecurity() {
               className="group flex h-12 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 text-xs font-medium text-white transition hover:border-orange/40 hover:bg-white/[0.06] sm:text-sm"
             >
               <Key className="size-4 shrink-0 text-orange" />
-              <span className="truncate">Reset Password</span>
+              <span className="truncate"><UiText source={"Reset Password"} /></span>
             </button>
           </div>
         </div>
@@ -60,31 +62,28 @@ export function SettingsAccountSecurity() {
       <Dialog open={editProfileOpen} onOpenChange={setEditProfileOpen}>
         <DialogContent className="max-w-md border-white/10 bg-navy-deep text-white sm:rounded-2xl p-6">
           <DialogHeader>
-            <DialogTitle className="font-display text-white">Edit Public Profile</DialogTitle>
+            <DialogTitle className="font-display text-white"><UiText source={"Edit Public Profile"} /></DialogTitle>
             <DialogDescription className="text-slate-400">
-              This is how your profile appears in the public directory.
-            </DialogDescription>
+              <UiText source={"This is how your profile appears in the public directory."} /></DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-1.5">
               <Label htmlFor="display-name" className="text-slate-300">
-                Display name
-              </Label>
+                <UiText source={"Display name"} /></Label>
               <Input
                 id="display-name"
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
-                placeholder="e.g. Meister Müller"
+                placeholder={translateUi("e.g. Meister Müller")}
                 className="h-11 border-white/10 bg-white/[0.04] text-white placeholder:text-slate-500 focus-visible:ring-orange/40"
               />
             </div>
             <div className="space-y-1.5">
               <div className="flex items-center justify-between gap-3">
                 <Label htmlFor="public-bio" className="text-slate-300">
-                  Public bio
-                </Label>
+                  <UiText source={"Public bio"} /></Label>
                 <VoiceDictateButton
-                  label="Dictate"
+                  label={translateUi("Dictate")}
                   onAppend={(t) => setPublicBio((prev) => (prev ? `${prev} ${t}`.trim() : t))}
                 />
               </div>
@@ -92,7 +91,7 @@ export function SettingsAccountSecurity() {
                 id="public-bio"
                 value={publicBio}
                 onChange={(e) => setPublicBio(e.target.value)}
-                placeholder="Short intro shown to homeowners"
+                placeholder={translateUi("Short intro shown to homeowners")}
                 rows={4}
                 className="min-h-[110px] border-white/10 bg-white/[0.04] text-white placeholder:text-slate-500 focus-visible:ring-orange/40"
               />
@@ -104,8 +103,7 @@ export function SettingsAccountSecurity() {
               onClick={() => setEditProfileOpen(false)}
               className="border-white/15 bg-white/[0.03] text-white hover:bg-white/[0.08] hover:text-white"
             >
-              Cancel
-            </Button>
+              <UiText source={"Cancel"} /></Button>
             <Button
               onClick={() => {
                 toast.success("Public profile saved");
@@ -113,8 +111,7 @@ export function SettingsAccountSecurity() {
               }}
               className="bg-orange text-white hover:bg-orange/90"
             >
-              Save
-            </Button>
+              <UiText source={"Save"} /></Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -123,17 +120,14 @@ export function SettingsAccountSecurity() {
         <DialogContent className="max-w-md border-white/10 bg-navy-deep text-white sm:rounded-2xl p-6">
           <DialogHeader>
             <DialogTitle className="font-display text-white flex items-center gap-2">
-              <Key className="size-5 text-orange" /> Reset Password
-            </DialogTitle>
+              <Key className="size-5 text-orange" /> <UiText source={"Reset Password"} /></DialogTitle>
             <DialogDescription className="text-slate-400">
-              Choose a new password. Minimum 8 characters.
-            </DialogDescription>
+              <UiText source={"Choose a new password. Minimum 8 characters."} /></DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-1.5">
               <Label htmlFor="cur-pw" className="text-slate-300">
-                Current password
-              </Label>
+                <UiText source={"Current password"} /></Label>
               <Input
                 id="cur-pw"
                 type="password"
@@ -145,8 +139,7 @@ export function SettingsAccountSecurity() {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="new-pw" className="text-slate-300">
-                New password
-              </Label>
+                <UiText source={"New password"} /></Label>
               <Input
                 id="new-pw"
                 type="password"
@@ -158,8 +151,7 @@ export function SettingsAccountSecurity() {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="confirm-pw" className="text-slate-300">
-                Confirm new password
-              </Label>
+                <UiText source={"Confirm new password"} /></Label>
               <Input
                 id="confirm-pw"
                 type="password"
@@ -176,8 +168,7 @@ export function SettingsAccountSecurity() {
               onClick={() => setResetPwOpen(false)}
               className="border-white/15 bg-white/[0.03] text-white hover:bg-white/[0.08] hover:text-white"
             >
-              Cancel
-            </Button>
+              <UiText source={"Cancel"} /></Button>
             <Button
               onClick={() => {
                 if (newPw.length < 8) {
@@ -196,8 +187,7 @@ export function SettingsAccountSecurity() {
               }}
               className="bg-orange text-white hover:bg-orange/90"
             >
-              Update password
-            </Button>
+              <UiText source={"Update password"} /></Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

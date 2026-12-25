@@ -1,3 +1,4 @@
+import { translateUi } from "@/i18n/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import { TopBar } from "@/components/shared/TopBar";
 import { BottomBar } from "@/components/shared/BottomBar";
@@ -6,7 +7,7 @@ import { CalendarPage } from "@/features/contractor/calendar/components/Calendar
 export const Route = createFileRoute("/_dashboard/contractor/calendar")({
   head: () => ({
     meta: [
-      { title: "Calendar — HANDWERK" },
+      { title: translateUi("Calendar — HANDWERK") },
       {
         name: "description",
         content: "See approved marketplace jobs, homeowner availability, and confirm dates.",

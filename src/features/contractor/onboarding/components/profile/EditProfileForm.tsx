@@ -1,3 +1,4 @@
+import { UiText, useUiLanguage } from "@/i18n/ui";
 /**
  * EditProfileForm — Tab 2: wraps ProfileInfoSection with a save bar.
  * All state lives in HandymanProfilePage; this is a thin presentational
@@ -29,16 +30,16 @@ export interface EditProfileFormProps {
 }
 
 export function EditProfileForm(p: EditProfileFormProps) {
+  useUiLanguage();
   const activeLangLabels = AVAILABLE_LANGUAGES.filter((l) => p.languages.includes(l.code));
 
   return (
     <section className="rounded-3xl border border-white/10 bg-white/[0.04] p-6 shadow-2xl backdrop-blur-sm sm:p-8">
       <header className="mb-6">
-        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-orange">Edit</p>
-        <h2 className="mt-1 font-display text-2xl font-extrabold text-white">Profile details</h2>
+        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-orange"><UiText source={"Edit"} /></p>
+        <h2 className="mt-1 font-display text-2xl font-extrabold text-white"><UiText source={"Profile details"} /></h2>
         <p className="mt-1 text-sm text-slate-400">
-          Identity, trades, service area and contact. Saved fields appear on every quote.
-        </p>
+          <UiText source={"Identity, trades, service area and contact. Saved fields appear on every quote."} /></p>
       </header>
 
       <ProfileInfoSection
@@ -68,16 +69,14 @@ export function EditProfileForm(p: EditProfileFormProps) {
           onClick={p.onCancel}
           className="text-slate-300 hover:bg-white/5 hover:text-white"
         >
-          Reset
-        </Button>
+          <UiText source={"Reset"} /></Button>
         <Button
           type="button"
           onClick={p.onSave}
           disabled={!p.dirty}
           className="btn-glow btn-glow-hover h-10 rounded-full px-6 text-xs disabled:opacity-50"
         >
-          Save changes
-        </Button>
+          <UiText source={"Save changes"} /></Button>
       </div>
     </section>
   );

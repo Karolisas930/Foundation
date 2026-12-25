@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * ProfileStep — Step 5. Avatar/logo upload, team size, minimum project
  * value, bio (with voice dictation), spoken languages, and Meisterpflicht
@@ -49,6 +50,7 @@ export function ProfileStep({
   setBioValue,
   onToggleLanguage,
 }: Props) {
+  useUiLanguage();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const activeLangLabels = AVAILABLE_LANGUAGES.filter((l) => languages.includes(l.code));
@@ -68,35 +70,31 @@ export function ProfileStep({
 
   return (
     <section id="profile" className={CARD_CLS}>
-      <h2 className={HEADER_CLS}>Profile</h2>
+      <h2 className={HEADER_CLS}><UiText source={"Profile"} /></h2>
 
       {/* Logo / picture */}
       <div className="space-y-3">
         <p className="text-sm font-medium text-white">
-          Profile picture or company logo <span className="text-orange">*</span>
+          <UiText source={"Profile picture or company logo"} /><span className="text-orange">*</span>
         </p>
         <p className="text-sm text-slate-400 leading-relaxed">
-          Notice for commercial profiles: please upload a professional photo of yourself or your
-          official company logo. A trustworthy presence significantly improves your booking rate
-          with clients.
-        </p>
+          <UiText source={"Notice for commercial profiles: please upload a professional photo of yourself or your official company logo. A trustworthy presence significantly improves your booking rate with clients."} /></p>
         <div className="flex items-center gap-4">
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            aria-label={avatarPreview ? "Replace profile picture" : "Upload profile picture"}
+            aria-label={avatarPreview ? translateUi("Replace profile picture") : translateUi("Upload profile picture")}
             className="relative size-20 shrink-0 overflow-hidden rounded-full border-2 border-orange/30 bg-[color:var(--navy-deep)]/50 grid place-items-center shadow-[0_0_30px_-10px_rgba(255,138,0,0.6)] transition hover:border-orange/60 hover:bg-orange/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange/60"
           >
             {avatarPreview ? (
-              <img src={avatarPreview} alt="Preview" className="h-full w-full object-cover" />
+              <img src={avatarPreview} alt={translateUi("Preview")} className="h-full w-full object-cover" />
             ) : (
               <Upload className="size-6 text-slate-400" />
             )}
           </button>
           <div className="flex-1">
             <p className="text-xs text-slate-400">
-              PNG, JPG or WEBP · max 5 MB · square images crop best
-            </p>
+              <UiText source={"PNG, JPG or WEBP · max 5 MB · square images crop best"} /></p>
             <div className="mt-2 flex gap-2">
               <Button
                 type="button"
@@ -104,7 +102,7 @@ export function ProfileStep({
                 size="sm"
                 onClick={() => fileInputRef.current?.click()}
               >
-                {avatarPreview ? "Replace image" : "Choose image"}
+                {avatarPreview ? translateUi("Replace image") : translateUi("Choose image")}
               </Button>
               {avatarPreview && (
                 <Button
@@ -113,8 +111,7 @@ export function ProfileStep({
                   size="sm"
                   onClick={() => setAvatarPreview(null)}
                 >
-                  Remove
-                </Button>
+                  <UiText source={"Remove"} /></Button>
               )}
             </div>
             <input
@@ -132,8 +129,7 @@ export function ProfileStep({
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <Label htmlFor="teamSize" className="text-white">
-            Team size
-          </Label>
+            <UiText source={"Team size"} /></Label>
           <Input
             id="teamSize"
             type="number"
@@ -157,15 +153,14 @@ export function ProfileStep({
                     : "border-white/10 bg-white/[0.03] text-slate-300 hover:border-white/20 hover:text-white",
                 )}
               >
-                {n === 1 ? "Solo" : `${n}+`}
+                {n === 1 ? translateUi("Solo") : `${n}+`}
               </button>
             ))}
           </div>
         </div>
         <div>
           <Label htmlFor="minProjectSize" className="text-white">
-            Minimum project size (&euro;)
-          </Label>
+            <UiText source={"Minimum project size (&euro;)"} /></Label>
           <Input
             id="minProjectSize"
             type="number"
@@ -200,10 +195,9 @@ export function ProfileStep({
       <div>
         <div className="flex items-center justify-between">
           <Label htmlFor="bio" className="text-white">
-            Short bio (optional)
-          </Label>
+            <UiText source={"Short bio (optional)"} /></Label>
           <VoiceDictateButton
-            label="Dictate bio"
+            label={translateUi("Dictate bio")}
             onAppend={(t) =>
               setBio((cur) => (cur ? `${cur.trim()} ${t}`.slice(0, 1200) : t.slice(0, 1200)))
             }
@@ -215,7 +209,7 @@ export function ProfileStep({
           maxLength={1200}
           value={bio}
           onChange={(e) => setBioValue(e.target.value)}
-          placeholder="Years of experience, specialities, certifications…"
+          placeholder={translateUi("Years of experience, specialities, certifications…")}
           className="intake-input min-h-28 mt-2"
         />
         <p className="mt-1 text-right text-[11px] text-slate-400 tabular-nums">
@@ -226,7 +220,7 @@ export function ProfileStep({
       {/* Languages */}
       <div>
         <div className="flex items-center justify-between">
-          <Label className="text-white">Languages Spoken / Crew Communication</Label>
+          <Label className="text-white"><UiText source={"Languages Spoken / Crew Communication"} /></Label>
           <span className="text-[11px] text-slate-400 tabular-nums">
             {languages.length} / {AVAILABLE_LANGUAGES.length}
           </span>
@@ -264,29 +258,22 @@ export function ProfileStep({
         <AlertTriangle className="mt-0.5 size-4 shrink-0 text-orange" />
         <div className="space-y-1 text-xs text-slate-300">
           <p className="flex items-center gap-1.5 font-semibold text-white">
-            Meisterpflicht (regulated trades)
-            <Tooltip>
+            <UiText source={"Meisterpflicht (regulated trades)"} /><Tooltip>
               <TooltipTrigger asChild>
                 <button
                   type="button"
-                  aria-label="About the Meister document disclaimer"
+                  aria-label={translateUi("About the Meister document disclaimer")}
                   className="grid size-4 place-items-center rounded-full border border-orange/40 text-[10px] font-bold text-orange-glow hover:bg-orange/10"
                 >
                   ?
                 </button>
               </TooltipTrigger>
               <TooltipContent className="max-w-xs bg-[#0f172a] text-slate-100 border border-white/10">
-                Your Handwerkskarte / Meister certificate is stored encrypted and shown only to
-                verification reviewers. We never share it with homeowners or third parties. You
-                remain legally responsible for the validity of the documents you upload.
-              </TooltipContent>
+                <UiText source={"Your Handwerkskarte / Meister certificate is stored encrypted and shown only to verification reviewers. We never share it with homeowners or third parties. You remain legally responsible for the validity of the documents you upload."} /></TooltipContent>
             </Tooltip>
           </p>
           <p>
-            If any of your selected trades is regulated in Germany, you can continue without
-            documents now. Upload your Handwerkskarte later from your profile to earn the verified
-            badge and unlock higher-value jobs.
-          </p>
+            <UiText source={"If any of your selected trades is regulated in Germany, you can continue without documents now. Upload your Handwerkskarte later from your profile to earn the verified badge and unlock higher-value jobs."} /></p>
         </div>
       </div>
     </section>
