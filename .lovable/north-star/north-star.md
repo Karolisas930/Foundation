@@ -2,8 +2,8 @@
 
 # North star
 
-Homeowners get their building work done by a trusted local tradesperson
+Homeowners get their home projects done by a trusted local tradesperson.
 
 ## Metric
 
-Projects awarded to a tradesperson's bid each week
+Projects with a bid accepted each week
