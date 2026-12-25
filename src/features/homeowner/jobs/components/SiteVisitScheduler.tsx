@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * SiteVisitScheduler — awarded-project banner that lets the homeowner
  * offer up to 7 available days and a preferred time slot for the contractor.
@@ -45,6 +46,7 @@ export function SiteVisitScheduler({
   setDraftSlot: (slot: TimeSlot) => void;
   onCancelRequest: () => void;
 }) {
+  useUiLanguage();
   const [sending, setSending] = useState(false);
   const sendMessage = useServerFn(sendProjectMessage);
 
@@ -110,15 +112,11 @@ export function SiteVisitScheduler({
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-emerald-300">
-            Bid accepted
-          </p>
+            <UiText source={"Bid accepted"} /></p>
           <h3 className="mt-1 font-display text-2xl font-extrabold text-white">
-            {topProposal.company} is locked in
-          </h3>
+            {topProposal.company} <UiText source={"is locked in"} /></h3>
           <p className="mt-2 text-sm leading-6 text-slate-200">
-            Offer up to 7 available days and a preferred time slot — your contractor picks the best
-            fit.
-          </p>
+            <UiText source={"Offer up to 7 available days and a preferred time slot — your contractor picks the best fit."} /></p>
 
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
@@ -127,14 +125,13 @@ export function SiteVisitScheduler({
                   <CalendarCheck2 className="size-4" />
                   {selectedDates.length
                     ? `${selectedDates.length} day${selectedDates.length === 1 ? "" : "s"} · ${SLOT_LABEL[activeSlot].split(" ")[0]}`
-                    : "Schedule site visit"}
+                    : translateUi("Schedule site visit")}
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-auto p-0" align="start">
                 <div className="border-b border-border/60 p-3">
                   <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-muted-foreground">
-                    Pick up to 7 days
-                  </p>
+                    <UiText source={"Pick up to 7 days"} /></p>
                   <p className="mt-1 text-xs text-muted-foreground">
                     {selectedDates.length}/7 selected
                   </p>
@@ -160,8 +157,7 @@ export function SiteVisitScheduler({
                 />
                 <div className="border-t border-border/60 p-3">
                   <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.22em] text-muted-foreground">
-                    Preferred slot
-                  </p>
+                    <UiText source={"Preferred slot"} /></p>
                   <div className="grid grid-cols-3 gap-1.5">
                     {(["morning", "afternoon", "evening"] as TimeSlot[]).map((s) => {
                       const Icon = s === "morning" ? Sunrise : s === "afternoon" ? Sun : Moon;
@@ -191,7 +187,7 @@ export function SiteVisitScheduler({
                   >
                     <CheckCircle2 className="mr-1.5 size-3.5" />
                     {sending
-                      ? "Sending…"
+                      ? translateUi("Sending…")
                       : `Send ${selectedDates.length || ""} option${selectedDates.length === 1 ? "" : "s"}`}
                   </Button>
                 </div>
@@ -210,8 +206,7 @@ export function SiteVisitScheduler({
               onClick={onCancelRequest}
               className="h-11 gap-2 rounded-full border-red-400/40 bg-red-500/5 text-red-200 hover:bg-red-500/15 hover:text-red-100"
             >
-              <X className="size-4" /> Change mind
-            </Button>
+              <X className="size-4" /> <UiText source={"Change mind"} /></Button>
           </div>
         </div>
       </div>

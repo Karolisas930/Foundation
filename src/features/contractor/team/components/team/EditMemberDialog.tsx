@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { useEffect, useState } from "react";
 import { AlertTriangle, CheckCircle2, Info, UserPlus } from "lucide-react";
 import { toast } from "sonner";
@@ -42,6 +43,7 @@ export function EditMemberDialog({
   onOpenChange: (v: boolean) => void;
   onSaved: () => Promise<void>;
 }) {
+  useUiLanguage();
   const saveMember = useServerFn(updateTeamMember);
   const [saving, setSaving] = useState(false);
   const [name, setName] = useState(member.name);
@@ -89,25 +91,22 @@ export function EditMemberDialog({
       <DialogContent className="max-h-[90vh] overflow-y-auto border-white/10 bg-slate-900 text-white sm:max-w-lg">
         <DialogHeader className="space-y-1.5">
           <DialogTitle className="flex items-center gap-2 text-lg">
-            <UserPlus className="h-5 w-5 text-orange-300" /> Edit member
-          </DialogTitle>
+            <UserPlus className="h-5 w-5 text-orange-300" /> <UiText source={"Edit member"} /></DialogTitle>
           <DialogDescription className="text-sm text-white/60">
-            Update contact info, role, and what this person can see and do.
-          </DialogDescription>
+            <UiText source={"Update contact info, role, and what this person can see and do."} /></DialogDescription>
         </DialogHeader>
 
         <div className="space-y-6 py-2">
           <section className="space-y-3">
             <h3 className="text-[11px] font-semibold uppercase tracking-wider text-white/50">
-              Contact details
-            </h3>
+              <UiText source={"Contact details"} /></h3>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="edit-name">Name</Label>
+                <Label htmlFor="edit-name"><UiText source={"Name"} /></Label>
                 <Input id="edit-name" value={name} onChange={(e) => setName(e.target.value)} />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="edit-phone">Phone</Label>
+                <Label htmlFor="edit-phone"><UiText source={"Phone"} /></Label>
                 <Input
                   id="edit-phone"
                   value={phone}
@@ -121,11 +120,9 @@ export function EditMemberDialog({
           <section className="space-y-3">
             <div>
               <h3 className="text-[11px] font-semibold uppercase tracking-wider text-white/50">
-                Role
-              </h3>
+                <UiText source={"Role"} /></h3>
               <p className="mt-1 text-xs text-white/50">
-                Their professional qualification or job title on the crew.
-              </p>
+                <UiText source={"Their professional qualification or job title on the crew."} /></p>
             </div>
             <Select
               value={title}
@@ -154,11 +151,9 @@ export function EditMemberDialog({
           <section className="space-y-3">
             <div>
               <h3 className="text-[11px] font-semibold uppercase tracking-wider text-white/50">
-                Permission group
-              </h3>
+                <UiText source={"Permission group"} /></h3>
               <p className="mt-1 text-xs text-white/50">
-                Controls what this person can see and do inside the app.
-              </p>
+                <UiText source={"Controls what this person can see and do inside the app."} /></p>
             </div>
 
             <div className="grid gap-2">
@@ -191,8 +186,7 @@ export function EditMemberDialog({
 
             <div className="rounded-xl border border-white/10 bg-white/[0.02] p-3.5">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-white/50">
-                {levelInfo.label} — what they can do
-              </p>
+                {levelInfo.label} <UiText source={"— what they can do"} /></p>
               <ul className="mt-2 space-y-1 text-xs text-emerald-200/90">
                 {levelInfo.can.map((c) => (
                   <li key={c} className="flex items-start gap-1.5">
@@ -215,10 +209,9 @@ export function EditMemberDialog({
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
-          </Button>
+            <UiText source={"Cancel"} /></Button>
           <Button onClick={() => void save()} disabled={saving} className="bg-orange-500 hover:bg-orange-600">
-            {saving ? "Saving…" : "Save"}
+            {saving ? translateUi("Saving…") : translateUi("Save")}
           </Button>
         </DialogFooter>
       </DialogContent>

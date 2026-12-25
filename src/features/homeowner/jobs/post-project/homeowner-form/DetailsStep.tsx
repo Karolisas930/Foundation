@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { lazy, Suspense } from "react";
 import { Link } from "@tanstack/react-router";
 import { FileText, ShieldCheck } from "lucide-react";
@@ -36,6 +37,7 @@ export interface DetailsStepProps {
 }
 
 export function DetailsStep(props: DetailsStepProps) {
+  useUiLanguage();
   const {
     mediaFiles,
     setMediaFiles,
@@ -55,7 +57,7 @@ export function DetailsStep(props: DetailsStepProps) {
 
   return (
     <>
-      <Suspense fallback={<LazyCardFallback label="media uploader" />}>
+      <Suspense fallback={<LazyCardFallback label={translateUi("media uploader")} />}>
         <AISpecCard mediaFiles={mediaFiles} setMediaFiles={setMediaFiles} />
       </Suspense>
 
@@ -63,16 +65,16 @@ export function DetailsStep(props: DetailsStepProps) {
         tone={4}
         id="card_additional_notes"
         icon={<FileText className="size-4" />}
-        title="Additional notes"
+        title={translateUi("Additional notes")}
       >
-        <Field id="notes" label="Anything else trades should know?">
+        <Field id="notes" label={translateUi("Anything else trades should know?")}>
           <Textarea
             id="notes"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             rows={4}
             maxLength={2000}
-            placeholder="Access constraints, preferred start window, materials already sourced…"
+            placeholder={translateUi("Access constraints, preferred start window, materials already sourced…")}
             className="intake-input min-h-28"
           />
         </Field>
@@ -101,18 +103,14 @@ export function DetailsStep(props: DetailsStepProps) {
             className="mt-0.5 border-white/30 data-[state=checked]:bg-orange data-[state=checked]:border-orange"
           />
           <Label htmlFor="gdpr-consent" className="text-sm leading-6 text-slate-300">
-            I agree to share my project details with verified Baden-Württemberg trades in order to
-            receive bids, and I have read the{" "}
+            <UiText source={"I agree to share my project details with verified Baden-Württemberg trades in order to receive bids, and I have read the"} />{" "}
             <Link to="/" className="font-semibold text-orange underline underline-offset-2">
-              privacy notice
-            </Link>
-            . My data is processed under GDPR and never sold to third parties.
-          </Label>
+              <UiText source={"privacy notice"} /></Link>
+            <UiText source={". My data is processed under GDPR and never sold to third parties."} /></Label>
         </div>
         <p className="mt-4 flex items-center gap-2 text-xs text-slate-300">
           <ShieldCheck className="size-3.5 text-orange-glow" />
-          Your details stay private until you accept a quote.
-        </p>
+          <UiText source={"Your details stay private until you accept a quote."} /></p>
       </div>
     </>
   );

@@ -1,10 +1,12 @@
+import { translateUi, useUiLanguage } from "@/i18n/ui";
 import type { Mode } from "./types";
 
 export function AuthModeTabs({ mode, onChange }: { mode: Mode; onChange: (m: Mode) => void }) {
+  useUiLanguage();
   return (
     <div
       role="tablist"
-      aria-label="Authentication mode"
+      aria-label={translateUi("Authentication mode")}
       className="mb-4 grid grid-cols-2 rounded-full border border-white/10 bg-white/[0.04] p-1"
     >
       {(["signin", "signup"] as const).map((m) => (
@@ -18,7 +20,7 @@ export function AuthModeTabs({ mode, onChange }: { mode: Mode; onChange: (m: Mod
             mode === m ? "bg-orange text-white shadow-sm" : "text-slate-300 hover:text-white"
           }`}
         >
-          {m === "signin" ? "Sign in" : "Create account"}
+          {m === "signin" ? translateUi("Sign in") : translateUi("Create account")}
         </button>
       ))}
     </div>

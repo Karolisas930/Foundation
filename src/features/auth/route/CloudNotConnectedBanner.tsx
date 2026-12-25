@@ -1,6 +1,8 @@
+import { UiText, useUiLanguage } from "@/i18n/ui";
 import { AlertTriangle } from "lucide-react";
 
 export function CloudNotConnectedBanner() {
+  useUiLanguage();
   return (
     <div
       role="status"
@@ -9,11 +11,9 @@ export function CloudNotConnectedBanner() {
       <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-300" />
       <div className="min-w-0">
         <p className="font-semibold text-amber-950 dark:text-amber-100">
-          Sign-in is not connected yet
-        </p>
+          <UiText source={"Sign-in is not connected yet"} /></p>
         <p className="mt-0.5 text-amber-800 dark:text-amber-200/80">
-          Enable Lovable Cloud to activate Google, magic links, and password sign-in.
-        </p>
+          <UiText source={"Enable Lovable Cloud to activate Google, magic links, and password sign-in."} /></p>
       </div>
     </div>
   );

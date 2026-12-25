@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { useMemo, useState } from "react";
 import { Package } from "lucide-react";
 
@@ -25,6 +26,7 @@ function priceFor(line: string): { price: number; unit: string } {
 }
 
 export function MaterialComparator() {
+  useUiLanguage();
   const [raw, setRaw] = useState(
     "12 m² ceramic tile\n2 tubes silicone\n1 bag tile adhesive\n5 m drainage pipe",
   );
@@ -48,12 +50,11 @@ export function MaterialComparator() {
     <ProSection
       id="pro-materials"
       icon={Package}
-      title="Material List Comparator"
-      subtitle="Paste a material list (one per line). We estimate cost based on common supplier prices."
+      title={translateUi("Material List Comparator")}
+      subtitle={translateUi("Paste a material list (one per line). We estimate cost based on common supplier prices.")}
       badge={
         <span className="rounded-full bg-emerald-400/15 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
-          €{grand.toFixed(2)} est.
-        </span>
+          €{grand.toFixed(2)} <UiText source={"est."} /></span>
       }
     >
       <Textarea
@@ -62,7 +63,7 @@ export function MaterialComparator() {
         value={raw}
         onChange={(e) => setRaw(e.target.value)}
         placeholder={
-          "One item per line — start with quantity\n12 m² ceramic tile\n3 tubes silicone"
+          translateUi("One item per line — start with quantity\n12 m² ceramic tile\n3 tubes silicone")
         }
         className="intake-input min-h-[120px] font-mono text-xs"
       />
@@ -70,10 +71,10 @@ export function MaterialComparator() {
         <table className="w-full text-xs">
           <thead className="bg-white/5 text-slate-400">
             <tr>
-              <th className="px-3 py-2 text-left">Item</th>
-              <th className="px-3 py-2 text-right">Qty</th>
-              <th className="px-3 py-2 text-right">€/unit</th>
-              <th className="px-3 py-2 text-right">Subtotal</th>
+              <th className="px-3 py-2 text-left"><UiText source={"Item"} /></th>
+              <th className="px-3 py-2 text-right"><UiText source={"Qty"} /></th>
+              <th className="px-3 py-2 text-right"><UiText source={"€/unit"} /></th>
+              <th className="px-3 py-2 text-right"><UiText source={"Subtotal"} /></th>
             </tr>
           </thead>
           <tbody>
@@ -92,8 +93,7 @@ export function MaterialComparator() {
             {rows.length === 0 && (
               <tr>
                 <td colSpan={4} className="px-3 py-4 text-center text-slate-500">
-                  Add items above to compare.
-                </td>
+                  <UiText source={"Add items above to compare."} /></td>
               </tr>
             )}
           </tbody>

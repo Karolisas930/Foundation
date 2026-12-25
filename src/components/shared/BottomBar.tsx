@@ -1,3 +1,4 @@
+import { translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * BottomBar — floating mobile bottom bar.
  * Theme-aware: white frosted glass in light mode, dark slate in dark mode.
@@ -19,12 +20,13 @@ interface BottomBarItem {
 }
 
 const ITEMS: BottomBarItem[] = [
-  { to: "/finanz", label: "Finanz", Icon: Wallet },
-  { to: "/notifications", label: "Alerts", Icon: Bell },
-  { to: "/messages", label: "Chats", Icon: MessageCircle },
+  { to: "/finanz", get label() { return translateUi("Finanz"); }, Icon: Wallet },
+  { to: "/notifications", get label() { return translateUi("Alerts"); }, Icon: Bell },
+  { to: "/messages", get label() { return translateUi("Chats"); }, Icon: MessageCircle },
 ];
 
 export function BottomBar() {
+  useUiLanguage();
   const { isContractor } = useDashboard();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const navigate = useNavigate();
@@ -36,7 +38,7 @@ export function BottomBar() {
 
   return (
     <nav
-      aria-label="Quick navigation"
+      aria-label={translateUi("Quick navigation")}
       className={cn(
         "fixed bottom-0 left-0 right-0 z-50",
         "border-t border-slate-100 bg-white/80 backdrop-blur-md",

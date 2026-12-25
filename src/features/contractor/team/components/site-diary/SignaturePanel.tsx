@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { useEffect, useRef, useState } from "react";
 import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -17,6 +18,7 @@ export function SignaturePanel({
   job: { id: string; title: string };
   entries: SiteDiaryEntry[];
 }) {
+  useUiLanguage();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const drawingRef = useRef(false);
   const [signerName, setSignerName] = useState("");
@@ -111,12 +113,11 @@ export function SignaturePanel({
     <div className="space-y-4">
       <div>
         <label className="text-[10px] font-semibold uppercase tracking-widest text-white/50">
-          Customer name
-        </label>
+          <UiText source={"Customer name"} /></label>
         <Input
           value={signerName}
           onChange={(e) => setSignerName(e.target.value)}
-          placeholder="e.g. Jane Smith"
+          placeholder={translateUi("e.g. Jane Smith")}
           className="mt-1 border-white/10 bg-white/[0.04] text-white placeholder:text-white/40"
         />
       </div>
@@ -130,7 +131,7 @@ export function SignaturePanel({
           className="h-64 w-full touch-none rounded-xl bg-[#111418] cursor-crosshair"
         />
         <div className="mt-2 flex items-center justify-between">
-          <p className="text-[11px] text-white/50">Sign above with a finger or stylus</p>
+          <p className="text-[11px] text-white/50"><UiText source={"Sign above with a finger or stylus"} /></p>
           <div className="flex gap-2">
             <Button
               type="button"
@@ -139,16 +140,14 @@ export function SignaturePanel({
               onClick={clear}
               className="text-white/70 hover:bg-white/[0.06] hover:text-white"
             >
-              Clear
-            </Button>
+              <UiText source={"Clear"} /></Button>
             <Button
               type="button"
               size="sm"
               onClick={save}
               className="bg-orange text-black hover:bg-orange/90"
             >
-              Save sign-off
-            </Button>
+              <UiText source={"Save sign-off"} /></Button>
           </div>
         </div>
       </div>
@@ -161,7 +160,7 @@ export function SignaturePanel({
           >
             <div className="h-12 w-24 shrink-0 overflow-hidden rounded-lg bg-[#111418]">
               {e.dataUrl ? (
-                <img src={e.dataUrl} alt="Signature" className="h-full w-full object-contain" />
+                <img src={e.dataUrl} alt={translateUi("Signature")} className="h-full w-full object-contain" />
               ) : null}
             </div>
             <div className="min-w-0 flex-1">
@@ -174,7 +173,7 @@ export function SignaturePanel({
               type="button"
               onClick={() => removeSiteDiaryEntry(e.id)}
               className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-white/55 hover:bg-white/[0.08] hover:text-red-300"
-              aria-label="Delete"
+              aria-label={translateUi("Delete")}
             >
               <Trash2 className="h-4 w-4" />
             </button>

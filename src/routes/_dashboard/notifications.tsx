@@ -1,3 +1,4 @@
+import { translateUi } from "@/i18n/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import { dispatchLeadsForCurrentUser } from "@/features/contractor/leads/lead-dispatch";
 import { NotificationsList } from "@/features/shared/notifications/NotificationsList";
@@ -5,7 +6,7 @@ import { TopBar } from "@/components/shared/TopBar";
 import { BottomBar } from "@/components/shared/BottomBar";
 
 export const Route = createFileRoute("/_dashboard/notifications")({
-  head: () => ({ meta: [{ title: "Notifications — HANDWERK" }] }),
+  head: () => ({ meta: [{ title: translateUi("Notifications — HANDWERK") }] }),
   loader: () => {
     const { alerts, priority, appliedThreshold, hasProfile } = dispatchLeadsForCurrentUser();
     return {

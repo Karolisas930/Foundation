@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * LanguagePreferenceCard — popover-based multi-select for the homeowner's
  * preferred project languages, plus an optional custom language input.
@@ -25,6 +26,7 @@ export function LanguagePreferenceCard({
   customLanguage,
   setCustomLanguage,
 }: Props) {
+  useUiLanguage();
   const toggle = (code: ProjectLanguageCode) => {
     if (projectLanguages.includes(code)) {
       const next = projectLanguages.filter((c) => c !== code);
@@ -41,8 +43,8 @@ export function LanguagePreferenceCard({
     <Card
       id="card_language_preference"
       icon={<Languages className="size-4" />}
-      title="Preferred language"
-      subtitle="Choose the languages you want trades to communicate in."
+      title={translateUi("Preferred language")}
+      subtitle={translateUi("Choose the languages you want trades to communicate in.")}
       headerAction={
         hasSelection ? (
           <button
@@ -53,20 +55,19 @@ export function LanguagePreferenceCard({
             }}
             className="text-xs font-medium text-slate-400 underline-offset-2 transition-colors hover:text-white hover:underline"
           >
-            Clear
-          </button>
+            <UiText source={"Clear"} /></button>
         ) : null
       }
     >
       <Field
         id="project-languages"
-        label="Project languages"
+        label={translateUi("Project languages")}
         icon={
           <Popover>
             <PopoverTrigger asChild>
               <button
                 type="button"
-                aria-label="Why we ask for your preferred language"
+                aria-label={translateUi("Why we ask for your preferred language")}
                 className="inline-flex size-4 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-orange-glow focus:outline-none focus-visible:ring-2 focus-visible:ring-orange/60"
               >
                 <Info className="size-3.5" />
@@ -77,9 +78,7 @@ export function LanguagePreferenceCard({
               align="start"
               className="max-w-xs rounded-xl border border-orange/30 bg-[color:var(--navy-deep)]/95 p-3 text-xs font-normal normal-case leading-5 tracking-normal text-slate-100 shadow-2xl backdrop-blur"
             >
-              This helps match you with trades who speak the same language for smoother
-              communication (German, English, or other).
-            </PopoverContent>
+              <UiText source={"This helps match you with trades who speak the same language for smoother communication (German, English, or other)."} /></PopoverContent>
           </Popover>
         }
       >
@@ -92,7 +91,7 @@ export function LanguagePreferenceCard({
             >
               <span className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
                 {projectLanguages.length === 0 ? (
-                  <span className="text-slate-400">Select languages…</span>
+                  <span className="text-slate-400"><UiText source={"Select languages…"} /></span>
                 ) : (
                   PROJECT_LANGUAGES.filter((l) => projectLanguages.includes(l.code)).map((l) => (
                     <span
@@ -150,10 +149,10 @@ export function LanguagePreferenceCard({
             id="custom-language"
             value={customLanguage}
             onChange={(e) => setCustomLanguage(e.target.value)}
-            placeholder="Custom language (e.g. Tagalog, Ukrainian…)"
+            placeholder={translateUi("Custom language (e.g. Tagalog, Ukrainian…)")}
             className="intake-input h-9 w-full text-sm sm:max-w-[320px]"
             maxLength={60}
-            aria-label="Custom language"
+            aria-label={translateUi("Custom language")}
           />
         </div>
       )}

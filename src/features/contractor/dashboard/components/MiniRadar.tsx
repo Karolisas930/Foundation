@@ -1,3 +1,4 @@
+import { UiText, useUiLanguage } from "@/i18n/ui";
 import { useMemo } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, MapPin, Radar } from "lucide-react";
@@ -6,6 +7,7 @@ import { getActiveHandymanProfile } from "@/features/contractor/profile/profile-
 import { eur } from "./helpers";
 
 export function MiniRadar() {
+  useUiLanguage();
   const profile = getActiveHandymanProfile();
   const trades = new Set((profile?.trades ?? []).map((t) => t.toLowerCase()));
   const { jobs: real } = useRealOpenJobs();
@@ -29,22 +31,21 @@ export function MiniRadar() {
             <Radar className="h-4 w-4 animate-dash-ping-slow" />
           </span>
           <div className="min-w-0">
-            <h3 className="font-display text-sm font-extrabold text-white">Job Radar</h3>
-            <p className="text-[11px] text-white/50">{jobs.length} live near you</p>
+            <h3 className="font-display text-sm font-extrabold text-white"><UiText source={"Job Radar"} /></h3>
+            <p className="text-[11px] text-white/50">{jobs.length}  <UiText source={"live near you"} /></p>
           </div>
         </div>
         <Link
           to="/search"
           className="inline-flex items-center gap-1 rounded-full border border-white/10 px-2.5 py-1 text-[11px] font-semibold text-white/80 hover:border-orange/40 hover:text-orange"
         >
-          View all <ArrowUpRight className="h-3 w-3" />
+          <UiText source={"View all"} /><ArrowUpRight className="h-3 w-3" />
         </Link>
       </header>
 
       {jobs.length === 0 ? (
         <p className="rounded-xl border border-dashed border-white/10 px-4 py-6 text-center text-xs text-white/50">
-          No open projects right now — check back soon.
-        </p>
+          <UiText source={"No open projects right now — check back soon."} /></p>
       ) : (
         <ul className="grid gap-2 sm:grid-cols-2">
           {jobs.map((j) => {
@@ -61,8 +62,7 @@ export function MiniRadar() {
                     </p>
                     {match ? (
                       <span className="shrink-0 rounded-full bg-orange/20 px-1.5 py-[1px] text-[9px] font-bold uppercase tracking-widest text-orange">
-                        Match
-                      </span>
+                        <UiText source={"Match"} /></span>
                     ) : null}
                   </div>
                   <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px] text-white/60">

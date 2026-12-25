@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { useRef, useState } from "react";
 import {
   Building2,
@@ -35,7 +36,9 @@ import { Switch } from "@/components/ui/switch";
 import { extractVerification } from "@/lib/verification-ocr.functions";
 
 import { SettingsVerificationUploadRow, type VerifRowState } from "./SettingsVerificationUploadRow";
-import { LANGUAGES, type PersistedSettings, type SettingsUpdater } from "./settings-types";
+import { type PersistedSettings, type SettingsUpdater } from "./settings-types";
+import { availableLanguageCodes, selectLanguage, supportedLanguages as LANGUAGES } from "@/i18n/config";
+import { useTranslation } from "react-i18next";
 
 type VerifKind = "meisterbrief" | "insurance";
 
@@ -73,6 +76,8 @@ export function SettingsBusinessDocuments({
   s: PersistedSettings;
   update: SettingsUpdater;
 }) {
+  useUiLanguage();
+  const { i18n } = useTranslation();
   const [meisterState, setMeisterState] = useState<VerifRowState>({ status: "idle" });
   const [insuranceState, setInsuranceState] = useState<VerifRowState>({ status: "idle" });
   const meisterInputRef = useRef<HTMLInputElement>(null);
@@ -129,7 +134,7 @@ export function SettingsBusinessDocuments({
 
       setState({ status: "done", fileName: file.name, summary });
       toast.success(`${labelFor(kind)} uploaded`, {
-        description: "AI extraction complete — status set to Pending review.",
+        description: translateUi("AI extraction complete — status set to Pending review."),
       });
     } catch (err) {
       console.error("[verification upload]", err);
@@ -147,31 +152,29 @@ export function SettingsBusinessDocuments({
         />
         <div className="relative space-y-4">
           <h4 className="flex items-center gap-2 px-1 pt-1 font-semibold text-white">
-            <Building2 className="size-5 text-orange" /> Business Documents &amp; Information
-          </h4>
+            <Building2 className="size-5 text-orange" /> <UiText source={"Business Documents &amp; Information"} /></h4>
 
           <div className="space-y-3">
             <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-300">Legal Form / Rechtsform</label>
+              <label className="text-sm font-medium text-slate-300"><UiText source={"Legal Form / Rechtsform"} /></label>
               <Select value={s.rechtsform} onValueChange={(v) => update("rechtsform", v)}>
                 <SelectTrigger className="h-12 w-full border-white/10 bg-white/[0.04] text-white">
-                  <SelectValue placeholder="Select legal form" />
+                  <SelectValue placeholder={translateUi("Select legal form")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="einzelunternehmer">Einzelunternehmer</SelectItem>
-                  <SelectItem value="gbr">GbR</SelectItem>
-                  <SelectItem value="gmbh">GmbH</SelectItem>
-                  <SelectItem value="ug">UG (haftungsbeschränkt)</SelectItem>
+                  <SelectItem value="einzelunternehmer"><UiText source={"Einzelunternehmer"} /></SelectItem>
+                  <SelectItem value="gbr"><UiText source={"GbR"} /></SelectItem>
+                  <SelectItem value="gmbh"><UiText source={"GmbH"} /></SelectItem>
+                  <SelectItem value="ug"><UiText source={"UG (haftungsbeschränkt)"} /></SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
             <div className="flex items-start justify-between gap-4 rounded-xl border border-white/10 bg-white/[0.03] p-4">
               <div className="min-w-0">
-                <p className="font-semibold text-white">Small Business Regulation</p>
+                <p className="font-semibold text-white"><UiText source={"Small Business Regulation"} /></p>
                 <p className="text-xs text-slate-400">
-                  § 19 UStG / Kleinunternehmer — no VAT on invoices
-                </p>
+                  <UiText source={"§ 19 UStG / Kleinunternehmer — no VAT on invoices"} /></p>
               </div>
               <Switch
                 checked={s.kleinunternehmer}
@@ -183,7 +186,7 @@ export function SettingsBusinessDocuments({
           <div className="space-y-3">
             <SettingsVerificationUploadRow
               icon={Upload}
-              title="Upload Meisterbrief / Handwerksrolle"
+              title={translateUi("Upload Meisterbrief / Handwerksrolle")}
               state={meisterState}
               onClick={() => meisterInputRef.current?.click()}
             />
@@ -200,7 +203,7 @@ export function SettingsBusinessDocuments({
 
             <SettingsVerificationUploadRow
               icon={ShieldCheck}
-              title="Upload Business Insurance (Betriebshaftpflicht)"
+              title={translateUi("Upload Business Insurance (Betriebshaftpflicht)")}
               state={insuranceState}
               onClick={() => insuranceInputRef.current?.click()}
             />
@@ -223,8 +226,7 @@ export function SettingsBusinessDocuments({
               <span className="flex min-w-0 items-center gap-3">
                 <FileText className="size-5 shrink-0 text-orange" />
                 <span className="truncate text-sm font-semibold text-white">
-                  Tax ID (Steuernummer)
-                </span>
+                  <UiText source={"Tax ID (Steuernummer)"} /></span>
               </span>
               <span className="max-w-[45%] shrink-0 truncate text-right text-xs text-slate-400">
                 {s.steuernummer || "Not set"}
@@ -239,11 +241,10 @@ export function SettingsBusinessDocuments({
               <span className="flex min-w-0 items-center gap-3">
                 <CreditCard className="size-5 shrink-0 text-orange" />
                 <span className="truncate text-sm font-semibold text-white">
-                  Bank Details (IBAN)
-                </span>
+                  <UiText source={"Bank Details (IBAN)"} /></span>
               </span>
               <span className="max-w-[45%] shrink-0 truncate text-right text-xs text-slate-400">
-                {s.iban ? `••••${s.iban.replace(/\s/g, "").slice(-4)}` : "Not set"}
+                {s.iban ? `••••${s.iban.replace(/\s/g, "").slice(-4)}` : translateUi("Not set")}
               </span>
             </button>
 
@@ -255,13 +256,12 @@ export function SettingsBusinessDocuments({
               <span className="flex min-w-0 items-center gap-3">
                 <LinkIcon className="size-5 shrink-0 text-orange" />
                 <span className="truncate text-sm font-semibold text-white">
-                  Social Media &amp; Website
-                </span>
+                  <UiText source={"Social Media &amp; Website"} /></span>
               </span>
               <span className="shrink-0 text-xs text-slate-400">
                 {s.website || s.socialInstagram || s.socialFacebook || s.socialLinkedin
-                  ? "Configured"
-                  : "Not set"}
+                  ? translateUi("Configured")
+                  : translateUi("Not set")}
               </span>
             </button>
 
@@ -272,7 +272,7 @@ export function SettingsBusinessDocuments({
             >
               <span className="flex min-w-0 items-center gap-3">
                 <Languages className="size-5 shrink-0 text-orange" />
-                <span className="truncate text-sm font-semibold text-white">Language</span>
+                <span className="truncate text-sm font-semibold text-white"><UiText source={"Language"} /></span>
               </span>
               <span className="flex shrink-0 items-center gap-1.5 text-xs text-slate-400 leading-none">
                 <span className="text-base leading-none">{currentLang.flag}</span>
@@ -286,13 +286,12 @@ export function SettingsBusinessDocuments({
       <Dialog open={taxOpen} onOpenChange={setTaxOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Tax ID (Steuernummer)</DialogTitle>
+            <DialogTitle><UiText source={"Tax ID (Steuernummer)"} /></DialogTitle>
             <DialogDescription>
-              Your German tax number, shown on outgoing invoices.
-            </DialogDescription>
+              <UiText source={"Your German tax number, shown on outgoing invoices."} /></DialogDescription>
           </DialogHeader>
           <div className="space-y-1.5">
-            <Label htmlFor="tax-id">Steuernummer</Label>
+            <Label htmlFor="tax-id"><UiText source={"Steuernummer"} /></Label>
             <Input
               id="tax-id"
               value={s.steuernummer}
@@ -309,8 +308,7 @@ export function SettingsBusinessDocuments({
                 setTaxOpen(false);
               }}
             >
-              Save
-            </Button>
+              <UiText source={"Save"} /></Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -318,26 +316,26 @@ export function SettingsBusinessDocuments({
       <Dialog open={ibanOpen} onOpenChange={setIbanOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Bank Details</DialogTitle>
-            <DialogDescription>Used to pre-fill IBAN on invoices you send.</DialogDescription>
+            <DialogTitle><UiText source={"Bank Details"} /></DialogTitle>
+            <DialogDescription><UiText source={"Used to pre-fill IBAN on invoices you send."} /></DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
             <div className="space-y-1.5">
-              <Label htmlFor="bank-name">Bank name</Label>
+              <Label htmlFor="bank-name"><UiText source={"Bank name"} /></Label>
               <Input
                 id="bank-name"
                 value={s.bankName}
                 onChange={(e) => update("bankName", e.target.value)}
-                placeholder="e.g. Sparkasse Stuttgart"
+                placeholder={translateUi("e.g. Sparkasse Stuttgart")}
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="iban">IBAN</Label>
+              <Label htmlFor="iban"><UiText source={"IBAN"} /></Label>
               <Input
                 id="iban"
                 value={s.iban}
                 onChange={(e) => update("iban", e.target.value.toUpperCase())}
-                placeholder="DE00 0000 0000 0000 0000 00"
+                placeholder={translateUi("DE00 0000 0000 0000 0000 00")}
                 inputMode="text"
                 autoComplete="off"
                 spellCheck={false}
@@ -351,8 +349,7 @@ export function SettingsBusinessDocuments({
                 setIbanOpen(false);
               }}
             >
-              Save
-            </Button>
+              <UiText source={"Save"} /></Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -360,12 +357,12 @@ export function SettingsBusinessDocuments({
       <Dialog open={socialOpen} onOpenChange={setSocialOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Social Media &amp; Website</DialogTitle>
-            <DialogDescription>Links shown on your public profile.</DialogDescription>
+            <DialogTitle><UiText source={"Social Media &amp; Website"} /></DialogTitle>
+            <DialogDescription><UiText source={"Links shown on your public profile."} /></DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
             <div className="space-y-1.5">
-              <Label htmlFor="website">Website</Label>
+              <Label htmlFor="website"><UiText source={"Website"} /></Label>
               <Input
                 id="website"
                 value={s.website}
@@ -376,7 +373,7 @@ export function SettingsBusinessDocuments({
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="instagram">Instagram</Label>
+              <Label htmlFor="instagram"><UiText source={"Instagram"} /></Label>
               <Input
                 id="instagram"
                 value={s.socialInstagram}
@@ -385,21 +382,21 @@ export function SettingsBusinessDocuments({
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="facebook">Facebook</Label>
+              <Label htmlFor="facebook"><UiText source={"Facebook"} /></Label>
               <Input
                 id="facebook"
                 value={s.socialFacebook}
                 onChange={(e) => update("socialFacebook", e.target.value)}
-                placeholder="facebook.com/yourpage"
+                placeholder={translateUi("facebook.com/yourpage")}
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="linkedin">LinkedIn</Label>
+              <Label htmlFor="linkedin"><UiText source={"LinkedIn"} /></Label>
               <Input
                 id="linkedin"
                 value={s.socialLinkedin}
                 onChange={(e) => update("socialLinkedin", e.target.value)}
-                placeholder="linkedin.com/in/…"
+                placeholder={translateUi("linkedin.com/in/…")}
               />
             </div>
           </div>
@@ -410,8 +407,7 @@ export function SettingsBusinessDocuments({
                 setSocialOpen(false);
               }}
             >
-              Save
-            </Button>
+              <UiText source={"Save"} /></Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -419,28 +415,26 @@ export function SettingsBusinessDocuments({
       <Dialog open={languageOpen} onOpenChange={setLanguageOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Choose language</DialogTitle>
-            <DialogDescription>{LANGUAGES.length} languages available.</DialogDescription>
+            <DialogTitle><UiText source={"Choose language"} /></DialogTitle>
+            <DialogDescription>{LANGUAGES.length}  <UiText source={"languages available."} /></DialogDescription>
           </DialogHeader>
           <div className="max-h-[60vh] overflow-y-auto -mx-2 px-2">
             <ul className="divide-y divide-white/5">
               {LANGUAGES.map((lang) => {
-                const active = lang.code === s.language;
+                const active = lang.code === i18n.language;
                 return (
                   <li key={lang.code}>
                     <button
                       type="button"
-                      onClick={() => {
-                        update("language", lang.code);
+                      disabled={!availableLanguageCodes.includes(lang.code)}
+                      onClick={async () => {
                         try {
-                          document.documentElement.lang = lang.code;
-                          document.documentElement.dir =
-                            lang.code === "ar" || lang.code === "he" ? "rtl" : "ltr";
+                          await selectLanguage(lang.code);
+                          update("language", lang.code);
+                          setLanguageOpen(false);
                         } catch {
-                          /* noop */
+                          toast.error(translateUi("Language could not be loaded. Please try again."));
                         }
-                        toast.success(`Language: ${lang.label}`);
-                        setLanguageOpen(false);
                       }}
                       className="flex w-full items-center justify-between px-3 py-3 text-left hover:bg-white/5 rounded-md"
                     >

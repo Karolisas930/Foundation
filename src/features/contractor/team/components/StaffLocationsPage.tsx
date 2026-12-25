@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * StaffLocationsPage — Business-owner view of team member locations.
  *
@@ -21,6 +22,7 @@ import {
 } from "@/features/contractor/team/staff-locations-store";
 
 export function StaffLocationsPage() {
+  useUiLanguage();
   const [team, setTeam] = useState<TeamMember[]>(() => loadTeam());
   useEffect(() => subscribeTeam(() => setTeam(loadTeam())), []);
   const consent = useConsentMap();
@@ -69,10 +71,9 @@ export function StaffLocationsPage() {
             <MapPin className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="text-lg font-semibold tracking-tight">Staff Locations</h1>
+            <h1 className="text-lg font-semibold tracking-tight"><UiText source={"Staff Locations"} /></h1>
             <p className="text-sm text-muted-foreground">
-              See where consenting team members are, on the way to a job.
-            </p>
+              <UiText source={"See where consenting team members are, on the way to a job."} /></p>
           </div>
         </header>
 
@@ -80,19 +81,15 @@ export function StaffLocationsPage() {
           <div className="flex items-start gap-3">
             <Info className="mt-0.5 h-4 w-4 text-primary" />
             <div className="space-y-1 text-sm">
-              <p className="font-medium">Consent-first location sharing</p>
+              <p className="font-medium"><UiText source={"Consent-first location sharing"} /></p>
               <p className="text-xs text-muted-foreground">
-                Nothing is tracked without an explicit opt-in per member. Sharing can be revoked at
-                any time — stored coordinates are cleared immediately. Under GDPR you should only
-                enable this for genuine operational purposes (dispatch, safety) and disclose it in
-                your privacy notice.
-              </p>
+                <UiText source={"Nothing is tracked without an explicit opt-in per member. Sharing can be revoked at any time — stored coordinates are cleared immediately. Under GDPR you should only enable this for genuine operational purposes (dispatch, safety) and disclose it in your privacy notice."} /></p>
             </div>
           </div>
           <div className="mt-4 grid grid-cols-3 gap-3">
-            <Stat label="Team members" value={staff.length} />
-            <Stat label="Opted in" value={optedIn} />
-            <Stat label="With recent fix" value={withFix} />
+            <Stat label={translateUi("Team members")} value={staff.length} />
+            <Stat label={translateUi("Opted in")} value={optedIn} />
+            <Stat label={translateUi("With recent fix")} value={withFix} />
           </div>
         </div>
 
@@ -132,16 +129,15 @@ export function StaffLocationsPage() {
                               </span>
                             </p>
                             <p className="text-muted-foreground">
-                              Updated {formatRelative(fix.capturedAt)}
+                              <UiText source={"Updated"} />{formatRelative(fix.capturedAt)}
                             </p>
                           </div>
                         ) : (
-                          <p className="mt-2 text-xs text-muted-foreground">No fix captured yet.</p>
+                          <p className="mt-2 text-xs text-muted-foreground"><UiText source={"No fix captured yet."} /></p>
                         )
                       ) : (
                         <p className="mt-2 text-xs text-muted-foreground">
-                          Location sharing is off for this member.
-                        </p>
+                          <UiText source={"Location sharing is off for this member."} /></p>
                       )}
                     </div>
                     <div className="flex flex-col items-end gap-2">
@@ -162,8 +158,7 @@ export function StaffLocationsPage() {
                           rel="noreferrer"
                         >
                           <ExternalLink className="mr-1 h-4 w-4" />
-                          View on map
-                        </a>
+                          <UiText source={"View on map"} /></a>
                       </Button>
                     ) : null}
                     <Button
@@ -173,7 +168,7 @@ export function StaffLocationsPage() {
                       variant={granted ? "default" : "secondary"}
                     >
                       <RefreshCw className="mr-1 h-4 w-4" />
-                      {fix ? "Refresh" : "Capture now"}
+                      {fix ? translateUi("Refresh") : translateUi("Capture now")}
                     </Button>
                   </div>
                 </li>
@@ -198,25 +193,24 @@ function Stat({ label, value }: { label: string; value: number }) {
 }
 
 function ConsentBadge({ granted }: { granted: boolean }) {
+  useUiLanguage();
   return granted ? (
     <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-500">
-      <ShieldCheck className="h-3 w-3" /> Consented
-    </span>
+      <ShieldCheck className="h-3 w-3" /> <UiText source={"Consented"} /></span>
   ) : (
     <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">
-      <ShieldOff className="h-3 w-3" /> Off
-    </span>
+      <ShieldOff className="h-3 w-3" /> <UiText source={"Off"} /></span>
   );
 }
 
 function EmptyState() {
+  useUiLanguage();
   return (
     <div className="rounded-2xl border border-dashed border-border/60 bg-card/40 p-10 text-center">
       <Users className="mx-auto h-6 w-6 text-muted-foreground" />
-      <p className="mt-3 font-medium">No active staff yet</p>
+      <p className="mt-3 font-medium"><UiText source={"No active staff yet"} /></p>
       <p className="mt-1 text-sm text-muted-foreground">
-        Invite team members from Team & Staff, then enable location sharing here.
-      </p>
+        <UiText source={"Invite team members from Team & Staff, then enable location sharing here."} /></p>
     </div>
   );
 }

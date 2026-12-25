@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * SecureDocumentUpload — isolated staff capture module.
  *
@@ -64,6 +65,7 @@ export function SecureDocumentUpload({
   memberName,
   onUploaded,
 }: SecureDocumentUploadProps) {
+  useUiLanguage();
   const uploadFile = useServerFn(uploadPrivateFile);
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const pdfInputRef = useRef<HTMLInputElement>(null);
@@ -159,11 +161,9 @@ export function SecureDocumentUpload({
     <section className="rounded-2xl border border-white/10 bg-white/5 p-4 text-slate-100">
       <header className="mb-3 flex items-center justify-between gap-3">
         <div>
-          <h3 className="text-sm font-semibold">Secure documents</h3>
+          <h3 className="text-sm font-semibold"><UiText source={"Secure documents"} /></h3>
           <p className="text-xs text-slate-400">
-            {memberName ? `Uploads for ${memberName}` : "Camera & PDF capture"} — stored per
-            employee.
-          </p>
+            {memberName ? `Uploads for ${memberName}` : translateUi("Camera & PDF capture")} <UiText source={"— stored per employee."} /></p>
         </div>
       </header>
 
@@ -180,7 +180,7 @@ export function SecureDocumentUpload({
           ) : (
             <Camera className="h-5 w-5" />
           )}
-          <span className="text-xs font-medium">Take photo</span>
+          <span className="text-xs font-medium"><UiText source={"Take photo"} /></span>
         </Button>
         <Button
           type="button"
@@ -194,7 +194,7 @@ export function SecureDocumentUpload({
           ) : (
             <Upload className="h-5 w-5" />
           )}
-          <span className="text-xs font-medium">Upload PDF</span>
+          <span className="text-xs font-medium"><UiText source={"Upload PDF"} /></span>
         </Button>
       </div>
 
@@ -218,18 +218,16 @@ export function SecureDocumentUpload({
 
       <div className="mt-4">
         <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
-          Recent uploads
-        </h4>
+          <UiText source={"Recent uploads"} /></h4>
         {loading ? (
           <div className="flex items-center gap-2 text-xs text-slate-400">
-            <Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading…
-          </div>
+            <Loader2 className="h-3.5 w-3.5 animate-spin" /> <UiText source={"Loading…"} /></div>
         ) : error ? (
           <div className="flex items-center gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
             <AlertTriangle className="h-3.5 w-3.5" /> {error}
           </div>
         ) : logs.length === 0 ? (
-          <p className="text-xs text-slate-400">No documents uploaded yet.</p>
+          <p className="text-xs text-slate-400"><UiText source={"No documents uploaded yet."} /></p>
         ) : (
           <ul className="space-y-1.5">
             {logs.map((log) => (

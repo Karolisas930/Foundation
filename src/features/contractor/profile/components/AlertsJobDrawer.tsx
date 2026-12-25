@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { useEffect, useRef, useState } from "react";
 import {
   ALargeSmall,
@@ -31,6 +32,7 @@ export function AlertsJobDrawer({
   open: boolean;
   onOpenChange: (o: boolean) => void;
 }) {
+  useUiLanguage();
   const [recording, setRecording] = useState(false);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
@@ -218,7 +220,7 @@ export function AlertsJobDrawer({
                     type="button"
                     onClick={cycleSize}
                     aria-label={`Text size: ${sizeKey}. Tap to change.`}
-                    title="Adjust description text size"
+                    title={translateUi("Adjust description text size")}
                     className={cn(
                       "group relative inline-flex shrink-0 items-center gap-1 rounded-full",
                       "border border-white/10 bg-white/[0.04] px-2.5 py-1",
@@ -259,18 +261,15 @@ export function AlertsJobDrawer({
             >
               <div className="mb-2 flex items-center justify-between gap-2">
                 <h4 className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                  Job details
-                </h4>
+                  <UiText source={"Job details"} /></h4>
                 <span className="rounded-full bg-white/[0.05] px-2 py-0.5 text-[10px] font-semibold text-muted-foreground tabular-nums">
-                  {Math.round(fontPx)}px
-                </span>
+                  {Math.round(fontPx)}<UiText source={"px"} /></span>
               </div>
               <p className="leading-relaxed text-slate-200/90" style={{ fontSize: `${fontPx}px` }}>
                 {lead.details}
               </p>
               <p className="mt-3 text-[10.5px] italic text-muted-foreground/70">
-                Tip: pinch to zoom, double-tap, or use the Aa button to resize.
-              </p>
+                <UiText source={"Tip: pinch to zoom, double-tap, or use the Aa button to resize."} /></p>
             </section>
 
             <section
@@ -282,15 +281,14 @@ export function AlertsJobDrawer({
               <div className="flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-orange-glow" />
                 <h4 className="text-[13px] font-bold uppercase tracking-wider text-orange-glow">
-                  AI Voice Quote
-                </h4>
+                  <UiText source={"AI Voice Quote"} /></h4>
               </div>
 
               <div className="mt-4 flex items-center gap-4">
                 <button
                   type="button"
                   onClick={() => setRecording((v) => !v)}
-                  aria-label={recording ? "Stop recording" : "Start recording"}
+                  aria-label={recording ? translateUi("Stop recording") : translateUi("Start recording")}
                   className={cn(
                     "relative grid h-16 w-16 shrink-0 place-items-center rounded-full",
                     "bg-gradient-to-br from-orange-500 to-orange-600 text-white",
@@ -334,12 +332,12 @@ export function AlertsJobDrawer({
 
                 <div className="min-w-0 flex-1">
                   <p className="text-[13.5px] font-semibold text-white">
-                    {recording ? "Listening…" : draft ? "Draft ready" : "Ready to record"}
+                    {recording ? translateUi("Listening…") : draft ? "Draft ready" : "Ready to record"}
                   </p>
                   <p className="mt-0.5 text-[12px] leading-snug text-muted-foreground">
                     {recording
-                      ? "Transcribing your voice in real time…"
-                      : "Speak your scope, price and timing. We handle the wording."}
+                      ? translateUi("Transcribing your voice in real time…")
+                      : translateUi("Speak your scope, price and timing. We handle the wording.")}
                   </p>
                 </div>
               </div>
@@ -367,11 +365,10 @@ export function AlertsJobDrawer({
               >
                 <div className="mb-2 flex items-center justify-between gap-2">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                    Quotation draft
-                  </span>
+                    <UiText source={"Quotation draft"} /></span>
                   <div className="flex items-center gap-2">
                     <span className="rounded-full bg-white/[0.06] px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">
-                      {editing ? "Editing" : "Live preview"}
+                      {editing ? translateUi("Editing") : translateUi("Live preview")}
                     </span>
                     <button
                       type="button"
@@ -379,7 +376,7 @@ export function AlertsJobDrawer({
                         e.stopPropagation();
                         setEditing((v) => !v);
                       }}
-                      aria-label={editing ? "Done editing" : "Edit draft manually"}
+                      aria-label={editing ? translateUi("Done editing") : translateUi("Edit draft manually")}
                       className={cn(
                         "grid h-7 w-7 place-items-center rounded-full border transition",
                         editing
@@ -400,7 +397,7 @@ export function AlertsJobDrawer({
                     onBlur={() => {
                       if (!draft.trim()) setEditing(false);
                     }}
-                    placeholder="Type your quotation here — scope, materials, price and timing…"
+                    placeholder={translateUi("Type your quotation here — scope, materials, price and timing…")}
                     className={cn(
                       "min-h-[140px] w-full resize-none bg-transparent",
                       "text-[13px] leading-relaxed text-slate-100 placeholder:text-muted-foreground",
@@ -449,21 +446,18 @@ export function AlertsJobDrawer({
               {sendState === "sent" ? (
                 <>
                   <Check className="h-4 w-4" strokeWidth={2.6} />
-                  Quotation sent
-                </>
+                  <UiText source={"Quotation sent"} /></>
               ) : sendState === "sending" ? (
                 <>
                   <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
-                  Sending…
-                </>
+                  <UiText source={"Sending…"} /></>
               ) : (
                 <>
                   <Send
                     className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
                     strokeWidth={2.4}
                   />
-                  Send Quotation · Angebot senden
-                </>
+                  <UiText source={"Send Quotation · Angebot senden"} /></>
               )}
             </button>
           </div>

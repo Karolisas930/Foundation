@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * ActiveJobsPage — the tradesperson's daily command center.
  *
@@ -42,6 +43,7 @@ import { JobDetailSheet } from "./JobDetailSheet";
 export const ACTIVE_JOBS_QUERY_KEY = ["contractor", "active-jobs"] as const;
 
 export function ActiveJobsPage() {
+  useUiLanguage();
   const queryClient = useQueryClient();
   const fetchJobs = useServerFn(listMyActiveJobs);
   const saveJob = useServerFn(updateMyActiveJob);
@@ -169,36 +171,34 @@ export function ActiveJobsPage() {
           <Briefcase className="size-5" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-orange-glow">Jobs</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-orange-glow"><UiText source={"Jobs"} /></p>
           <h1 className="mt-0.5 font-display text-2xl font-extrabold tracking-tight text-white">
-            Active Jobs
-          </h1>
+            <UiText source={"Active Jobs"} /></h1>
           <p className="mt-1 text-sm text-slate-400">
-            Your booked and in-progress jobs. Track schedule, crew and progress at a glance.
-          </p>
+            <UiText source={"Your booked and in-progress jobs. Track schedule, crew and progress at a glance."} /></p>
         </div>
       </header>
 
       <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
         <SummaryCard
-          label="Active Jobs"
+          label={translateUi("Active Jobs")}
           value={summary.total}
           icon={<Briefcase className="size-4" />}
         />
         <SummaryCard
-          label="Jobs Today"
+          label={translateUi("Jobs Today")}
           value={summary.today}
           icon={<CalendarDays className="size-4" />}
           accent="text-sky-300"
         />
         <SummaryCard
-          label="Avg. Progress"
+          label={translateUi("Avg. Progress")}
           value={`${summary.avg}%`}
           icon={<Timer className="size-4" />}
           accent="text-orange-glow"
         />
         <SummaryCard
-          label="Overdue"
+          label={translateUi("Overdue")}
           value={summary.overdue}
           icon={<AlertTriangle className="size-4" />}
           accent={summary.overdue > 0 ? "text-rose-300" : "text-slate-300"}
@@ -212,7 +212,7 @@ export function ActiveJobsPage() {
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search by title, client, city or trade…"
+            placeholder={translateUi("Search by title, client, city or trade…")}
             className="h-11 rounded-full border-white/10 bg-white/[0.04] pl-9 text-sm text-white placeholder:text-slate-500 focus-visible:ring-orange/60"
           />
         </div>
@@ -222,15 +222,15 @@ export function ActiveJobsPage() {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="date">Sort: Scheduled date</SelectItem>
-            <SelectItem value="urgency">Sort: Urgency</SelectItem>
-            <SelectItem value="progress">Sort: Progress</SelectItem>
-            <SelectItem value="client">Sort: Client</SelectItem>
+            <SelectItem value="date"><UiText source={"Sort: Scheduled date"} /></SelectItem>
+            <SelectItem value="urgency"><UiText source={"Sort: Urgency"} /></SelectItem>
+            <SelectItem value="progress"><UiText source={"Sort: Progress"} /></SelectItem>
+            <SelectItem value="client"><UiText source={"Sort: Client"} /></SelectItem>
           </SelectContent>
         </Select>
       </div>
 
-      <div role="tablist" aria-label="Active jobs filter" className="mb-4 flex flex-wrap gap-2">
+      <div role="tablist" aria-label={translateUi("Active jobs filter")} className="mb-4 flex flex-wrap gap-2">
         {FILTERS.map((f) => {
           const active = filter === f.id;
           const count =
@@ -287,7 +287,7 @@ export function ActiveJobsPage() {
         </ul>
       ) : jobsQuery.isError ? (
         <div className="rounded-2xl border border-rose-400/30 bg-rose-500/10 p-6 text-center text-sm text-rose-200">
-          Could not load your jobs. {(jobsQuery.error as Error).message}
+          <UiText source={"Could not load your jobs."} />{(jobsQuery.error as Error).message}
         </div>
       ) : visible.length === 0 ? (
         <EmptyState hasQuery={query.length > 0} filter={filter} />

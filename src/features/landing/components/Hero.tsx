@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { ArrowRight, BadgeCheck, HardHat, Lock } from "lucide-react";
@@ -13,6 +14,7 @@ export function Hero({
   openCount: number;
   bwCoverage: number;
 }) {
+  useUiLanguage();
   const { t } = useTranslation();
   return (
     <section className="relative mx-auto max-w-3xl text-center">
@@ -35,8 +37,7 @@ export function Hero({
 
       <div className="inline-flex items-center gap-2 rounded-full chip-glow px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-orange-glow">
         <span className="live-dot" />
-        Live · Baden-Württemberg
-      </div>
+        <UiText source={"Live · Baden-Württemberg"} /></div>
 
       <h1 className="mt-7 font-display text-4xl font-extrabold leading-[1.05] tracking-tight sm:mt-8 sm:text-6xl">
         {t("hero.line1")}
@@ -47,10 +48,7 @@ export function Hero({
       </h1>
 
       <p className="mx-auto mt-6 max-w-xl text-base leading-7 text-foreground/70 sm:mt-7 sm:text-lg sm:leading-8">
-        A construction-grade marketplace for Mannheim, Heidelberg, Karlsruhe, Stuttgart and
-        Freiburg. Post a project in 60 seconds — local trades respond the same day with quotes and
-        clarifying questions.
-      </p>
+        <UiText source={"A construction-grade marketplace for Mannheim, Heidelberg, Karlsruhe, Stuttgart and Freiburg. Post a project in 60 seconds — local trades respond the same day with quotes and clarifying questions."} /></p>
 
       <div className="mt-9 flex flex-wrap items-center justify-center gap-4 sm:mt-10">
         <Button
@@ -59,7 +57,7 @@ export function Hero({
           className="btn-glow btn-glow-hover h-13 px-7 text-sm font-semibold sm:h-14 sm:px-8 sm:text-base animate-pulse shadow-[0_0_25px_rgba(249,115,22,0.5)] border border-orange-500"
         >
           <Link to="/onboarding/profile" search={{ sector: "homeowner" }}>
-            Post your project <ArrowRight className="ml-1.5 size-4" />
+            <UiText source={"Post your project"} /><ArrowRight className="ml-1.5 size-4" />
           </Link>
         </Button>
         <Button
@@ -69,48 +67,46 @@ export function Hero({
           className="h-13 border-border bg-background/80 px-7 text-sm font-semibold text-foreground hover:border-orange/50 hover:bg-accent hover:text-orange-glow sm:h-14 sm:px-8 sm:text-base"
         >
           <Link to="/onboarding/profile" search={{ sector: "handyman" }}>
-            Join as a trade
-          </Link>
+            <UiText source={"Join as a trade"} /></Link>
         </Button>
       </div>
 
       <div className="mt-8 flex flex-wrap justify-center gap-2">
         <TrustBadge
           icon={BadgeCheck}
-          label="Verified Trade Gate"
-          info="Trades self-declare their credentials during onboarding. We don't perform official chamber checks—always verify licenses and insurance directly before hiring."
+          label={translateUi("Verified Trade Gate")}
+          info={translateUi("Trades self-declare their credentials during onboarding. We don't perform official chamber checks—always verify licenses and insurance directly before hiring.")}
         />
-        <TrustBadge icon={Lock} label="GDPR · EU-hosted" />
+        <TrustBadge icon={Lock} label={translateUi("GDPR · EU-hosted")} />
         <TrustBadge
           icon={HardHat}
-          label="Insurance self-declared"
-          info="Trades self-declare their credentials during onboarding. We don't perform official chamber checks—always verify licenses and insurance directly before hiring."
+          label={translateUi("Insurance self-declared")}
+          info={translateUi("Trades self-declare their credentials during onboarding. We don't perform official chamber checks—always verify licenses and insurance directly before hiring.")}
         />
       </div>
 
       <div className="mx-auto mt-10 inline-flex items-center gap-2 rounded-full border border-orange/30 bg-orange/10 px-4 py-2 text-sm font-semibold text-orange-glow">
         <span className="live-dot" />
-        Now open for registration in Baden-Württemberg.
-      </div>
+        <UiText source={"Now open for registration in Baden-Württemberg."} /></div>
 
       <div className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-3">
         {[
           {
             value: verifiedTrades.toLocaleString("de-DE"),
-            label: "Verified Master Pros",
-            cta: "Search directory →",
+            label: translateUi("Verified Master Pros"),
+            cta: translateUi("Search directory →"),
             delay: 0,
           },
           {
             value: `${openCount}+`,
-            label: "Live BW Projects",
-            cta: "Open live feed →",
+            label: translateUi("Live BW Projects"),
+            cta: translateUi("Open live feed →"),
             delay: 0.6,
           },
           {
-            value: `${bwCoverage} cities`,
-            label: "Hero Coverage",
-            cta: "Filter by city →",
+            value: `${bwCoverage} ${translateUi("cities")}`,
+            label: translateUi("Hero Coverage"),
+            cta: translateUi("Filter by city →"),
             delay: 1.2,
           },
         ].map((s) => (

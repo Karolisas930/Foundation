@@ -1,3 +1,4 @@
+import { UiText, useUiLanguage } from "@/i18n/ui";
 /**
  * IntakeProgress — compact step indicator shown at the top of HomeownerForm.
  * Reflects how many of the key sections the user has filled in, giving
@@ -12,6 +13,7 @@ export type IntakeStep = {
 };
 
 export function IntakeProgress({ steps }: { steps: IntakeStep[] }) {
+  useUiLanguage();
   const completed = steps.filter((s) => s.done).length;
   const pct = Math.round((completed / steps.length) * 100);
 
@@ -19,8 +21,7 @@ export function IntakeProgress({ steps }: { steps: IntakeStep[] }) {
     <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.03] p-4 shadow-xl backdrop-blur-sm">
       <div className="flex items-center justify-between gap-3">
         <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-orange-glow">
-          Your progress
-        </p>
+          <UiText source={"Your progress"} /></p>
         <p className="text-xs font-semibold text-slate-200">
           {completed} <span className="text-slate-400">/ {steps.length}</span>
         </p>

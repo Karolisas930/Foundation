@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * ContactSection — email, phone, website. Local-only fields rendered for
  * visual completeness; persistence lives on HandymanProfilePage's save.
@@ -28,13 +29,14 @@ export function ContactSection({
   setWebsite,
   onDirty,
 }: Props) {
+  useUiLanguage();
   return (
     <SectionShell
       id="section-contact"
       icon={Mail}
       eyebrow="Step 4"
-      title="Contact & Business Info"
-      subtitle="How clients reach you. Shown on accepted quotes only."
+      title={translateUi("Contact & Business Info")}
+      subtitle={translateUi("How clients reach you. Shown on accepted quotes only.")}
     >
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
@@ -42,8 +44,7 @@ export function ContactSection({
             htmlFor="pfEmail"
             className="text-xs font-bold uppercase tracking-wider text-slate-400"
           >
-            <Mail className="mr-1 inline size-3" /> Business email
-          </Label>
+            <Mail className="mr-1 inline size-3" /> <UiText source={"Business email"} /></Label>
           <Input
             id="pfEmail"
             type="email"
@@ -62,8 +63,7 @@ export function ContactSection({
             htmlFor="pfPhone"
             className="text-xs font-bold uppercase tracking-wider text-slate-400"
           >
-            <Phone className="mr-1 inline size-3" /> Mobile phone
-          </Label>
+            <Phone className="mr-1 inline size-3" /> <UiText source={"Mobile phone"} /></Label>
           <Input
             id="pfPhone"
             type="tel"
@@ -83,8 +83,7 @@ export function ContactSection({
           htmlFor="pfWeb"
           className="text-xs font-bold uppercase tracking-wider text-slate-400"
         >
-          <Globe className="mr-1 inline size-3" /> Website (optional)
-        </Label>
+          <Globe className="mr-1 inline size-3" /> <UiText source={"Website (optional)"} /></Label>
         <Input
           id="pfWeb"
           type="url"

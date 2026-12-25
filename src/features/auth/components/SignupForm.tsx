@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { useRouterState } from "@tanstack/react-router";
@@ -13,6 +14,7 @@ interface SignupFormProps {
 }
 
 export function SignupForm({ onSuccess }: SignupFormProps) {
+  useUiLanguage();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -69,11 +71,9 @@ export function SignupForm({ onSuccess }: SignupFormProps) {
   if (isSubmitted) {
     return (
       <div className="text-center">
-        <h2 className="text-xl font-semibold text-white">Check your email</h2>
+        <h2 className="text-xl font-semibold text-white"><UiText source={"Check your email"} /></h2>
         <p className="mt-2 text-slate-300">
-          We've sent a confirmation link to <span className="font-semibold">{email}</span>. Click it
-          to finish setting up your account.
-        </p>
+          <UiText source={"We've sent a confirmation link to"} /><span className="font-semibold">{email}</span><UiText source={". Click it to finish setting up your account."} /></p>
         <ResendConfirmationForm
           defaultEmail={email}
           redirectTo={`${window.location.origin}/auth/callback?sector=${account_type}`}
@@ -85,7 +85,7 @@ export function SignupForm({ onSuccess }: SignupFormProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="space-y-2">
-        <Label htmlFor="signup-name">Full name</Label>
+        <Label htmlFor="signup-name"><UiText source={"Full name"} /></Label>
         <Input
           id="signup-name"
           type="text"
@@ -96,7 +96,7 @@ export function SignupForm({ onSuccess }: SignupFormProps) {
         />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="signup-email">Email</Label>
+        <Label htmlFor="signup-email"><UiText source={"Email"} /></Label>
         <Input
           id="signup-email"
           type="email"
@@ -107,7 +107,7 @@ export function SignupForm({ onSuccess }: SignupFormProps) {
         />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="signup-password">Password</Label>
+        <Label htmlFor="signup-password"><UiText source={"Password"} /></Label>
         <Input
           id="signup-password"
           type="password"
@@ -119,15 +119,14 @@ export function SignupForm({ onSuccess }: SignupFormProps) {
         />
       </div>
       <Button type="submit" className="w-full" disabled={submitting}>
-        {submitting ? "Creating account..." : "Create account"}
+        {submitting ? translateUi("Creating account...") : translateUi("Create account")}
       </Button>
       <div className="relative py-2 text-center text-xs text-muted-foreground">
-        <span className="bg-background px-2">or</span>
+        <span className="bg-background px-2"><UiText source={"or"} /></span>
         <div className="absolute inset-x-0 top-1/2 -z-10 h-px bg-border" />
       </div>
       <Button type="button" variant="outline" className="w-full" onClick={handleGoogle}>
-        Continue with Google
-      </Button>
+        <UiText source={"Continue with Google"} /></Button>
     </form>
   );
 }

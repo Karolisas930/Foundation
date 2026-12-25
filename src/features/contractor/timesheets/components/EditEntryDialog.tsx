@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * EditEntryDialog — modal used to edit a single hours entry from the
  * Staff Hours review table.
@@ -30,6 +31,7 @@ export function EditEntryDialog({
   onClose: () => void;
   onSave: (patch: { hours: number; notes: string | null; job: string | null }) => Promise<void>;
 }) {
+  useUiLanguage();
   const [hours, setHours] = useState("");
   const [notes, setNotes] = useState("");
   const [job, setJob] = useState("");
@@ -67,7 +69,7 @@ export function EditEntryDialog({
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-md border-white/10 bg-[#0f172a] text-slate-50">
         <DialogHeader>
-          <DialogTitle className="text-white">Edit hours entry</DialogTitle>
+          <DialogTitle className="text-white"><UiText source={"Edit hours entry"} /></DialogTitle>
           <DialogDescription className="text-slate-400">
             {row ? (
               <>
@@ -80,8 +82,7 @@ export function EditEntryDialog({
         <div className="space-y-4 py-2">
           <div>
             <Label htmlFor="edit-hours" className="text-xs font-medium text-slate-300">
-              Hours
-            </Label>
+              <UiText source={"Hours"} /></Label>
             <Input
               id="edit-hours"
               type="number"
@@ -94,14 +95,13 @@ export function EditEntryDialog({
           </div>
           <div>
             <Label htmlFor="edit-job" className="text-xs font-medium text-slate-300">
-              Job / Project
-            </Label>
+              <UiText source={"Job / Project"} /></Label>
             <Input
               id="edit-job"
               value={job}
               onChange={(e) => setJob(e.target.value)}
               list="edit-job-options"
-              placeholder="e.g. Bathroom renovation"
+              placeholder={translateUi("e.g. Bathroom renovation")}
               className="mt-1.5 bg-navy/40 text-white"
             />
             <datalist id="edit-job-options">
@@ -112,14 +112,13 @@ export function EditEntryDialog({
           </div>
           <div>
             <Label htmlFor="edit-notes" className="text-xs font-medium text-slate-300">
-              Notes
-            </Label>
+              <UiText source={"Notes"} /></Label>
             <Textarea
               id="edit-notes"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               rows={3}
-              placeholder="Optional context"
+              placeholder={translateUi("Optional context")}
               className="mt-1.5 bg-navy/40 text-white"
             />
           </div>
@@ -127,12 +126,10 @@ export function EditEntryDialog({
 
         <DialogFooter className="gap-2 sm:gap-2">
           <Button type="button" variant="outline" onClick={onClose} disabled={saving}>
-            Cancel
-          </Button>
+            <UiText source={"Cancel"} /></Button>
           <Button type="button" onClick={handleSave} disabled={saving} className="gap-2">
             {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-            Save changes
-          </Button>
+            <UiText source={"Save changes"} /></Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

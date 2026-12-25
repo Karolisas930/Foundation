@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { useState } from "react";
 import { CloudRain, CloudSun, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -32,6 +33,7 @@ export function daysUntil(iso: string): number | null {
 }
 
 export function WeatherDelayPredictor() {
+  useUiLanguage();
   const [jobs, setJobs] = useLocalState<ActiveJob[]>("handyman.activeJobs.v1", []);
   const [draft, setDraft] = useState<ActiveJob>({
     id: "",
@@ -51,36 +53,36 @@ export function WeatherDelayPredictor() {
   function risk(j: ActiveJob): { label: string; cls: string; advice: string } {
     if (!j.outdoor)
       return {
-        label: "Low",
+        label: translateUi("Low"),
         cls: "bg-emerald-500/15 text-emerald-300",
         advice: "Indoor work — proceed as planned.",
       };
     if (forecast === "clear")
       return {
-        label: "Low",
+        label: translateUi("Low"),
         cls: "bg-emerald-500/15 text-emerald-300",
         advice: "Conditions look fine, no buffer needed.",
       };
     if (forecast === "rain")
       return {
-        label: "Medium",
+        label: translateUi("Medium"),
         cls: "bg-amber-500/15 text-amber-300",
         advice: "Add a half-day buffer; cover exposed materials tonight.",
       };
     if (forecast === "storm" && j.windSensitive)
       return {
-        label: "High",
+        label: translateUi("High"),
         cls: "bg-rose-500/15 text-rose-300",
         advice: "Pause aerial / roof work and notify the client today.",
       };
     if (forecast === "storm")
       return {
-        label: "High",
+        label: translateUi("High"),
         cls: "bg-rose-500/15 text-rose-300",
         advice: "Expect 1-2 day slip. Pre-warn the client.",
       };
     return {
-      label: "High",
+      label: translateUi("High"),
       cls: "bg-rose-500/15 text-rose-300",
       advice: "Frost risk — protect any wet trades (paint, screed, mortar).",
     };
@@ -90,35 +92,32 @@ export function WeatherDelayPredictor() {
     <ExtraSection
       id="pro-weather-delay"
       icon={CloudRain}
-      title="Weather & Delay Predictor"
-      subtitle="Flag active jobs at risk from the forecast and get a heads-up message to send to clients."
+      title={translateUi("Weather & Delay Predictor")}
+      subtitle={translateUi("Flag active jobs at risk from the forecast and get a heads-up message to send to clients.")}
     >
       <div className="flex flex-wrap items-center gap-3">
         <Label className="text-[11px] uppercase tracking-wider text-slate-400">
-          Forecast next 48h
-        </Label>
+          <UiText source={"Forecast next 48h"} /></Label>
         <Select value={forecast} onValueChange={(v) => setForecast(v as typeof forecast)}>
           <SelectTrigger className="intake-input h-9 w-44">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="clear">Clear / dry</SelectItem>
-            <SelectItem value="rain">Rain</SelectItem>
-            <SelectItem value="storm">Storm / high winds</SelectItem>
-            <SelectItem value="frost">Frost / ice</SelectItem>
+            <SelectItem value="clear"><UiText source={"Clear / dry"} /></SelectItem>
+            <SelectItem value="rain"><UiText source={"Rain"} /></SelectItem>
+            <SelectItem value="storm"><UiText source={"Storm / high winds"} /></SelectItem>
+            <SelectItem value="frost"><UiText source={"Frost / ice"} /></SelectItem>
           </SelectContent>
         </Select>
         <span className="text-[11px] text-slate-500">
           <CloudSun className="mr-1 inline size-3" />
-          Wire to a real weather API later — same UI.
-        </span>
+          <UiText source={"Wire to a real weather API later — same UI."} /></span>
       </div>
 
       <ul className="mt-3 space-y-2">
         {jobs.length === 0 && (
           <li className="rounded-lg border border-white/10 bg-white/[0.03] p-3 text-xs text-slate-400">
-            Add an active job below to start tracking weather risk.
-          </li>
+            <UiText source={"Add an active job below to start tracking weather risk."} /></li>
         )}
         {jobs.map((j) => {
           const r = risk(j);
@@ -131,21 +130,19 @@ export function WeatherDelayPredictor() {
                 <div className="flex items-baseline justify-between gap-2">
                   <p className="truncate text-sm font-semibold text-white">{j.name}</p>
                   <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${r.cls}`}>
-                    {r.label} risk
-                  </span>
+                    {r.label} <UiText source={"risk"} /></span>
                 </div>
                 <p className="text-[11px] text-slate-400">
-                  {j.outdoor ? "Outdoor" : "Indoor"}
-                  {j.windSensitive ? " · wind-sensitive" : ""}
+                  {j.outdoor ? translateUi("Outdoor") : translateUi("Indoor")}
+                  {j.windSensitive ? translateUi(" · wind-sensitive") : ""}
                   {" · "}
-                  {j.daysLeft} day{j.daysLeft === 1 ? "" : "s"} left
-                </p>
+                  {j.daysLeft}  <UiText source={"day"} />{j.daysLeft === 1 ? "" : "s"} <UiText source={"left"} /></p>
                 <p className="mt-1 text-xs text-slate-300">{r.advice}</p>
               </div>
               <button
                 onClick={() => setJobs((arr) => arr.filter((x) => x.id !== j.id))}
                 className="text-slate-400 hover:text-rose-300"
-                aria-label="Remove job"
+                aria-label={translateUi("Remove job")}
               >
                 <Trash2 className="size-4" />
               </button>
@@ -158,18 +155,18 @@ export function WeatherDelayPredictor() {
         <Input
           value={draft.name}
           onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))}
-          placeholder="Job name e.g. Roof repair Schmidt"
+          placeholder={translateUi("Job name e.g. Roof repair Schmidt")}
           className="intake-input h-10"
         />
         <label className="flex items-center gap-2 rounded-md border border-white/10 bg-white/[0.03] px-3 text-xs text-slate-200">
-          Outdoor{" "}
+          <UiText source={"Outdoor"} />{" "}
           <Switch
             checked={draft.outdoor}
             onCheckedChange={(v) => setDraft((d) => ({ ...d, outdoor: v }))}
           />
         </label>
         <label className="flex items-center gap-2 rounded-md border border-white/10 bg-white/[0.03] px-3 text-xs text-slate-200">
-          Wind{" "}
+          <UiText source={"Wind"} />{" "}
           <Switch
             checked={draft.windSensitive}
             onCheckedChange={(v) => setDraft((d) => ({ ...d, windSensitive: v }))}

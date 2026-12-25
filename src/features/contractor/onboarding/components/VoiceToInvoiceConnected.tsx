@@ -1,4 +1,5 @@
 // @ts-nocheck — generated Supabase types don't yet include the invoicing schema
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * VoiceToInvoiceConnected
  *
@@ -72,6 +73,7 @@ function formatEUR(n: number) {
 }
 
 export function VoiceToInvoiceConnected() {
+  useUiLanguage();
   const { user, isAuthenticated } = useAuth();
   // Demo users have ids starting with "demo:" — treat as unauthenticated for DB.
   const dbAuth = isAuthenticated && !!user?.id && !user.id.startsWith("demo:");
@@ -378,36 +380,33 @@ export function VoiceToInvoiceConnected() {
           <FileText className="size-5" />
         </div>
         <div className="min-w-0 flex-1">
-          <h3 className="text-base font-bold tracking-tight text-white">Voice-to-Invoice</h3>
+          <h3 className="text-base font-bold tracking-tight text-white"><UiText source={"Voice-to-Invoice"} /></h3>
           <p className="text-xs text-slate-400">
-            Dictate the job, pick a client, apply surcharges & VAT, save or send.
-          </p>
+            <UiText source={"Dictate the job, pick a client, apply surcharges & VAT, save or send."} /></p>
         </div>
         {!dbAuth && (
           <span className="rounded-full bg-amber-500/15 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-amber-300">
-            Sign in to save
-          </span>
+            <UiText source={"Sign in to save"} /></span>
         )}
       </div>
 
       {/* Mode + Number */}
       <div className="mt-4 grid gap-2 sm:grid-cols-3">
         <div>
-          <Label className="text-[11px] uppercase tracking-wider text-slate-400">Mode</Label>
+          <Label className="text-[11px] uppercase tracking-wider text-slate-400"><UiText source={"Mode"} /></Label>
           <Select value={mode} onValueChange={(v) => setMode(v as Mode)}>
             <SelectTrigger className="intake-input mt-1.5 h-10">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="fixed">Fixed Price</SelectItem>
-              <SelectItem value="hourly">Hourly</SelectItem>
+              <SelectItem value="fixed"><UiText source={"Fixed Price"} /></SelectItem>
+              <SelectItem value="hourly"><UiText source={"Hourly"} /></SelectItem>
             </SelectContent>
           </Select>
         </div>
         <div className="sm:col-span-2">
           <Label className="text-[11px] uppercase tracking-wider text-slate-400">
-            Invoice number
-          </Label>
+            <UiText source={"Invoice number"} /></Label>
           <Input
             value={number}
             onChange={(e) => setNumber(e.target.value)}
@@ -418,7 +417,7 @@ export function VoiceToInvoiceConnected() {
 
       {/* Client picker */}
       <div className="mt-3">
-        <Label className="text-[11px] uppercase tracking-wider text-slate-400">Client</Label>
+        <Label className="text-[11px] uppercase tracking-wider text-slate-400"><UiText source={"Client"} /></Label>
         <div className="mt-1.5 flex gap-2">
           <Popover open={clientPopoverOpen} onOpenChange={setClientPopoverOpen}>
             <PopoverTrigger asChild>
@@ -432,7 +431,7 @@ export function VoiceToInvoiceConnected() {
                     setClientPopoverOpen(true);
                   }}
                   onFocus={() => setClientPopoverOpen(true)}
-                  placeholder="Search saved clients or type a new name…"
+                  placeholder={translateUi("Search saved clients or type a new name…")}
                   className="intake-input h-10 pl-9"
                 />
                 {clientQuery && (
@@ -440,7 +439,7 @@ export function VoiceToInvoiceConnected() {
                     type="button"
                     onClick={clearClient}
                     className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 hover:bg-white/10"
-                    aria-label="Clear client"
+                    aria-label={translateUi("Clear client")}
                   >
                     <X className="size-3.5" />
                   </button>
@@ -451,13 +450,11 @@ export function VoiceToInvoiceConnected() {
               <div className="max-h-64 overflow-y-auto py-1">
                 {!dbAuth && (
                   <div className="px-3 py-2 text-xs text-slate-400">
-                    Sign in to load saved clients.
-                  </div>
+                    <UiText source={"Sign in to load saved clients."} /></div>
                 )}
                 {dbAuth && filteredClients.length === 0 && (
                   <div className="px-3 py-2 text-xs text-slate-400">
-                    No matches — press enter to create a new client on save.
-                  </div>
+                    <UiText source={"No matches — press enter to create a new client on save."} /></div>
                 )}
                 {filteredClients.map((c) => (
                   <button
@@ -480,19 +477,19 @@ export function VoiceToInvoiceConnected() {
           <Input
             value={clientEmail}
             onChange={(e) => setClientEmail(e.target.value)}
-            placeholder="Client email"
+            placeholder={translateUi("Client email")}
             className="intake-input h-10"
           />
           <Input
             value={clientAddress}
             onChange={(e) => setClientAddress(e.target.value)}
-            placeholder="Address"
+            placeholder={translateUi("Address")}
             className="intake-input h-10 sm:col-span-1"
           />
           <Input
             value={clientVat}
             onChange={(e) => setClientVat(e.target.value)}
-            placeholder="VAT ID (auto-suggested)"
+            placeholder={translateUi("VAT ID (auto-suggested)")}
             className="intake-input h-10"
           />
         </div>
@@ -500,17 +497,17 @@ export function VoiceToInvoiceConnected() {
 
       {/* Job summary + dictation */}
       <div className="mt-3">
-        <Label className="text-[11px] uppercase tracking-wider text-slate-400">Job summary</Label>
+        <Label className="text-[11px] uppercase tracking-wider text-slate-400"><UiText source={"Job summary"} /></Label>
         <Textarea
           value={summary}
           onChange={(e) => setSummary(e.target.value)}
-          placeholder="e.g. Küchensiphon getauscht, Unterschrank abgedichtet…"
+          placeholder={translateUi("e.g. Küchensiphon getauscht, Unterschrank abgedichtet…")}
           className="intake-input mt-1.5 min-h-[100px]"
         />
         <div className="mt-2 flex items-center gap-2">
           <VoiceDictateButton
             onAppend={(t) => setSummary((s) => (s ? `${s} ${t}` : t))}
-            label="Dictate (DE)"
+            label={translateUi("Dictate (DE)")}
             lang="de-DE"
           />
         </div>
@@ -521,8 +518,7 @@ export function VoiceToInvoiceConnected() {
         {mode === "fixed" ? (
           <div className="sm:col-span-2">
             <Label className="text-[11px] uppercase tracking-wider text-slate-400">
-              Fixed amount (net €)
-            </Label>
+              <UiText source={"Fixed amount (net €)"} /></Label>
             <Input
               type="number"
               step="0.01"
@@ -535,8 +531,7 @@ export function VoiceToInvoiceConnected() {
           <>
             <div>
               <Label className="text-[11px] uppercase tracking-wider text-slate-400">
-                Hourly rate (€)
-              </Label>
+                <UiText source={"Hourly rate (€)"} /></Label>
               <Input
                 type="number"
                 step="0.01"
@@ -546,7 +541,7 @@ export function VoiceToInvoiceConnected() {
               />
             </div>
             <div>
-              <Label className="text-[11px] uppercase tracking-wider text-slate-400">Hours</Label>
+              <Label className="text-[11px] uppercase tracking-wider text-slate-400"><UiText source={"Hours"} /></Label>
               <Input
                 type="number"
                 step="0.25"
@@ -558,15 +553,15 @@ export function VoiceToInvoiceConnected() {
           </>
         )}
         <div>
-          <Label className="text-[11px] uppercase tracking-wider text-slate-400">VAT %</Label>
+          <Label className="text-[11px] uppercase tracking-wider text-slate-400"><UiText source={"VAT %"} /></Label>
           <Select value={String(vatRate)} onValueChange={(v) => setVatRate(Number(v))}>
             <SelectTrigger className="intake-input mt-1.5 h-10">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="0">0% (Kleinunternehmer)</SelectItem>
+              <SelectItem value="0"><UiText source={"0% (Kleinunternehmer)"} /></SelectItem>
               <SelectItem value="7">7%</SelectItem>
-              <SelectItem value="19">19% (Standard)</SelectItem>
+              <SelectItem value="19"><UiText source={"19% (Standard)"} /></SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -575,24 +570,23 @@ export function VoiceToInvoiceConnected() {
       {/* Surcharges */}
       <div className="mt-4 rounded-xl border border-white/10 bg-white/[0.03] p-3">
         <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-300">
-          Surcharges
-        </div>
+          <UiText source={"Surcharges"} /></div>
         <SurchargeRow
-          label="Night"
+          label={translateUi("Night")}
           active={night}
           onToggle={setNight}
           pct={nightPct}
           onPct={setNightPct}
         />
         <SurchargeRow
-          label="Weekend"
+          label={translateUi("Weekend")}
           active={weekend}
           onToggle={setWeekend}
           pct={weekendPct}
           onPct={setWeekendPct}
         />
         <SurchargeRow
-          label="Holiday"
+          label={translateUi("Holiday")}
           active={holiday}
           onToggle={setHoliday}
           pct={holidayPct}
@@ -603,23 +597,23 @@ export function VoiceToInvoiceConnected() {
       {/* Totals */}
       <div className="mt-4 space-y-1 rounded-xl bg-white/[0.03] p-3 text-xs text-slate-300">
         <div className="flex justify-between">
-          <span>Subtotal</span>
+          <span><UiText source={"Subtotal"} /></span>
           <span>{formatEUR(computed.base)}</span>
         </div>
         <div className="flex justify-between">
-          <span>Surcharges</span>
+          <span><UiText source={"Surcharges"} /></span>
           <span>{formatEUR(computed.surchargeTotal)}</span>
         </div>
         <div className="flex justify-between">
-          <span>Net</span>
+          <span><UiText source={"Net"} /></span>
           <span>{formatEUR(computed.net)}</span>
         </div>
         <div className="flex justify-between">
-          <span>VAT ({vatRate}%)</span>
+          <span><UiText source={"VAT ("} />{vatRate}%)</span>
           <span>{formatEUR(computed.vat)}</span>
         </div>
         <div className="flex justify-between text-sm font-bold text-white">
-          <span>Total</span>
+          <span><UiText source={"Total"} /></span>
           <span>{formatEUR(computed.gross)}</span>
         </div>
       </div>
@@ -632,57 +626,52 @@ export function VoiceToInvoiceConnected() {
           onClick={() => setPreviewOpen(true)}
           className="h-10 rounded-full border-white/20 bg-white/[0.04] px-4 text-xs text-white hover:bg-white/10"
         >
-          <Sparkles className="mr-1.5 size-4" /> Preview Invoice
-        </Button>
+          <Sparkles className="mr-1.5 size-4" /> <UiText source={"Preview Invoice"} /></Button>
         <Button
           type="button"
           variant="outline"
           onClick={openPrintPreview}
           className="h-10 rounded-full border-white/20 bg-white/[0.04] px-4 text-xs text-white hover:bg-white/10"
         >
-          <Printer className="mr-1.5 size-4" /> Print / PDF
-        </Button>
+          <Printer className="mr-1.5 size-4" /> <UiText source={"Print / PDF"} /></Button>
         <Button
           type="button"
           onClick={handleSaveDraft}
           disabled={saving || !dbAuth}
           className="btn-glow btn-glow-hover h-10 rounded-full px-4 text-xs"
         >
-          <Save className="mr-1.5 size-4" /> Save Draft
-        </Button>
+          <Save className="mr-1.5 size-4" /> <UiText source={"Save Draft"} /></Button>
         <Button
           type="button"
           onClick={handleSend}
           disabled={saving || !dbAuth}
           className="btn-glow btn-glow-hover h-10 rounded-full px-4 text-xs"
         >
-          <Send className="mr-1.5 size-4" /> Send Invoice
-        </Button>
+          <Send className="mr-1.5 size-4" /> <UiText source={"Send Invoice"} /></Button>
       </div>
 
       {/* Preview Modal */}
       <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>Invoice preview — {number}</DialogTitle>
+            <DialogTitle><UiText source={"Invoice preview —"} /> {number}</DialogTitle>
           </DialogHeader>
           <div className="space-y-3 text-sm">
             <div>
               <div className="text-xs uppercase tracking-wider text-muted-foreground">
-                Billed to
-              </div>
+                <UiText source={"Billed to"} /></div>
               <div className="font-medium">{clientQuery || "—"}</div>
               <div className="text-xs text-muted-foreground">{clientAddress}</div>
-              {clientVat && <div className="text-xs text-muted-foreground">VAT {clientVat}</div>}
+              {clientVat && <div className="text-xs text-muted-foreground"><UiText source={"VAT"} /> {clientVat}</div>}
             </div>
             <div className="rounded-lg border">
               <table className="w-full text-xs">
                 <thead className="bg-muted/40">
                   <tr>
-                    <th className="p-2 text-left">Description</th>
-                    <th className="p-2 text-right">Qty</th>
-                    <th className="p-2 text-right">Unit €</th>
-                    <th className="p-2 text-right">Total</th>
+                    <th className="p-2 text-left"><UiText source={"Description"} /></th>
+                    <th className="p-2 text-right"><UiText source={"Qty"} /></th>
+                    <th className="p-2 text-right"><UiText source={"Unit €"} /></th>
+                    <th className="p-2 text-right"><UiText source={"Total"} /></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -699,27 +688,25 @@ export function VoiceToInvoiceConnected() {
             </div>
             <div className="space-y-1 text-xs">
               <div className="flex justify-between">
-                <span>Net</span>
+                <span><UiText source={"Net"} /></span>
                 <span>{formatEUR(computed.net)}</span>
               </div>
               <div className="flex justify-between">
-                <span>VAT ({vatRate}%)</span>
+                <span><UiText source={"VAT ("} />{vatRate}%)</span>
                 <span>{formatEUR(computed.vat)}</span>
               </div>
               <div className="flex justify-between text-sm font-bold">
-                <span>Total</span>
+                <span><UiText source={"Total"} /></span>
                 <span>{formatEUR(computed.gross)}</span>
               </div>
             </div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setPreviewOpen(false)}>
-              Close
-            </Button>
+              <UiText source={"Close"} /></Button>
             <Button onClick={openPrintPreview}>
               <Printer className="mr-1.5 size-4" />
-              Print / PDF
-            </Button>
+              <UiText source={"Print / PDF"} /></Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

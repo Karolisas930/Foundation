@@ -1,3 +1,4 @@
+import { translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * FeatureModal — glassmorphic dialog wrapper for individual tool/feature panels.
  *
@@ -32,6 +33,7 @@ export function FeatureModal({
   icon: Icon,
   children,
 }: FeatureModalProps) {
+  useUiLanguage();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
@@ -67,7 +69,7 @@ export function FeatureModal({
             </div>
           </div>
           <DialogClose
-            aria-label="Close"
+            aria-label={translateUi("Close")}
             className="shrink-0 grid size-9 place-items-center rounded-full border border-white/10 bg-white/5 text-slate-200 transition-colors hover:border-orange/40 hover:bg-orange/10 hover:text-orange focus:outline-none focus:ring-2 focus:ring-orange/40"
           >
             <X className="size-4" />

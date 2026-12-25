@@ -1,3 +1,4 @@
+import { UiText, useUiLanguage } from "@/i18n/ui";
 /**
  * TaxToolsSheet — coordinator. Wires data + computations + sub-panels.
  */
@@ -27,6 +28,7 @@ export function TaxToolsSheet({
   open: boolean;
   onOpenChange: (o: boolean) => void;
 }) {
+  useUiLanguage();
   const { user } = useAuth();
   const userId = user?.id ?? null;
   const { loading, invoices, receipts, trips, settings } = useTaxData(open, userId);
@@ -45,9 +47,8 @@ export function TaxToolsSheet({
         <SheetHeader className="px-6 pt-6">
           <SheetTitle className="flex items-center gap-2 text-white">
             <Scale className="size-5 text-orange" strokeWidth={1.5} />
-            Tax Tools
-          </SheetTitle>
-          <SheetDescription>VAT, profit and mileage allowance — at a glance.</SheetDescription>
+            <UiText source={"Tax Tools"} /></SheetTitle>
+          <SheetDescription><UiText source={"VAT, profit and mileage allowance — at a glance."} /></SheetDescription>
         </SheetHeader>
 
         <div className="px-6 pt-4">
@@ -69,8 +70,7 @@ export function TaxToolsSheet({
 
         {loading && (
           <div className="flex items-center justify-center gap-2 px-6 py-16 text-sm text-white/60">
-            <Loader2 className="size-4 animate-spin" /> Loading data…
-          </div>
+            <Loader2 className="size-4 animate-spin" /> <UiText source={"Loading data…"} /></div>
         )}
 
         {!loading && (
@@ -105,12 +105,10 @@ export function TaxToolsSheet({
                 <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-white/10 bg-white/[0.02] px-6 py-8 text-center">
                   <Inbox className="size-8 text-white/40" strokeWidth={1.5} />
                   <p className="text-sm font-semibold text-white/80">
-                    No data yet for {c.periodLabel}
+                    <UiText source={"No data yet for"} />{c.periodLabel}
                   </p>
                   <p className="max-w-xs text-xs text-white/50">
-                    Create invoices, add receipts or log trips — the breakdown will appear here
-                    automatically.
-                  </p>
+                    <UiText source={"Create invoices, add receipts or log trips — the breakdown will appear here automatically."} /></p>
                 </div>
               </section>
             )}
@@ -137,8 +135,7 @@ export function TaxToolsSheet({
 
         <div className="px-6 pb-8 pt-6">
           <Button variant="outline" className="w-full" onClick={() => onOpenChange(false)}>
-            <X className="h-4 w-4" strokeWidth={1.5} /> Close
-          </Button>
+            <X className="h-4 w-4" strokeWidth={1.5} /> <UiText source={"Close"} /></Button>
         </div>
       </SheetContent>
     </Sheet>

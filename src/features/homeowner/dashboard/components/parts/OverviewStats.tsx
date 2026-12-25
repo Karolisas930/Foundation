@@ -1,3 +1,4 @@
+import { translateUi, useUiLanguage } from "@/i18n/ui";
 import { Award, CalendarCheck2, ClipboardCheck, Handshake, type Wrench } from "lucide-react";
 import type { EcosystemProject, EcosystemProposal } from "@/core/demo-session";
 import { cn } from "@/lib/utils";
@@ -12,6 +13,7 @@ export function OverviewStats({
   proposals: EcosystemProposal[];
   siteVisits: Record<string, SiteVisit>;
 }) {
+  useUiLanguage();
   const activeProjects = projects.filter((p) => p.status !== "completed").length;
   const totalBids = proposals.filter((b) =>
     projects.some((p) => p.id === b.projectId && p.status !== "completed"),
@@ -28,15 +30,15 @@ export function OverviewStats({
     icon: typeof Wrench;
     tint: string;
   }> = [
-    { label: "Active projects", value: activeProjects, icon: ClipboardCheck, tint: "text-orange" },
-    { label: "Incoming bids", value: totalBids, icon: Handshake, tint: "text-sky-300" },
+    { label: translateUi("Active projects"), value: activeProjects, icon: ClipboardCheck, tint: "text-orange" },
+    { label: translateUi("Incoming bids"), value: totalBids, icon: Handshake, tint: "text-sky-300" },
     {
-      label: "Scheduled visits",
+      label: translateUi("Scheduled visits"),
       value: scheduledVisits,
       icon: CalendarCheck2,
       tint: "text-emerald-300",
     },
-    { label: "Awarded", value: awarded, icon: Award, tint: "text-amber-300" },
+    { label: translateUi("Awarded"), value: awarded, icon: Award, tint: "text-amber-300" },
   ];
 
   return (

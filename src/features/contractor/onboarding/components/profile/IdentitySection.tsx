@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * IdentitySection — first name, last name, business name.
  */
@@ -27,13 +28,14 @@ export function IdentitySection({
   setBusinessName,
   onDirty,
 }: Props) {
+  useUiLanguage();
   return (
     <SectionShell
       id="section-identity"
       icon={UserCircle2}
       eyebrow="Step 1"
-      title="Identity"
-      subtitle="How clients will recognise you on quotes, invoices and the public listing."
+      title={translateUi("Identity")}
+      subtitle={translateUi("How clients will recognise you on quotes, invoices and the public listing.")}
     >
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
@@ -41,8 +43,7 @@ export function IdentitySection({
             htmlFor="pfFirst"
             className="text-xs font-bold uppercase tracking-wider text-slate-400"
           >
-            First name
-          </Label>
+            <UiText source={"First name"} /></Label>
           <Input
             id="pfFirst"
             value={firstName}
@@ -59,8 +60,7 @@ export function IdentitySection({
             htmlFor="pfLast"
             className="text-xs font-bold uppercase tracking-wider text-slate-400"
           >
-            Last name
-          </Label>
+            <UiText source={"Last name"} /></Label>
           <Input
             id="pfLast"
             value={lastName}
@@ -78,8 +78,7 @@ export function IdentitySection({
           htmlFor="pfBiz"
           className="text-xs font-bold uppercase tracking-wider text-slate-400"
         >
-          Business name
-        </Label>
+          <UiText source={"Business name"} /></Label>
         <Input
           id="pfBiz"
           value={businessName}
@@ -88,7 +87,7 @@ export function IdentitySection({
             onDirty();
           }}
           readOnly={!editing}
-          placeholder="e.g. Weber Bau GmbH"
+          placeholder={translateUi("e.g. Weber Bau GmbH")}
           className="intake-input mt-2 read-only:cursor-not-allowed read-only:opacity-80"
         />
       </div>

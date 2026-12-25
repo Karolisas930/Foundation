@@ -16,8 +16,11 @@ export type SupportedLang = {
   flag: string;
 };
 
+// Keep pending languages visible without pretending they have translations.
+export const availableLanguageCodes = ["en", "de", "lt", "fr", "bg", "hr", "cs", "da", "nl", "et"];
+
 // 24 official EU languages + Swiss German (gsw), Russian, Ukrainian, Norwegian.
-// Only en/de have full translation bundles; the rest fall back to English.
+// Each language loads its own static interface dictionary on demand.
 export const supportedLanguages: SupportedLang[] = [
   { code: "en", label: "English", flag: "🇬🇧" },
   { code: "bg", label: "Български", flag: "🇧🇬" },
@@ -59,10 +62,37 @@ if (!i18n.isInitialized) {
     resources,
     lng: "en",
     fallbackLng: "en",
+    supportedLngs: supportedLanguages.map((language) => language.code),
+    ns: ["translation", "ui"],
+    defaultNS: "translation",
+    keySeparator: false,
     interpolation: { escapeValue: false },
     partialBundledLanguages: true,
     returnNull: false,
   });
+}
+
+/** Load only the selected language, not all 28 dictionaries into server memory. */
+export async function selectLanguage(code: string): Promise<void> {
+  if (!supportedLanguages.some((language) => language.code === code)) return;
+  if (!availableLanguageCodes.includes(code)) throw new Error("This language is awaiting translation.");
+  if (code !== "en" && !i18n.hasResourceBundle(code, "ui")) {
+    const response = await fetch(`/i18n/${code}.json`);
+    if (!response.ok) throw new Error("Language could not be loaded. Please try again.");
+    const dictionary: { ui: Record<string, string>; translation: Record<string, string> } = await response.json();
+    i18n.addResourceBundle(code, "ui", dictionary.ui, true, true);
+    i18n.addResourceBundle(code, "translation", dictionary.translation, true, true);
+  }
+  await i18n.changeLanguage(code);
+  document.documentElement.lang = code;
+  document.documentElement.dir = "ltr";
+  document.cookie = `handwerk_language=${code}; Path=/; Max-Age=31536000; SameSite=Lax`;
+}
+
+/** Called after hydration so the initial client and server markup agree. */
+export function restoreLanguage(): void {
+  const saved = document.cookie.split("; ").find((entry) => entry.startsWith("handwerk_language="))?.split("=")[1];
+  if (saved) void selectLanguage(saved).catch(() => { /* Retain English if offline. */ });
 }
 
 export default i18n;

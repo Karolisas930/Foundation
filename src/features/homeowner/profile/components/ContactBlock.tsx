@@ -1,3 +1,4 @@
+import { translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * ContactBlock — Privacy Serializer Gate frontend surface.
  *
@@ -25,6 +26,7 @@ interface ContactBlockProps {
 const card = "rounded-2xl border border-white/[0.05] bg-white/[0.025] p-6";
 
 export function ContactBlock({ unlocked, contact }: ContactBlockProps) {
+  useUiLanguage();
   const { t } = useTranslation();
   if (!unlocked || !contact) {
     return (
@@ -66,7 +68,7 @@ export function ContactBlock({ unlocked, contact }: ContactBlockProps) {
         {contact.website_url && (
           <ContactRow
             icon={<Globe className="size-4" />}
-            label="Website"
+            label={translateUi("Website")}
             value={contact.website_url}
             href={contact.website_url}
           />
@@ -74,7 +76,7 @@ export function ContactBlock({ unlocked, contact }: ContactBlockProps) {
         {contact.instagram_handle && (
           <ContactRow
             icon={<Instagram className="size-4" />}
-            label="Instagram"
+            label={translateUi("Instagram")}
             value={`@${contact.instagram_handle.replace(/^@/, "")}`}
             href={`https://instagram.com/${contact.instagram_handle.replace(/^@/, "")}`}
           />
@@ -82,7 +84,7 @@ export function ContactBlock({ unlocked, contact }: ContactBlockProps) {
         {contact.phone_e164 && (
           <ContactRow
             icon={<Phone className="size-4" />}
-            label="Business phone"
+            label={translateUi("Business phone")}
             value={contact.phone_e164}
             href={`tel:${contact.phone_e164}`}
           />

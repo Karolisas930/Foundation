@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -106,6 +107,7 @@ function formatFullDate(d: Date) {
 }
 
 export function CalendarPage() {
+  useUiLanguage();
   const [entries, setEntries] = useState<CalendarEntry[]>([]);
   useEffect(() => {
     let alive = true;
@@ -141,10 +143,9 @@ export function CalendarPage() {
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-6">
       <header className="mb-6">
-        <h1 className="text-2xl font-bold tracking-tight text-white">Calendar</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-white"><UiText source={"Calendar"} /></h1>
         <p className="mt-1 text-sm text-white/60">
-          Approved jobs, homeowner availability, and the dates you can confirm.
-        </p>
+          <UiText source={"Approved jobs, homeowner availability, and the dates you can confirm."} /></p>
       </header>
 
       <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 shadow-[0_1px_0_0_rgba(255,255,255,0.04)_inset] backdrop-blur-sm">
@@ -153,10 +154,9 @@ export function CalendarPage() {
             <CalendarIcon className="h-4.5 w-4.5" strokeWidth={1.75} />
           </div>
           <div className="min-w-0">
-            <h2 className="text-sm font-semibold text-white">Month view</h2>
+            <h2 className="text-sm font-semibold text-white"><UiText source={"Month view"} /></h2>
             <p className="text-xs text-white/55">
-              Tap a day to see approved jobs and open windows.
-            </p>
+              <UiText source={"Tap a day to see approved jobs and open windows."} /></p>
           </div>
         </div>
 
@@ -177,12 +177,10 @@ export function CalendarPage() {
         <div className="mt-3 flex flex-wrap items-center gap-3 text-[11px] text-white/60">
           <span className="inline-flex items-center gap-1.5">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-            Approved job
-          </span>
+            <UiText source={"Approved job"} /></span>
           <span className="inline-flex items-center gap-1.5">
             <span className="h-1.5 w-1.5 rounded-full bg-sky-400" />
-            Homeowner availability
-          </span>
+            <UiText source={"Homeowner availability"} /></span>
         </div>
       </section>
 
@@ -190,14 +188,13 @@ export function CalendarPage() {
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white/45">
-              Selected day
-            </p>
+              <UiText source={"Selected day"} /></p>
             <h3 className="mt-0.5 truncate text-base font-semibold text-white">
-              {selected ? formatFullDate(selected) : "No day selected"}
+              {selected ? formatFullDate(selected) : translateUi("No day selected")}
             </h3>
           </div>
           <span className="shrink-0 rounded-full bg-white/[0.06] px-2.5 py-1 text-[11px] font-semibold text-white/70 ring-1 ring-inset ring-white/10">
-            {dayEntries.length} {dayEntries.length === 1 ? "item" : "items"}
+            {dayEntries.length} {dayEntries.length === 1 ? translateUi("item") : translateUi("items")}
           </span>
         </div>
 
@@ -205,8 +202,7 @@ export function CalendarPage() {
           {dayEntries.length === 0 && (
             <div className="flex items-center gap-3 rounded-xl border border-dashed border-white/10 bg-white/[0.02] px-4 py-6 text-sm text-white/55">
               <Sparkles className="h-4 w-4 text-white/40" strokeWidth={1.75} />
-              Nothing scheduled. Pick another day or wait for new matches.
-            </div>
+              <UiText source={"Nothing scheduled. Pick another day or wait for new matches."} /></div>
           )}
 
           {dayEntries.map((entry) => {
@@ -232,7 +228,7 @@ export function CalendarPage() {
                         ) : (
                           <Clock className="h-3 w-3" strokeWidth={2} />
                         )}
-                        {approved ? "Approved" : "Available"}
+                        {approved ? translateUi("Approved") : translateUi("Available")}
                       </span>
                     </div>
                     <p className="mt-2 truncate text-sm font-semibold text-white">{entry.title}</p>
@@ -264,8 +260,7 @@ export function CalendarPage() {
                       onClick={() => confirmDate(entry)}
                       className="shrink-0 bg-orange-500 text-white hover:bg-orange-500/90"
                     >
-                      Confirm
-                    </Button>
+                      <UiText source={"Confirm"} /></Button>
                   )}
                 </div>
               </article>
@@ -275,8 +270,7 @@ export function CalendarPage() {
       </section>
 
       <p className="mt-4 text-center text-[11px] text-white/40">
-        Placeholder data — wired for approved jobs and homeowner availability next.
-      </p>
+        <UiText source={"Placeholder data — wired for approved jobs and homeowner availability next."} /></p>
     </div>
   );
 }

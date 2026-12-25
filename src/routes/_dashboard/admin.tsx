@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
@@ -10,7 +11,7 @@ import { accountTypeLabel } from "@/lib/auth-display-name";
 export const Route = createFileRoute("/_dashboard/admin")({
   head: () => ({
     meta: [
-      { title: "Admin Directory — HANDWERK" },
+      { title: translateUi("Admin Directory — HANDWERK") },
       { name: "description", content: "Private directory of all homeowner and contractor accounts." },
       { name: "robots", content: "noindex" },
     ],
@@ -19,9 +20,9 @@ export const Route = createFileRoute("/_dashboard/admin")({
 });
 
 const FILTERS = [
-  { key: "all", label: "All" },
-  { key: "contractor", label: "Contractors" },
-  { key: "homeowner", label: "Homeowners" },
+  { key: "all", get label() { return translateUi("All"); } },
+  { key: "contractor", get label() { return translateUi("Contractors"); } },
+  { key: "homeowner", get label() { return translateUi("Homeowners"); } },
 ] as const;
 
 function isContractor(t: string | null) {
@@ -29,6 +30,7 @@ function isContractor(t: string | null) {
 }
 
 function AdminRoute() {
+  useUiLanguage();
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<(typeof FILTERS)[number]["key"]>("all");
   const { data, isLoading, error } = useQuery({
@@ -52,15 +54,15 @@ function AdminRoute() {
     <div className="min-h-screen bg-background pb-24 text-foreground">
       <TopBar />
       <main className="mx-auto max-w-3xl px-4 py-6">
-        <h1 className="text-2xl font-semibold">Admin Directory</h1>
-        <p className="text-sm text-muted-foreground">Every account on the platform.</p>
+        <h1 className="text-2xl font-semibold"><UiText source={"Admin Directory"} /></h1>
+        <p className="text-sm text-muted-foreground"><UiText source={"Every account on the platform."} /></p>
 
-        {isLoading && <p className="mt-6 text-sm text-muted-foreground">Loading…</p>}
+        {isLoading && <p className="mt-6 text-sm text-muted-foreground"><UiText source={"Loading…"} /></p>}
         {error && <p className="mt-6 text-sm text-destructive">{(error as Error).message}</p>}
         {data && !data.allowed && (
           <div className="mt-6 flex items-center gap-3 rounded-lg border border-border p-4">
             <ShieldAlert className="h-5 w-5 text-destructive" />
-            <p className="text-sm">This page is only for platform admins.</p>
+            <p className="text-sm"><UiText source={"This page is only for platform admins."} /></p>
           </div>
         )}
 
@@ -71,7 +73,7 @@ function AdminRoute() {
               <input
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder="Search name, company, email, phone, city"
+                placeholder={translateUi("Search name, company, email, phone, city")}
                 className="h-10 w-full bg-transparent text-sm outline-none"
               />
             </div>
@@ -87,7 +89,7 @@ function AdminRoute() {
                   {f.label}
                 </button>
               ))}
-              <span className="ml-auto self-center text-xs text-muted-foreground">{rows.length} users</span>
+              <span className="ml-auto self-center text-xs text-muted-foreground">{rows.length}  <UiText source={"users"} /></span>
             </div>
             <ul className="mt-4 space-y-3">
               {rows.map((u) => <UserCard key={u.id} u={u} />)}
@@ -101,6 +103,7 @@ function AdminRoute() {
 }
 
 function UserCard({ u }: { u: AdminUserRow }) {
+  useUiLanguage();
   return (
     <li className="rounded-lg border border-border bg-card p-4">
       <div className="flex items-start justify-between gap-3">
@@ -116,8 +119,8 @@ function UserCard({ u }: { u: AdminUserRow }) {
       <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
         {(u.city || u.postalCode) && <span>{[u.postalCode, u.city].filter(Boolean).join(" ")}</span>}
         {u.trades.length > 0 && <span>{u.trades.join(", ")}</span>}
-        <span>{u.emailConfirmed ? "Email confirmed" : "Not confirmed"}</span>
-        {u.createdAt && <span>Joined {new Date(u.createdAt).toLocaleDateString()}</span>}
+        <span>{u.emailConfirmed ? translateUi("Email confirmed") : translateUi("Not confirmed")}</span>
+        {u.createdAt && <span><UiText source={"Joined"} /> {new Date(u.createdAt).toLocaleDateString()}</span>}
       </div>
       <div className="mt-3 flex gap-2">
         {u.phone && (
@@ -127,8 +130,7 @@ function UserCard({ u }: { u: AdminUserRow }) {
         )}
         {u.email && (
           <a href={`mailto:${u.email}`} className="inline-flex items-center gap-1 rounded-md bg-muted px-3 py-1.5 text-xs font-medium">
-            <Mail className="h-3.5 w-3.5" /> Email
-          </a>
+            <Mail className="h-3.5 w-3.5" /> <UiText source={"Email"} /></a>
         )}
       </div>
     </li>

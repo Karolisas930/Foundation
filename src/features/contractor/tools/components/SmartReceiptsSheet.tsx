@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -217,6 +218,7 @@ export function SmartReceiptsSheet({
   open: boolean;
   onOpenChange: (o: boolean) => void;
 }) {
+  useUiLanguage();
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -279,7 +281,7 @@ export function SmartReceiptsSheet({
         setParsed({ ...EMPTY_PARSED });
         setScanning(false);
         toast("📝 No receipt text detected.", {
-          description: "Please frame your document clearly or fill in details manually.",
+          description: translateUi("Please frame your document clearly or fill in details manually."),
         });
         return;
       }
@@ -319,11 +321,9 @@ export function SmartReceiptsSheet({
         <ToolbeltStyles />
         <SheetHeader className="px-6 pt-6">
           <SheetTitle className="text-white flex items-center gap-2">
-            <Camera className="size-5 text-orange" strokeWidth={1.5} /> Smart Receipts
-          </SheetTitle>
+            <Camera className="size-5 text-orange" strokeWidth={1.5} /> <UiText source={"Smart Receipts"} /></SheetTitle>
           <SheetDescription>
-            Point your camera at a receipt — we parse vendor, date and amount into your ledger.
-          </SheetDescription>
+            <UiText source={"Point your camera at a receipt — we parse vendor, date and amount into your ledger."} /></SheetDescription>
         </SheetHeader>
 
         <div className="px-6 pb-8 pt-4 space-y-6">
@@ -340,7 +340,7 @@ export function SmartReceiptsSheet({
               triggerScan(`live-${Date.now()}`, videoRef.current);
             }}
             role={cameraState === "live" ? "button" : undefined}
-            aria-label={cameraState === "live" ? "Tap to capture receipt" : undefined}
+            aria-label={cameraState === "live" ? translateUi("Tap to capture receipt") : undefined}
           >
             {/* Live video stream */}
             <video
@@ -356,7 +356,7 @@ export function SmartReceiptsSheet({
             {uploadedPreview && (
               <img
                 src={uploadedPreview}
-                alt="Uploaded receipt"
+                alt={translateUi("Uploaded receipt")}
                 className="absolute inset-0 h-full w-full object-contain bg-black/60"
               />
             )}
@@ -388,16 +388,14 @@ export function SmartReceiptsSheet({
                   {cameraState === "unsupported" && "Camera not available on this device"}
                 </p>
                 <p className="mt-2 text-xs text-slate-400">
-                  Use the upload option below to import a receipt image.
-                </p>
+                  <UiText source={"Use the upload option below to import a receipt image."} /></p>
               </div>
             )}
             {/* Tap-to-capture hint */}
             {cameraState === "live" && !scanning && !parsed && (
               <div className="pointer-events-none absolute inset-x-0 bottom-3 z-10 flex justify-center">
                 <span className="rounded-full bg-black/60 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-orange-glow border border-orange/40">
-                  Tap preview to capture
-                </span>
+                  <UiText source={"Tap preview to capture"} /></span>
               </div>
             )}
           </div>
@@ -411,7 +409,7 @@ export function SmartReceiptsSheet({
               className="btn-glow btn-glow-hover h-11 rounded-full font-semibold disabled:opacity-50"
             >
               <ScanLine className="mr-2 size-4" strokeWidth={1.5} />
-              {scanning ? "Parsing…" : "Capture & parse receipt"}
+              {scanning ? translateUi("Parsing…") : translateUi("Capture & parse receipt")}
             </Button>
             <Button
               type="button"
@@ -420,8 +418,7 @@ export function SmartReceiptsSheet({
               disabled={scanning}
               className="h-11 rounded-full border-white/15 text-white hover:bg-white/5"
             >
-              <Camera className="mr-2 size-4" strokeWidth={1.5} /> Upload receipt image
-            </Button>
+              <Camera className="mr-2 size-4" strokeWidth={1.5} /> <UiText source={"Upload receipt image"} /></Button>
             <input
               ref={fileInputRef}
               type="file"
@@ -435,13 +432,11 @@ export function SmartReceiptsSheet({
           {parsed && (
             <div className="rounded-xl border border-orange/30 bg-orange/5 p-4 space-y-3 animate-fade-in">
               <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-orange-glow">
-                Parsed receipt — edit before logging
-              </p>
+                <UiText source={"Parsed receipt — edit before logging"} /></p>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <Label className="text-[10px] uppercase tracking-wider text-slate-400">
-                    Vendor
-                  </Label>
+                    <UiText source={"Vendor"} /></Label>
                   <Input
                     value={parsed.vendor}
                     onChange={(e) => setParsed({ ...parsed, vendor: e.target.value })}
@@ -450,8 +445,7 @@ export function SmartReceiptsSheet({
                 </div>
                 <div>
                   <Label className="text-[10px] uppercase tracking-wider text-slate-400">
-                    Date
-                  </Label>
+                    <UiText source={"Date"} /></Label>
                   <Input
                     value={parsed.date}
                     onChange={(e) => setParsed({ ...parsed, date: e.target.value })}
@@ -460,8 +454,7 @@ export function SmartReceiptsSheet({
                 </div>
                 <div>
                   <Label className="text-[10px] uppercase tracking-wider text-slate-400">
-                    Category
-                  </Label>
+                    <UiText source={"Category"} /></Label>
                   <select
                     value={parsed.category}
                     onChange={(e) => setParsed({ ...parsed, category: e.target.value })}
@@ -474,13 +467,11 @@ export function SmartReceiptsSheet({
                     ))}
                   </select>
                   <p className="mt-1 text-[10px] uppercase tracking-wider text-orange-glow/80">
-                    ✨ Auto-detected · tap to change
-                  </p>
+                    <UiText source={"✨ Auto-detected · tap to change"} /></p>
                 </div>
                 <div>
                   <Label className="text-[10px] uppercase tracking-wider text-slate-400">
-                    Amount (€)
-                  </Label>
+                    <UiText source={"Amount (€)"} /></Label>
                   <Input
                     type="number"
                     step="0.01"
@@ -503,18 +494,17 @@ export function SmartReceiptsSheet({
               return (
                 <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4 space-y-2">
                   <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-slate-400">
-                    VAT breakdown
-                  </p>
+                    <UiText source={"VAT breakdown"} /></p>
                   <div className="flex justify-between text-sm text-slate-300">
-                    <span>Net</span>
+                    <span><UiText source={"Net"} /></span>
                     <span className="font-semibold text-white">{fmt(net)}</span>
                   </div>
                   <div className="flex justify-between text-sm text-slate-300">
-                    <span>MwSt (19%)</span>
+                    <span><UiText source={"MwSt (19%)"} /></span>
                     <span className="font-semibold text-white">{fmt(vat)}</span>
                   </div>
                   <div className="mt-2 border-t border-white/10 pt-2 flex justify-between text-sm">
-                    <span className="text-slate-300">Total (gross)</span>
+                    <span className="text-slate-300"><UiText source={"Total (gross)"} /></span>
                     <span className="font-bold text-orange">{fmt(gross)}</span>
                   </div>
                 </div>
@@ -530,8 +520,7 @@ export function SmartReceiptsSheet({
               onClick={confirmToLedger}
               className="btn-glow btn-glow-hover w-full min-h-14 h-14 rounded-full text-base font-bold uppercase tracking-wider text-white shadow-[0_0_28px_rgba(255,140,0,0.55)] ring-2 ring-orange/60 hover:shadow-[0_0_38px_rgba(255,140,0,0.75)]"
             >
-              <Check className="mr-2 size-5" strokeWidth={2.5} /> Confirm &amp; Save
-            </Button>
+              <Check className="mr-2 size-5" strokeWidth={2.5} /> <UiText source={"Confirm &amp; Save"} /></Button>
           </div>
         )}
       </SheetContent>

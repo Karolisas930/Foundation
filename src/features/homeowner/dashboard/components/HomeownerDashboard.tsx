@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * HomeownerDashboard — thin coordinator for the private-client dashboard.
  *
@@ -63,6 +64,7 @@ function errorMessage(err: unknown, fallback: string): string {
 }
 
 export function HomeownerDashboard() {
+  useUiLanguage();
   const queryClient = useQueryClient();
   const { projects, isLoading: projectsLoading, error: projectsError } = useMyProjects();
 
@@ -152,7 +154,7 @@ export function HomeownerDashboard() {
       await acceptFn({ data: { bidId: bid.id } });
       refreshProject();
       toast.success(`Bid accepted — ${bid.company} will contact you within 24h.`, {
-        description: "Scroll down for next steps and to chat with your contractor.",
+        description: translateUi("Scroll down for next steps and to chat with your contractor."),
         duration: 6000,
       });
     } catch (err) {
@@ -241,22 +243,18 @@ export function HomeownerDashboard() {
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">
             <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-orange">
-              Homeowner control tower
-            </p>
+              <UiText source={"Homeowner control tower"} /></p>
             <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-              Your project dashboard
-            </h1>
+              <UiText source={"Your project dashboard"} /></h1>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-400">
-              Live status, incoming bids, and scheduled site visits — all in one place.
-            </p>
+              <UiText source={"Live status, incoming bids, and scheduled site visits — all in one place."} /></p>
           </div>
           <Button
             asChild
             className="h-12 gap-2 rounded-full bg-orange px-5 text-sm font-semibold text-white hover:bg-orange/90"
           >
             <Link to="/onboarding/profile" search={{ sector: "homeowner" }}>
-              <PlusCircle className="size-4" /> Post a new project
-            </Link>
+              <PlusCircle className="size-4" /> <UiText source={"Post a new project"} /></Link>
           </Button>
         </header>
 
@@ -272,8 +270,8 @@ export function HomeownerDashboard() {
           <div className="mt-10">
             <EmptyState
               icon={<PlusCircle className="size-6" />}
-              title="No projects yet"
-              description="Tell us what needs doing and vetted tradespeople in your area start sending offers — usually within a day."
+              title={translateUi("No projects yet")}
+              description={translateUi("Tell us what needs doing and vetted tradespeople in your area start sending offers — usually within a day.")}
               actionLabel="Post your first project"
               actionTo="/onboarding/profile"
               actionSearch={{ sector: "homeowner" }}
@@ -350,8 +348,7 @@ export function HomeownerDashboard() {
                   {acceptedBid && contactQuery.data?.phone && (
                     <div className="rounded-2xl border border-orange/30 bg-orange/10 p-4">
                       <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-orange-glow">
-                        Contact unlocked
-                      </p>
+                        <UiText source={"Contact unlocked"} /></p>
                       <p className="mt-1 text-sm text-slate-200">
                         {acceptedBid.contractorName} —{" "}
                         <a href={`tel:${contactQuery.data.phone}`} className="font-bold text-white underline">

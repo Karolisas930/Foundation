@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * PerformanceStats — Tab 4: ratings, performance and reviews summary.
  * Static demo content for now; structured so real data can be wired in
@@ -16,6 +17,7 @@ interface Review {
 const DEMO_REVIEWS: Review[] = [];
 
 export function PerformanceStats() {
+  useUiLanguage();
   const average = DEMO_REVIEWS.length
     ? DEMO_REVIEWS.reduce((s, r) => s + r.rating, 0) / DEMO_REVIEWS.length
     : 0;
@@ -23,40 +25,38 @@ export function PerformanceStats() {
   return (
     <div className="space-y-6">
       <header>
-        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-orange">Performance</p>
+        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-orange"><UiText source={"Performance"} /></p>
         <h2 className="mt-1 font-display text-2xl font-extrabold text-white">
-          Reputation & reviews
-        </h2>
+          <UiText source={"Reputation & reviews"} /></h2>
         <p className="mt-1 text-sm text-slate-400">
-          Verified ratings from completed jobs. Higher scores surface you in homeowner searches.
-        </p>
+          <UiText source={"Verified ratings from completed jobs. Higher scores surface you in homeowner searches."} /></p>
       </header>
 
       {/* Top metrics */}
       <section className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <Metric
           icon={<Star className="size-4 fill-orange text-orange" />}
-          label="Rating"
+          label={translateUi("Rating")}
           value={DEMO_REVIEWS.length ? average.toFixed(1) : "—"}
           hint={`${DEMO_REVIEWS.length} reviews`}
         />
         <Metric
           icon={<ThumbsUp className="size-4" />}
-          label="Recommend"
+          label={translateUi("Recommend")}
           value="—"
-          hint="Would rebook"
+          hint={translateUi("Would rebook")}
         />
         <Metric
           icon={<Timer className="size-4" />}
-          label="On time"
+          label={translateUi("On time")}
           value="—"
-          hint="Arrivals"
+          hint={translateUi("Arrivals")}
         />
         <Metric
           icon={<Repeat2 className="size-4" />}
-          label="Repeat"
+          label={translateUi("Repeat")}
           value="—"
-          hint="Of completed jobs"
+          hint={translateUi("Of completed jobs")}
         />
       </section>
 
@@ -64,10 +64,10 @@ export function PerformanceStats() {
       <section className="rounded-2xl border border-white/10 bg-white/[0.04] p-5 backdrop-blur-sm">
         <div className="mb-4 flex items-center gap-2">
           <MessageSquareQuote className="size-4 text-orange" />
-          <h3 className="font-display text-base font-bold text-white">Recent reviews</h3>
+          <h3 className="font-display text-base font-bold text-white"><UiText source={"Recent reviews"} /></h3>
         </div>
         {DEMO_REVIEWS.length === 0 && (
-          <p className="text-sm text-slate-400">No reviews yet. They appear after completed jobs.</p>
+          <p className="text-sm text-slate-400"><UiText source={"No reviews yet. They appear after completed jobs."} /></p>
         )}
         <ul className="divide-y divide-white/5">
           {DEMO_REVIEWS.map((r) => (

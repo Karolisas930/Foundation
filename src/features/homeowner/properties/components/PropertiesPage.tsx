@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * PropertiesPage — list / add / edit / delete the buildings a homeowner owns.
  * Backed by real Supabase data through src/lib/properties.functions.ts.
@@ -108,6 +109,7 @@ function errorMessage(err: unknown, fallback: string): string {
 }
 
 export function PropertiesPage() {
+  useUiLanguage();
   const queryClient = useQueryClient();
   const listFn = useServerFn(listMyProperties);
   const saveFn = useServerFn(saveProperty);
@@ -162,21 +164,19 @@ export function PropertiesPage() {
     <div className="space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white">My properties</h1>
+          <h1 className="text-2xl font-bold text-white"><UiText source={"My properties"} /></h1>
           <p className="text-slate-300">
-            Keep your buildings here so every project you post shows the right address.
-          </p>
+            <UiText source={"Keep your buildings here so every project you post shows the right address."} /></p>
         </div>
         <Button
           onClick={() => setDraft({ ...EMPTY_DRAFT })}
           className="h-11 gap-2 rounded-full bg-orange px-5 text-sm font-semibold text-white hover:bg-orange/90"
         >
-          <PlusCircle className="size-4" /> Add property
-        </Button>
+          <PlusCircle className="size-4" /> <UiText source={"Add property"} /></Button>
       </div>
 
       {isLoading ? (
-        <p className="text-sm text-slate-400">Loading your properties…</p>
+        <p className="text-sm text-slate-400"><UiText source={"Loading your properties…"} /></p>
       ) : error ? (
         <div className="rounded-2xl border border-destructive/40 bg-destructive/10 p-6 text-slate-200">
           {errorMessage(error, "Your properties could not be loaded.")}
@@ -184,13 +184,12 @@ export function PropertiesPage() {
       ) : properties.length === 0 ? (
         <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-8 text-center">
           <Building2 className="mx-auto size-8 text-slate-400" />
-          <p className="mt-3 text-slate-300">No properties yet.</p>
+          <p className="mt-3 text-slate-300"><UiText source={"No properties yet."} /></p>
           <Button
             onClick={() => setDraft({ ...EMPTY_DRAFT })}
             className="mt-4 rounded-full bg-orange px-6 font-semibold text-white hover:bg-orange/90"
           >
-            Add your first property
-          </Button>
+            <UiText source={"Add your first property"} /></Button>
         </div>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2">
@@ -240,18 +239,18 @@ export function PropertiesPage() {
               <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-400">
                 {p.yearBuilt ? (
                   <div>
-                    <dt className="inline">Built </dt>
+                    <dt className="inline"><UiText source={"Built"} /> </dt>
                     <dd className="inline text-slate-200">{p.yearBuilt}</dd>
                   </div>
                 ) : null}
                 {p.sizeSqm ? (
                   <div>
-                    <dt className="inline">Size </dt>
+                    <dt className="inline"><UiText source={"Size"} /> </dt>
                     <dd className="inline text-slate-200">{p.sizeSqm} m²</dd>
                   </div>
                 ) : null}
                 <div>
-                  <dt className="inline">Units </dt>
+                  <dt className="inline"><UiText source={"Units"} /> </dt>
                   <dd className="inline text-slate-200">{p.units}</dd>
                 </div>
               </dl>
@@ -266,11 +265,10 @@ export function PropertiesPage() {
         <DialogContent className="max-h-[90vh] overflow-y-auto border-white/10 bg-[color:var(--navy-deep)] text-slate-100 sm:max-w-lg">
           <DialogHeader>
             <DialogTitle className="font-display text-2xl font-extrabold text-white">
-              {draft?.id ? "Edit property" : "Add property"}
+              {draft?.id ? translateUi("Edit property") : translateUi("Add property")}
             </DialogTitle>
             <DialogDescription className="text-slate-300">
-              Only the name is required — everything else helps tradespeople quote accurately.
-            </DialogDescription>
+              <UiText source={"Only the name is required — everything else helps tradespeople quote accurately."} /></DialogDescription>
           </DialogHeader>
 
           {draft ? (
@@ -286,19 +284,19 @@ export function PropertiesPage() {
               }}
             >
               <div className="space-y-1.5">
-                <Label htmlFor="prop-label">Name</Label>
+                <Label htmlFor="prop-label"><UiText source={"Name"} /></Label>
                 <Input
                   id="prop-label"
                   value={draft.label}
                   onChange={(e) => setDraft({ ...draft, label: e.target.value })}
-                  placeholder="Family home, Rental flat Berlin…"
+                  placeholder={translateUi("Family home, Rental flat Berlin…")}
                   required
                 />
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-1.5">
-                  <Label htmlFor="prop-type">Type</Label>
+                  <Label htmlFor="prop-type"><UiText source={"Type"} /></Label>
                   <select
                     id="prop-type"
                     value={draft.propertyType}
@@ -315,7 +313,7 @@ export function PropertiesPage() {
                   </select>
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="prop-units">Units</Label>
+                  <Label htmlFor="prop-units"><UiText source={"Units"} /></Label>
                   <Input
                     id="prop-units"
                     inputMode="numeric"
@@ -326,7 +324,7 @@ export function PropertiesPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="prop-addr1">Street and number</Label>
+                <Label htmlFor="prop-addr1"><UiText source={"Street and number"} /></Label>
                 <Input
                   id="prop-addr1"
                   value={draft.addressLine1}
@@ -334,7 +332,7 @@ export function PropertiesPage() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="prop-addr2">Address line 2</Label>
+                <Label htmlFor="prop-addr2"><UiText source={"Address line 2"} /></Label>
                 <Input
                   id="prop-addr2"
                   value={draft.addressLine2}
@@ -344,7 +342,7 @@ export function PropertiesPage() {
 
               <div className="grid gap-3 sm:grid-cols-3">
                 <div className="space-y-1.5">
-                  <Label htmlFor="prop-zip">Postcode</Label>
+                  <Label htmlFor="prop-zip"><UiText source={"Postcode"} /></Label>
                   <Input
                     id="prop-zip"
                     value={draft.postalCode}
@@ -352,7 +350,7 @@ export function PropertiesPage() {
                   />
                 </div>
                 <div className="space-y-1.5 sm:col-span-1">
-                  <Label htmlFor="prop-city">City</Label>
+                  <Label htmlFor="prop-city"><UiText source={"City"} /></Label>
                   <Input
                     id="prop-city"
                     value={draft.city}
@@ -360,7 +358,7 @@ export function PropertiesPage() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="prop-country">Country</Label>
+                  <Label htmlFor="prop-country"><UiText source={"Country"} /></Label>
                   <Input
                     id="prop-country"
                     maxLength={2}
@@ -372,7 +370,7 @@ export function PropertiesPage() {
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-1.5">
-                  <Label htmlFor="prop-year">Year built</Label>
+                  <Label htmlFor="prop-year"><UiText source={"Year built"} /></Label>
                   <Input
                     id="prop-year"
                     inputMode="numeric"
@@ -381,7 +379,7 @@ export function PropertiesPage() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="prop-size">Size (m²)</Label>
+                  <Label htmlFor="prop-size"><UiText source={"Size (m²)"} /></Label>
                   <Input
                     id="prop-size"
                     inputMode="numeric"
@@ -392,26 +390,25 @@ export function PropertiesPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="prop-notes">Notes</Label>
+                <Label htmlFor="prop-notes"><UiText source={"Notes"} /></Label>
                 <Textarea
                   id="prop-notes"
                   rows={3}
                   value={draft.notes}
                   onChange={(e) => setDraft({ ...draft, notes: e.target.value })}
-                  placeholder="Access, parking, key handover…"
+                  placeholder={translateUi("Access, parking, key handover…")}
                 />
               </div>
 
               <DialogFooter className="gap-2">
                 <Button type="button" variant="outline" onClick={() => setDraft(null)}>
-                  Cancel
-                </Button>
+                  <UiText source={"Cancel"} /></Button>
                 <Button
                   type="submit"
                   disabled={saveMutation.isPending}
                   className="bg-orange text-white hover:bg-orange/90"
                 >
-                  {saveMutation.isPending ? "Saving…" : "Save property"}
+                  {saveMutation.isPending ? translateUi("Saving…") : translateUi("Save property")}
                 </Button>
               </DialogFooter>
             </form>
@@ -425,20 +422,19 @@ export function PropertiesPage() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete {pendingDelete?.label}?</AlertDialogTitle>
+            <AlertDialogTitle><UiText source={"Delete"} /> {pendingDelete?.label}?</AlertDialogTitle>
             <AlertDialogDescription>
-              Projects linked to this property stay, they just lose the address.
-            </AlertDialogDescription>
+              <UiText source={"Projects linked to this property stay, they just lose the address."} /></AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Keep it</AlertDialogCancel>
+            <AlertDialogCancel><UiText source={"Keep it"} /></AlertDialogCancel>
             <AlertDialogAction
               onClick={(e) => {
                 e.preventDefault();
                 if (pendingDelete) deleteMutation.mutate(pendingDelete.id);
               }}
             >
-              {deleteMutation.isPending ? "Deleting…" : "Delete"}
+              {deleteMutation.isPending ? translateUi("Deleting…") : translateUi("Delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * Pillar 4: 4-digit PinLock overlay used to gate the /chats (messages) route.
  *
@@ -22,6 +23,7 @@ interface Props {
 }
 
 export function PinLock({ children, sessionMs }: Props) {
+  useUiLanguage();
   const [unlocked, setUnlocked] = useState(false);
   const [pin, setPin] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -129,7 +131,7 @@ export function PinLock({ children, sessionMs }: Props) {
         ) : null}
 
         <Button onClick={onSubmit} disabled={value.length !== 4} className="w-full">
-          {step === "set" ? "Continue" : step === "confirm" ? "Set PIN" : "Unlock"}
+          {step === "set" ? translateUi("Continue") : step === "confirm" ? "Set PIN" : "Unlock"}
         </Button>
 
         {savedPin ? (
@@ -138,8 +140,7 @@ export function PinLock({ children, sessionMs }: Props) {
             onClick={onReset}
             className="w-full mt-3 text-xs text-muted-foreground hover:text-foreground transition-colors"
           >
-            Forgot PIN? Reset (clears local PIN only)
-          </button>
+            <UiText source={"Forgot PIN? Reset (clears local PIN only)"} /></button>
         ) : null}
       </div>
     </div>

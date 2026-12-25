@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { useEffect, useRef, useState } from "react";
 import { Paperclip } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -24,6 +25,7 @@ export function AddReceiptDialog({
   job: ActiveJob | null;
   onClose: () => void;
 }) {
+  useUiLanguage();
   const [label, setLabel] = useState("");
   const [amount, setAmount] = useState("");
   const [file, setFile] = useState<File | null>(null);
@@ -64,23 +66,23 @@ export function AddReceiptDialog({
     <Dialog open={jobId !== null} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-md border-white/10 bg-[#0f172a] text-slate-100">
         <DialogHeader>
-          <DialogTitle>Add receipt</DialogTitle>
+          <DialogTitle><UiText source={"Add receipt"} /></DialogTitle>
           <DialogDescription className="text-slate-400">
-            Attach a photo or note to <span className="text-white">{job?.title}</span>.
+            <UiText source={"Attach a photo or note to"} /><span className="text-white">{job?.title}</span>.
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-3">
           <div className="grid gap-1.5">
-            <Label>Label</Label>
+            <Label><UiText source={"Label"} /></Label>
             <Input
               value={label}
               onChange={(e) => setLabel(e.target.value)}
-              placeholder="e.g. Bauhaus – tiles"
+              placeholder={translateUi("e.g. Bauhaus – tiles")}
               className="h-11 border-white/10 bg-white/[0.04] text-white"
             />
           </div>
           <div className="grid gap-1.5">
-            <Label>Amount (EUR)</Label>
+            <Label><UiText source={"Amount (EUR)"} /></Label>
             <Input
               inputMode="decimal"
               value={amount}
@@ -90,7 +92,7 @@ export function AddReceiptDialog({
             />
           </div>
           <div className="grid gap-1.5">
-            <Label>Photo</Label>
+            <Label><UiText source={"Photo"} /></Label>
             <input
               ref={fileRef}
               type="file"
@@ -106,7 +108,7 @@ export function AddReceiptDialog({
               className="h-11 justify-start gap-2 border-white/10 bg-white/[0.04] text-white hover:bg-white/[0.08] hover:text-white"
             >
               <Paperclip className="size-4" />
-              {file ? file.name : "Take photo or choose file"}
+              {file ? file.name : translateUi("Take photo or choose file")}
             </Button>
           </div>
         </div>
@@ -116,11 +118,9 @@ export function AddReceiptDialog({
             onClick={onClose}
             className="text-slate-300 hover:bg-white/10 hover:text-white"
           >
-            Cancel
-          </Button>
+            <UiText source={"Cancel"} /></Button>
           <Button onClick={submit} className="bg-orange text-slate-900 hover:bg-orange-glow">
-            Attach Receipt
-          </Button>
+            <UiText source={"Attach Receipt"} /></Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

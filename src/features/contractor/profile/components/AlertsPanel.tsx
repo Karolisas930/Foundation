@@ -1,3 +1,4 @@
+import { UiText, useUiLanguage } from "@/i18n/ui";
 /**
  * AlertsPanel — thin coordinator. Owns the filter state and silent-alert
  * feed query, and delegates rendering to focused child modules.
@@ -19,6 +20,7 @@ import { AlertsLeadCard } from "./AlertsLeadCard";
 import { ALL_TRADES, type Lead, type PillId, type Prefs } from "./alerts-types";
 
 export function AlertsPanel() {
+  useUiLanguage();
   const [openLead, setOpenLead] = useState<Lead | null>(null);
 
   const [selectedTrade, setSelectedTrade] = useState<string | null>(null);
@@ -83,12 +85,9 @@ export function AlertsPanel() {
     <section className="pb-6">
       <header className="mb-4">
         <h1 className="text-[22px] font-black tracking-tight text-white">
-          Alerts &amp; Local Leads
-        </h1>
+          <UiText source={"Alerts &amp; Local Leads"} /></h1>
         <p className="mt-1 text-[13px] leading-snug text-muted-foreground">
-          Premium leads at or above your €{prefs.budgetEur.toLocaleString("de-DE")} threshold,
-          within your core focus area.
-        </p>
+          <UiText source={"Premium leads at or above your €"} />{prefs.budgetEur.toLocaleString("de-DE")} <UiText source={"threshold, within your core focus area."} /></p>
       </header>
 
       <div className="-mx-1 mb-4 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -100,8 +99,7 @@ export function AlertsPanel() {
       <div className="flex flex-col gap-3">
         {leads.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-white/10 bg-white/[0.02] p-6 text-center text-[13px] text-muted-foreground">
-            No leads match these filters. Widen your trade, distance or budget to see more.
-          </div>
+            <UiText source={"No leads match these filters. Widen your trade, distance or budget to see more."} /></div>
         ) : (
           leads.map((lead) => (
             <AlertsLeadCard key={lead.id} lead={lead} onOpen={() => setOpenLead(lead)} />

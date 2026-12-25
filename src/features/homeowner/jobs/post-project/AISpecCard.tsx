@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * AISpecCard — photos/documents upload only.
  * Voice memo now lives in the top-level QuickVoiceCard.
@@ -26,6 +27,7 @@ export function AISpecCard({
   mediaFiles: File[];
   setMediaFiles: React.Dispatch<React.SetStateAction<File[]>>;
 }) {
+  useUiLanguage();
   const mediaInputRef = useRef<HTMLInputElement | null>(null);
   const [dragOver, setDragOver] = useState(false);
 
@@ -63,8 +65,8 @@ export function AISpecCard({
       tone={3}
       id="card_ai_specification"
       icon={<Sparkles className="size-4" />}
-      title="Upload photos or documents"
-      subtitle="Photos, blueprints or PDFs help trades understand your project faster. Optional — voice memo above works too."
+      title={translateUi("Upload photos or documents")}
+      subtitle={translateUi("Photos, blueprints or PDFs help trades understand your project faster. Optional — voice memo above works too.")}
     >
       <div className="space-y-4">
         <button
@@ -87,21 +89,20 @@ export function AISpecCard({
             dragOver && "border-orange/70 bg-orange/10 scale-[1.01]",
             atLimit && "cursor-not-allowed opacity-60 hover:border-white/15 hover:bg-white/[0.03]",
           )}
-          aria-label="Add photos or documents"
+          aria-label={translateUi("Add photos or documents")}
         >
           <span className="flex size-11 items-center justify-center rounded-full bg-orange/15 text-orange-glow ring-1 ring-orange/30 transition-transform group-hover:scale-105">
             <UploadCloud className="size-5" />
           </span>
           <span className="text-sm font-semibold text-white">
             {atLimit
-              ? "File limit reached (5)"
+              ? translateUi("File limit reached (5)")
               : dragOver
                 ? "Drop to upload"
                 : "Drag files here or click to browse"}
           </span>
           <span className="text-[11px] text-slate-400">
-            JPG, PNG or PDF · up to 10 MB each · max 5 files
-          </span>
+            <UiText source={"JPG, PNG or PDF · up to 10 MB each · max 5 files"} /></span>
           <span className="mt-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-orange-glow/90">
             {mediaFiles.length}/5 uploaded
           </span>

@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * EditProjectDialog — form for updating the currently selected project's
  * brief. Saves to the database via the `updateMyProject` server function.
@@ -42,6 +43,7 @@ export function EditProjectDialog({
   onClose: () => void;
   onSaved: () => void;
 }) {
+  useUiLanguage();
   const [saving, setSaving] = useState(false);
   const save = useServerFn(updateMyProject);
 
@@ -50,11 +52,9 @@ export function EditProjectDialog({
       <DialogContent className="border-white/10 bg-[color:var(--navy-deep)] text-slate-100 sm:max-w-lg shadow-[0_30px_80px_-20px_rgba(0,0,0,0.7)]">
         <DialogHeader>
           <DialogTitle className="font-display text-2xl font-extrabold text-white">
-            Edit project
-          </DialogTitle>
+            <UiText source={"Edit project"} /></DialogTitle>
           <DialogDescription className="text-slate-300">
-            Update the brief — matching trades will see your changes instantly.
-          </DialogDescription>
+            <UiText source={"Update the brief — matching trades will see your changes instantly."} /></DialogDescription>
         </DialogHeader>
         <form
           onSubmit={async (e) => {
@@ -96,8 +96,7 @@ export function EditProjectDialog({
 
           <div>
             <Label htmlFor="edit-title" className="text-slate-200">
-              Project title
-            </Label>
+              <UiText source={"Project title"} /></Label>
             <Input
               id="edit-title"
               value={draft.title}
@@ -109,8 +108,7 @@ export function EditProjectDialog({
           </div>
           <div>
             <Label htmlFor="edit-description" className="text-slate-200">
-              Brief / notes
-            </Label>
+              <UiText source={"Brief / notes"} /></Label>
             <Textarea
               id="edit-description"
               value={draft.description}
@@ -123,8 +121,7 @@ export function EditProjectDialog({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <Label htmlFor="edit-budget" className="text-slate-200">
-                Budget (€)
-              </Label>
+                <UiText source={"Budget (€)"} /></Label>
               <Input
                 id="edit-budget"
                 inputMode="numeric"
@@ -136,20 +133,18 @@ export function EditProjectDialog({
             </div>
             <div>
               <Label htmlFor="edit-start" className="text-slate-200">
-                Preferred start
-              </Label>
+                <UiText source={"Preferred start"} /></Label>
               <Input
                 id="edit-start"
                 value={draft.desiredStart}
                 onChange={(e) => onDraftChange({ ...draft, desiredStart: e.target.value })}
-                placeholder="e.g. flex, asap, July"
+                placeholder={translateUi("e.g. flex, asap, July")}
                 className="mt-1 border-white/10 bg-white/5 text-white placeholder:text-slate-500"
               />
             </div>
             <div>
               <Label htmlFor="edit-city" className="text-slate-200">
-                City
-              </Label>
+                <UiText source={"City"} /></Label>
               <Input
                 id="edit-city"
                 value={draft.city}
@@ -159,8 +154,7 @@ export function EditProjectDialog({
             </div>
             <div>
               <Label htmlFor="edit-zip" className="text-slate-200">
-                Postal code
-              </Label>
+                <UiText source={"Postal code"} /></Label>
               <Input
                 id="edit-zip"
                 value={draft.locationZip}
@@ -176,14 +170,13 @@ export function EditProjectDialog({
               onClick={onClose}
               className="text-slate-300 hover:bg-white/10 hover:text-white"
             >
-              Cancel
-            </Button>
+              <UiText source={"Cancel"} /></Button>
             <Button
               type="submit"
               disabled={saving}
               className="bg-orange text-white hover:bg-orange/90"
             >
-              {saving ? "Saving…" : "Save changes"}
+              {saving ? translateUi("Saving…") : translateUi("Save changes")}
             </Button>
           </DialogFooter>
         </form>

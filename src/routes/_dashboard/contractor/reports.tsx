@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { DownloadsReportsPage } from "@/features/contractor/reports/components/DownloadsReportsPage";
@@ -7,7 +8,7 @@ import { Loader2 } from "lucide-react";
 export const Route = createFileRoute("/_dashboard/contractor/reports")({
   head: () => ({
     meta: [
-      { title: "Downloads & Reports — Handwerk BW" },
+      { title: translateUi("Downloads & Reports — Handwerk BW") },
       {
         name: "description",
         content: "Export invoices, receipts, staff hours, km logs and a full GDPR data package.",
@@ -18,7 +19,7 @@ export const Route = createFileRoute("/_dashboard/contractor/reports")({
   pendingComponent: ReportsPending,
   errorComponent: ReportsError,
   notFoundComponent: () => (
-    <ReportsShellMessage title="Not found">This page could not be located.</ReportsShellMessage>
+    <ReportsShellMessage title={translateUi("Not found")}><UiText source={"This page could not be located."} /></ReportsShellMessage>
   ),
 });
 
@@ -27,18 +28,19 @@ function ReportsRoute() {
 }
 
 function ReportsPending() {
+  useUiLanguage();
   return (
     <div className="flex min-h-screen items-center justify-center bg-background text-sm text-muted-foreground">
       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-      Loading Downloads & Reports…
-    </div>
+      <UiText source={"Loading Downloads & Reports…"} /></div>
   );
 }
 
 function ReportsError({ error, reset }: ErrorComponentProps) {
+  useUiLanguage();
   const router = useRouter();
   return (
-    <ReportsShellMessage title="Something went wrong">
+    <ReportsShellMessage title={translateUi("Something went wrong")}>
       <p className="text-sm text-slate-400">
         {(error as Error | undefined)?.message ?? "The Downloads & Reports page failed to load."}
       </p>
@@ -49,8 +51,7 @@ function ReportsError({ error, reset }: ErrorComponentProps) {
             reset();
           }}
         >
-          Try again
-        </Button>
+          <UiText source={"Try again"} /></Button>
       </div>
     </ReportsShellMessage>
   );

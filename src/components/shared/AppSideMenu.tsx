@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * AppSideMenu — Twitter/X-style full-height side drawer triggered from the
  * top bar. Thin orchestrator: profile header, nav, footer and quick sheets
@@ -41,6 +42,7 @@ import { SideMenuFooter } from "./side-menu/SideMenuFooter";
 import { JobRadarSheet, QuickFinanceSheet } from "./side-menu/QuickSheets";
 
 export function AppSideMenu() {
+  useUiLanguage();
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   const { user, profile, isAuthenticated, signOut } = useAuth();
@@ -191,7 +193,7 @@ export function AppSideMenu() {
         <SheetTrigger asChild>
           <button
             type="button"
-            aria-label="Open main menu"
+            aria-label={translateUi("Open main menu")}
             className="inline-flex h-12 w-12 items-center justify-center rounded-full text-white/90 transition hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-orange/60 active:scale-95"
           >
             <Menu className="h-7 w-7" strokeWidth={1.5} />
@@ -202,10 +204,9 @@ export function AppSideMenu() {
           hideClose
           className="flex h-full w-[88%] max-w-sm flex-col gap-0 border-r border-white/10 bg-[#0f172a] p-0 text-slate-50"
         >
-          <SheetTitle className="sr-only">Main menu</SheetTitle>
+          <SheetTitle className="sr-only"><UiText source={"Main menu"} /></SheetTitle>
           <SheetDescription className="sr-only">
-            Navigate to profile, tools, quick actions, business settings, and log out.
-          </SheetDescription>
+            <UiText source={"Navigate to profile, tools, quick actions, business settings, and log out."} /></SheetDescription>
 
           <SideMenuProfileHeader
             displayName={displayName}

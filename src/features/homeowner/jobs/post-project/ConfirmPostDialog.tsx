@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * ConfirmPostDialog — review-and-confirm modal shown before submitting
  * the homeowner project intake. Pure presentational; parent owns submit.
@@ -68,27 +69,25 @@ export function ConfirmPostDialog({
   projectLanguages,
   customLanguage,
 }: Props) {
+  useUiLanguage();
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent className="max-w-lg border-slate-800 bg-[#0f172a] text-slate-50">
         <AlertDialogHeader>
           <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-orange-glow">
-            Final review
-          </p>
+            <UiText source={"Final review"} /></p>
           <AlertDialogTitle className="mt-1 text-xl text-white">
             {projectTitle || "Untitled project"}
           </AlertDialogTitle>
           <AlertDialogDescription className="text-slate-300">
-            Confirm the details below — this is what verified trades will see when they bid on your
-            project.
-          </AlertDialogDescription>
+            <UiText source={"Confirm the details below — this is what verified trades will see when they bid on your project."} /></AlertDialogDescription>
         </AlertDialogHeader>
 
         <div className="mt-2 grid gap-2">
-          <Row icon={<Briefcase className="size-3.5" />} label="Trade" value={trade || "—"} />
+          <Row icon={<Briefcase className="size-3.5" />} label={translateUi("Trade")} value={trade || "—"} />
           <Row
             icon={<MapPin className="size-3.5" />}
-            label="Location"
+            label={translateUi("Location")}
             value={
               <>
                 {city || "—"}
@@ -98,34 +97,31 @@ export function ConfirmPostDialog({
           />
           <Row
             icon={<Euro className="size-3.5" />}
-            label="Budget"
+            label={translateUi("Budget")}
             value={`€ ${budget.toLocaleString("de-DE")}`}
           />
           <Row
             icon={<Calendar className="size-3.5" />}
-            label="Preferred start"
+            label={translateUi("Preferred start")}
             value={startDate ? startDate : timeline ? timeline.toUpperCase() : "Flexible"}
           />
           <Row
             icon={<Globe className="size-3.5" />}
-            label="Languages"
+            label={translateUi("Languages")}
             value={formatProjectLanguages(projectLanguages, customLanguage)}
           />
         </div>
 
         <p className="mt-3 flex items-start gap-2 rounded-lg border border-emerald-400/20 bg-emerald-400/[0.06] px-3 py-2.5 text-[12px] leading-5 text-emerald-100">
           <ShieldCheck className="mt-0.5 size-4 shrink-0 text-emerald-300" />
-          Your contact details stay private until you accept a quote. We'll email you a link to
-          confirm your account and open your dashboard.
-        </p>
+          <UiText source={"Your contact details stay private until you accept a quote. We'll email you a link to confirm your account and open your dashboard."} /></p>
 
         <AlertDialogFooter className="mt-2 gap-2">
           <AlertDialogCancel
             disabled={submitting}
             className="border-slate-700 bg-transparent text-slate-200 hover:bg-slate-800"
           >
-            Keep editing
-          </AlertDialogCancel>
+            <UiText source={"Keep editing"} /></AlertDialogCancel>
           <AlertDialogAction
             onClick={(e) => {
               e.preventDefault();
@@ -134,7 +130,7 @@ export function ConfirmPostDialog({
             disabled={submitting}
             className="bg-orange font-semibold text-white hover:bg-orange/90"
           >
-            {submitting ? "Posting…" : "Confirm & post"}
+            {submitting ? translateUi("Posting…") : translateUi("Confirm & post")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

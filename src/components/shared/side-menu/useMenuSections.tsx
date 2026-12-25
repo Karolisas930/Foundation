@@ -1,3 +1,4 @@
+import { translateUi, useUiLanguage } from "@/i18n/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import {
@@ -34,6 +35,7 @@ export type SectionHandlers = {
  * contractor toolkit.
  */
 export function useMenuSections(handlers: SectionHandlers): Section[] {
+  useUiLanguage();
   const navigate = useNavigate();
   const bsStatus = useBusinessSettingsStatus();
   // Prefer the profile role from the session: useDashboard() falls back to
@@ -45,7 +47,7 @@ export function useMenuSections(handlers: SectionHandlers): Section[] {
 
   function soon(label: string) {
     handlers.setOpen(false);
-    toast.message(label, { description: "Coming in your next release." });
+    toast.message(label, { description: translateUi("Coming in your next release.") });
   }
 
   if (!isContractor) {

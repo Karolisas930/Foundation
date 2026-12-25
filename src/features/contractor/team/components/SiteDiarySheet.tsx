@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * SiteDiarySheet — On-site workflow tools bundled into one sheet.
  *
@@ -33,11 +34,11 @@ import { SaveFlash } from "./site-diary/SaveFlash";
 type Tab = "photos" | "voice" | "receipts" | "signature" | "timeline";
 
 const TABS: { id: Tab; label: string; Icon: React.ComponentType<{ className?: string }> }[] = [
-  { id: "photos", label: "Photos", Icon: Camera },
-  { id: "voice", label: "Voice", Icon: Mic },
-  { id: "receipts", label: "Receipts", Icon: ReceiptIcon },
-  { id: "signature", label: "Sign-off", Icon: PenLine },
-  { id: "timeline", label: "Timeline", Icon: ClipboardList },
+  { id: "photos", get label() { return translateUi("Photos"); }, Icon: Camera },
+  { id: "voice", get label() { return translateUi("Voice"); }, Icon: Mic },
+  { id: "receipts", get label() { return translateUi("Receipts"); }, Icon: ReceiptIcon },
+  { id: "signature", get label() { return translateUi("Sign-off"); }, Icon: PenLine },
+  { id: "timeline", get label() { return translateUi("Timeline"); }, Icon: ClipboardList },
 ];
 
 export function SiteDiarySheet({
@@ -47,6 +48,7 @@ export function SiteDiarySheet({
   open: boolean;
   onOpenChange: (o: boolean) => void;
 }) {
+  useUiLanguage();
   const jobs = useSiteDiaryJobs();
   const [jobId, setJobId] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("photos");
@@ -101,10 +103,9 @@ export function SiteDiarySheet({
               <ClipboardList className="h-5 w-5" />
             </span>
             <div className="min-w-0 flex-1">
-              <SheetTitle className="text-white">Site Diary</SheetTitle>
+              <SheetTitle className="text-white"><UiText source={"Site Diary"} /></SheetTitle>
               <SheetDescription className="text-white/60">
-                Everything from today's job, in one place.
-              </SheetDescription>
+                <UiText source={"Everything from today's job, in one place."} /></SheetDescription>
             </div>
             <div className="flex items-center gap-2">
               <SaveFlash tick={savedFlash} count={entries.length} />
@@ -113,7 +114,7 @@ export function SiteDiarySheet({
                   type="button"
                   onClick={() => onOpenChange(false)}
                   className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white/80 transition hover:bg-white/20 hover:text-white focus:outline-none focus:ring-2 focus:ring-orange/50"
-                  aria-label="Close Site Diary"
+                  aria-label={translateUi("Close Site Diary")}
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -123,16 +124,15 @@ export function SiteDiarySheet({
 
           <div className="mt-4 space-y-2">
             <label className="text-[10px] font-semibold uppercase tracking-widest text-white/50">
-              Active job
-            </label>
+              <UiText source={"Active job"} /></label>
             <div className="flex items-stretch gap-2">
               <select
-                aria-label="Select active job"
+                aria-label={translateUi("Select active job")}
                 value={jobId ?? ""}
                 onChange={(e) => pickJob(e.target.value)}
                 className="flex-1 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-sm text-white outline-none focus:border-orange/60"
               >
-                {jobs.length === 0 ? <option value="">No active jobs yet</option> : null}
+                {jobs.length === 0 ? <option value=""><UiText source={"No active jobs yet"} /></option> : null}
                 {jobs.map((j) => (
                   <option key={j.id} value={j.id} className="bg-[#0b0d10]">
                     {j.title}
@@ -145,12 +145,11 @@ export function SiteDiarySheet({
                 onClick={handleAddJob}
                 className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-semibold text-white/85 hover:border-orange/50 hover:text-orange"
               >
-                <Plus className="h-3.5 w-3.5" /> New
-              </button>
+                <Plus className="h-3.5 w-3.5" /> <UiText source={"New"} /></button>
             </div>
           </div>
 
-          <nav className="mt-4 grid grid-cols-5 gap-1.5" aria-label="Site diary tools">
+          <nav className="mt-4 grid grid-cols-5 gap-1.5" aria-label={translateUi("Site diary tools")}>
             {TABS.map(({ id, label, Icon }) => {
               const active = tab === id;
               return (
@@ -176,17 +175,14 @@ export function SiteDiarySheet({
         <div className="flex-1 overflow-y-auto overscroll-contain p-5">
           {!activeJob ? (
             <div className="rounded-xl border border-dashed border-white/15 bg-white/[0.02] p-6 text-center">
-              <p className="text-sm font-semibold text-white">Start by adding a job</p>
+              <p className="text-sm font-semibold text-white"><UiText source={"Start by adding a job"} /></p>
               <p className="mt-1 text-xs text-white/60">
-                Once you're on-site, add a job so photos, receipts and signatures stay organized in
-                one place.
-              </p>
+                <UiText source={"Once you're on-site, add a job so photos, receipts and signatures stay organized in one place."} /></p>
               <Button
                 onClick={handleAddJob}
                 className="mt-4 bg-orange text-black hover:bg-orange/90"
               >
-                <Plus className="mr-1 h-4 w-4" /> Add job
-              </Button>
+                <Plus className="mr-1 h-4 w-4" /> <UiText source={"Add job"} /></Button>
             </div>
           ) : (
             <>

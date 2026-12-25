@@ -1,3 +1,4 @@
+import { UiText, useUiLanguage } from "@/i18n/ui";
 import { ArrowRight } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -5,6 +6,7 @@ import { cn } from "@/lib/utils";
 import type { Lead } from "./alerts-types";
 
 export function AlertsLeadCard({ lead, onOpen }: { lead: Lead; onOpen: () => void }) {
+  useUiLanguage();
   const { Icon } = lead;
   return (
     <button
@@ -57,16 +59,14 @@ export function AlertsLeadCard({ lead, onOpen }: { lead: Lead; onOpen: () => voi
 
           <div className="mt-3 flex items-center justify-between">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-              Est. Budget
-            </span>
+              <UiText source={"Est. Budget"} /></span>
             <span
               className={cn(
                 "inline-flex items-center gap-1 rounded-full px-3 py-1 text-[12px] font-semibold",
                 "text-orange-glow group-hover:bg-orange-glow/10 transition",
               )}
             >
-              View details
-              <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.5} />
+              <UiText source={"View details"} /><ArrowRight className="h-3.5 w-3.5" strokeWidth={2.5} />
             </span>
           </div>
         </div>

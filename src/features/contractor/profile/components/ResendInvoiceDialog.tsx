@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * ResendInvoiceDialog — Mode picker for resending an invoice email.
  *
@@ -45,6 +46,7 @@ export function ResendInvoiceDialog({
   sending: boolean;
   onQuickSend: () => void | Promise<void>;
 }) {
+  useUiLanguage();
   const [connecting, setConnecting] = useState(false);
 
   const handleConnectOwn = async () => {
@@ -55,7 +57,7 @@ export function ResendInvoiceDialog({
     setConnecting(false);
     toast.info("Eigenes E-Mail-Konto verbinden", {
       description:
-        "Gmail, Outlook und eigenes SMTP folgen in Kürze. Aktuell versenden wir zuverlässig über die Plattform.",
+        translateUi("Gmail, Outlook und eigenes SMTP folgen in Kürze. Aktuell versenden wir zuverlässig über die Plattform."),
     });
   };
 
@@ -65,8 +67,7 @@ export function ResendInvoiceDialog({
         <DialogHeader className="border-b border-white/10 px-6 pt-6 pb-4">
           <DialogTitle className="font-display flex items-center gap-2 text-lg text-white">
             <Mail className="size-5 text-orange" />
-            Rechnung per E-Mail senden
-          </DialogTitle>
+            <UiText source={"Rechnung per E-Mail senden"} /></DialogTitle>
           <DialogDescription className="text-slate-400">
             {target ? (
               <>
@@ -91,15 +92,11 @@ export function ResendInvoiceDialog({
             </span>
             <span className="min-w-0 flex-1">
               <span className="flex items-center gap-2 text-sm font-bold text-white">
-                Sofort senden
-                <span className="rounded-full bg-orange/25 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-orange-100 ring-1 ring-inset ring-orange/40">
-                  Empfohlen
-                </span>
+                <UiText source={"Sofort senden"} /><span className="rounded-full bg-orange/25 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-orange-100 ring-1 ring-inset ring-orange/40">
+                  <UiText source={"Empfohlen"} /></span>
               </span>
               <span className="mt-0.5 block text-xs leading-snug text-slate-400">
-                Sichere Zustellung über unseren Plattform-Relay (Resend). Kein Setup nötig —
-                Rechnung ist in Sekunden beim Kunden.
-              </span>
+                <UiText source={"Sichere Zustellung über unseren Plattform-Relay (Resend). Kein Setup nötig — Rechnung ist in Sekunden beim Kunden."} /></span>
             </span>
             <Sparkles className="mt-1 size-4 shrink-0 text-orange/80" />
           </button>
@@ -119,21 +116,16 @@ export function ResendInvoiceDialog({
             </span>
             <span className="min-w-0 flex-1">
               <span className="flex items-center gap-2 text-sm font-bold text-white">
-                Eigenes E-Mail-Konto verbinden
-                <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-300 ring-1 ring-inset ring-white/15">
-                  Bald
-                </span>
+                <UiText source={"Eigenes E-Mail-Konto verbinden"} /><span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-300 ring-1 ring-inset ring-white/15">
+                  <UiText source={"Bald"} /></span>
               </span>
               <span className="mt-0.5 block text-xs leading-snug text-slate-400">
-                Gmail, Outlook oder eigener SMTP-Server. Rechnungen kommen dann direkt aus Ihrem
-                Postfach — inkl. Antworten im Posteingang.
-              </span>
+                <UiText source={"Gmail, Outlook oder eigener SMTP-Server. Rechnungen kommen dann direkt aus Ihrem Postfach — inkl. Antworten im Posteingang."} /></span>
             </span>
           </button>
 
           <p className="pt-1 text-center text-[11px] text-slate-500">
-            § 35a EStG-konform · Arbeit/Material getrennt ausgewiesen
-          </p>
+            <UiText source={"§ 35a EStG-konform · Arbeit/Material getrennt ausgewiesen"} /></p>
         </div>
       </DialogContent>
     </Dialog>

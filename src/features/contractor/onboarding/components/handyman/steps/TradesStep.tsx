@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * TradesStep — Step 2. Searchable + accordion trade picker with removable
  * pills for the current selection.
@@ -38,11 +39,12 @@ export function TradesStep({
   touched,
   noTradeMatches,
 }: Props) {
+  useUiLanguage();
   return (
     <section id="trades" className={CARD_CLS}>
       <h2 className={HEADER_CLS}>
         <span>
-          Trades you offer <span className="text-orange">*</span>
+          <UiText source={"Trades you offer"} /><span className="text-orange">*</span>
         </span>
       </h2>
 
@@ -50,9 +52,7 @@ export function TradesStep({
         <p className="flex items-start gap-1.5 text-xs text-emerald-400">
           <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           <span>
-            Pre-selected from your company. Remove any that don't fit, and add any other trades you
-            offer below.
-          </span>
+            <UiText source={"Pre-selected from your company. Remove any that don't fit, and add any other trades you offer below."} /></span>
         </p>
       )}
 
@@ -65,14 +65,13 @@ export function TradesStep({
             onTouch("trades");
           }}
           onKeyDown={onSearchKey}
-          placeholder="Search trades — e.g. Electrical, Plumbing, Roofing…"
+          placeholder={translateUi("Search trades — e.g. Electrical, Plumbing, Roofing…")}
           className="intake-input pl-9"
         />
       </div>
       {noTradeMatches && (
         <p className="text-[11px] font-medium text-slate-400">
-          No matching trade found. Please select from the list below.
-        </p>
+          <UiText source={"No matching trade found. Please select from the list below."} /></p>
       )}
 
       <TradeAccordion

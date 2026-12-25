@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * TradesSection — primary trade selector + Meister badge toggle.
  */
@@ -23,22 +24,22 @@ interface Props {
 }
 
 export function TradesSection({ editing, trade, setTrade, meister, setMeister, onDirty }: Props) {
+  useUiLanguage();
   const meisterAllowed = REGULATED_TRADES.has(trade) || VOLUNTARY_MEISTER_TRADES.has(trade);
   return (
     <SectionShell
       id="section-trades"
       icon={Hammer}
       eyebrow="Step 2"
-      title="Trades & Services"
-      subtitle="Pick the craft you offer. Regulated trades unlock the Meister badge."
+      title={translateUi("Trades & Services")}
+      subtitle={translateUi("Pick the craft you offer. Regulated trades unlock the Meister badge.")}
     >
       <div>
         <Label
           htmlFor="pfTrade"
           className="text-xs font-bold uppercase tracking-wider text-slate-400"
         >
-          Primary trade
-        </Label>
+          <UiText source={"Primary trade"} /></Label>
         <Select
           value={trade}
           onValueChange={(v) => {
@@ -48,7 +49,7 @@ export function TradesSection({ editing, trade, setTrade, meister, setMeister, o
           disabled={!editing}
         >
           <SelectTrigger id="pfTrade" className="intake-input mt-2">
-            <SelectValue placeholder="Select trade" />
+            <SelectValue placeholder={translateUi("Select trade")} />
           </SelectTrigger>
           <SelectContent className="max-h-72">
             {TRADE_OPTIONS.map((t) => (
@@ -63,12 +64,11 @@ export function TradesSection({ editing, trade, setTrade, meister, setMeister, o
       <div className="flex items-start justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3">
         <div className="min-w-0">
           <p className="flex items-center gap-1.5 text-sm font-semibold text-white">
-            <ShieldCheck className="size-4 text-orange" /> Meister qualification
-          </p>
+            <ShieldCheck className="size-4 text-orange" /> <UiText source={"Meister qualification"} /></p>
           <p className="mt-0.5 text-xs text-slate-400">
             {meisterAllowed
-              ? "Display the Meister badge on your profile and quotes."
-              : "Select a regulated trade above to enable the Meister badge."}
+              ? translateUi("Display the Meister badge on your profile and quotes.")
+              : translateUi("Select a regulated trade above to enable the Meister badge.")}
           </p>
         </div>
         <button
@@ -84,7 +84,7 @@ export function TradesSection({ editing, trade, setTrade, meister, setMeister, o
               : "border-white/15 bg-white/5 text-slate-300 hover:border-orange/40 hover:text-orange"
           } disabled:cursor-not-allowed disabled:opacity-50`}
         >
-          {meister ? "Active" : "Enable"}
+          {meister ? translateUi("Active") : translateUi("Enable")}
         </button>
       </div>
     </SectionShell>

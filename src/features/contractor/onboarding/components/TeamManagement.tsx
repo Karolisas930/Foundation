@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * TeamManagement — Clean, professional team roster + invite dialog.
  * Improved: better layout, consistent theming, improved accessibility.
@@ -66,6 +67,7 @@ export function TeamManagement({
   setInviteEmail,
   onSendInvite,
 }: TeamManagementProps) {
+  useUiLanguage();
   const { user } = useAuth();
   const today = new Date().toISOString().slice(0, 10);
   const [hoursDraft, setHoursDraft] = useState({
@@ -136,24 +138,20 @@ export function TeamManagement({
 
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h3 className="font-display text-lg font-bold text-white">Team</h3>
+              <h3 className="font-display text-lg font-bold text-white"><UiText source={"Team"} /></h3>
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 <span className="rounded-full bg-white/5 px-2 py-0.5 text-slate-300">
-                  {teamMembers.length} member{teamMembers.length !== 1 ? "s" : ""}
+                  {teamMembers.length}  <UiText source={"member"} />{teamMembers.length !== 1 ? "s" : ""}
                 </span>
                 <span className="rounded-full bg-emerald-400/15 px-2 py-0.5 font-bold text-emerald-300">
-                  €{teamTotalExpenses.toFixed(2)} total expenses
-                </span>
+                  €{teamTotalExpenses.toFixed(2)} <UiText source={"total expenses"} /></span>
                 <span className="rounded-full bg-sky-400/15 px-2 py-0.5 font-bold text-sky-300">
-                  {teamTotalKm} km logged
-                </span>
+                  {teamTotalKm} <UiText source={"km logged"} /></span>
               </div>
             </div>
 
             <p className="mt-1 text-xs text-slate-400">
-              Everyone on your crew can log mileage, receipts and material costs in one shared
-              place.
-            </p>
+              <UiText source={"Everyone on your crew can log mileage, receipts and material costs in one shared place."} /></p>
 
             <Button
               type="button"
@@ -161,14 +159,13 @@ export function TeamManagement({
               className="mt-4 btn-glow btn-glow-hover h-9 rounded-full px-4 text-xs"
             >
               <UserPlus className="mr-1.5 size-4" />
-              Invite colleague
-            </Button>
+              <UiText source={"Invite colleague"} /></Button>
 
             {/* Staff working hours entry */}
             <div className="mt-5 rounded-xl border border-white/10 bg-white/[0.03] p-4">
               <div className="mb-3 flex items-center gap-2">
                 <Clock className="size-4 text-orange" />
-                <h4 className="text-sm font-bold text-white">Log staff working hours</h4>
+                <h4 className="text-sm font-bold text-white"><UiText source={"Log staff working hours"} /></h4>
               </div>
               <div className="grid gap-2 sm:grid-cols-[1fr_130px_110px_auto]">
                 <Select
@@ -176,7 +173,7 @@ export function TeamManagement({
                   onValueChange={(v) => setHoursDraft((d) => ({ ...d, memberId: v }))}
                 >
                   <SelectTrigger id="log-hours-member" className="intake-input h-10">
-                    <SelectValue placeholder="Team member" />
+                    <SelectValue placeholder={translateUi("Team member")} />
                   </SelectTrigger>
                   <SelectContent>
                     {teamMembers.map((m) => (
@@ -193,7 +190,7 @@ export function TeamManagement({
                   value={hoursDraft.workDate}
                   onChange={(e) => setHoursDraft((d) => ({ ...d, workDate: e.target.value }))}
                   className="intake-input h-10"
-                  aria-label="Work date"
+                  aria-label={translateUi("Work date")}
                 />
                 <Input
                   id="log-hours-hours"
@@ -203,11 +200,11 @@ export function TeamManagement({
                   step="0.01"
                   min={0}
                   max={24}
-                  placeholder="Hours"
+                  placeholder={translateUi("Hours")}
                   value={hoursDraft.hours}
                   onChange={(e) => setHoursDraft((d) => ({ ...d, hours: e.target.value }))}
                   className="intake-input h-10"
-                  aria-label="Hours worked"
+                  aria-label={translateUi("Hours worked")}
                 />
                 <Button
                   type="button"
@@ -220,20 +217,18 @@ export function TeamManagement({
                   ) : (
                     <Plus className="mr-1 size-4" />
                   )}
-                  Log hours
-                </Button>
+                  <UiText source={"Log hours"} /></Button>
               </div>
               <Input
                 id="log-hours-notes"
                 name="log-hours-notes"
-                placeholder="Notes (optional) — job, site, task"
+                placeholder={translateUi("Notes (optional) — job, site, task")}
                 value={hoursDraft.notes}
                 onChange={(e) => setHoursDraft((d) => ({ ...d, notes: e.target.value }))}
                 className="intake-input mt-2 h-10"
               />
               <p className="mt-2 text-[10px] uppercase tracking-wider text-slate-500">
-                Two-decimal precision · saved securely to staff_hours (row-level scoped to you)
-              </p>
+                <UiText source={"Two-decimal precision · saved securely to staff_hours (row-level scoped to you)"} /></p>
             </div>
 
             <div className="mt-5 space-y-2">
@@ -267,22 +262,22 @@ export function TeamManagement({
                   </div>
 
                   <div className="hidden text-right text-sm sm:block">
-                    <p className="font-display font-extrabold text-white">{km} km</p>
-                    <p className="text-[10px] text-slate-400">mileage</p>
+                    <p className="font-display font-extrabold text-white">{km}  <UiText source={"km"} /></p>
+                    <p className="text-[10px] text-slate-400"><UiText source={"mileage"} /></p>
                   </div>
 
                   <div className="text-right text-sm">
                     <p className="font-display font-extrabold text-emerald-300">
                       €{expenses.toFixed(2)}
                     </p>
-                    <p className="text-[10px] text-slate-400">expenses</p>
+                    <p className="text-[10px] text-slate-400"><UiText source={"expenses"} /></p>
                   </div>
 
                   {member.id !== "me" && (
                     <button
                       onClick={() => onRemoveMember(member.id)}
                       className="grid size-8 place-items-center rounded-full text-slate-400 hover:bg-red-500/10 hover:text-red-400"
-                      aria-label="Remove member"
+                      aria-label={translateUi("Remove member")}
                     >
                       <X className="size-4" />
                     </button>
@@ -300,28 +295,25 @@ export function TeamManagement({
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <UserPlus className="size-5 text-orange" />
-              Invite a colleague
-            </DialogTitle>
+              <UiText source={"Invite a colleague"} /></DialogTitle>
             <DialogDescription className="text-slate-400">
-              They’ll get an email invite and can start logging mileage, receipts and materials with
-              your team.
-            </DialogDescription>
+              <UiText source={"They’ll get an email invite and can start logging mileage, receipts and materials with your team."} /></DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 py-2">
             <div>
-              <Label htmlFor="invite-name">Name (optional)</Label>
+              <Label htmlFor="invite-name"><UiText source={"Name (optional)"} /></Label>
               <Input
                 id="invite-name"
                 value={inviteName}
                 onChange={(e) => setInviteName(e.target.value)}
-                placeholder="Anna Schmidt"
+                placeholder={translateUi("Anna Schmidt")}
                 className="intake-input mt-1"
               />
             </div>
 
             <div>
-              <Label htmlFor="invite-email">Email address</Label>
+              <Label htmlFor="invite-email"><UiText source={"Email address"} /></Label>
               <Input
                 id="invite-email"
                 type="email"
@@ -335,12 +327,10 @@ export function TeamManagement({
 
           <DialogFooter>
             <Button variant="outline" onClick={() => setInviteOpen(false)}>
-              Cancel
-            </Button>
+              <UiText source={"Cancel"} /></Button>
             <Button onClick={onSendInvite} className="btn-glow">
               <Mail className="mr-2 size-4" />
-              Send Invite
-            </Button>
+              <UiText source={"Send Invite"} /></Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

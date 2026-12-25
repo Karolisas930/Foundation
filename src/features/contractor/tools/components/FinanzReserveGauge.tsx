@@ -1,3 +1,4 @@
+import { UiText, useUiLanguage } from "@/i18n/ui";
 /**
  * FinanzReserveGauge — SVG arc gauge showing tax reserve saved vs target.
  */
@@ -12,6 +13,7 @@ export function FinanzReserveGauge({
   netRevenueMonthEUR,
   reserveOnHandEUR,
 }: Props) {
+  useUiLanguage();
   const targetEUR = (netRevenueMonthEUR * reservePercent) / 100;
   const pct = targetEUR > 0 ? Math.min(1, reserveOnHandEUR / targetEUR) : 0;
   const angle = -180 + pct * 180;
@@ -68,14 +70,13 @@ export function FinanzReserveGauge({
           {reserveOnHandEUR.toLocaleString("de-DE", { style: "currency", currency: "EUR" })}
         </div>
         <div className="text-xs text-slate-400">
-          of{" "}
+          <UiText source={"of"} />{" "}
           {targetEUR.toLocaleString("de-DE", {
             style: "currency",
             currency: "EUR",
             maximumFractionDigits: 0,
           })}{" "}
-          target ({reservePercent}% of net)
-        </div>
+          <UiText source={"target ("} />{reservePercent}<UiText source={"% of net)"} /></div>
       </div>
     </div>
   );

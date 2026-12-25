@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { Link } from "@tanstack/react-router";
 import { Star, ShieldCheck, Sparkles, MapPin } from "lucide-react";
 
@@ -94,6 +95,7 @@ const TRADES: FeaturedTrade[] = [
 ];
 
 export function FeaturedTrades() {
+  useUiLanguage();
   return (
     <section
       id="featured-trades"
@@ -106,15 +108,11 @@ export function FeaturedTrades() {
       <div className="relative flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           <div className="inline-flex items-center gap-2 rounded-full chip-glow px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-orange-glow">
-            <Sparkles className="size-3.5" /> Featured trades
-          </div>
+            <Sparkles className="size-3.5" /> <UiText source={"Featured trades"} /></div>
           <h2 className="mt-3 font-display text-2xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-            Master-Badge pros, ready to quote
-          </h2>
+            <UiText source={"Master-Badge pros, ready to quote"} /></h2>
           <p className="mt-2 max-w-xl text-sm text-muted-foreground">
-            Profiles marked with the Master-Badge are active listings cross-checked against official
-            trade registries. Tap a card to open the full profile, portfolio and reviews.
-          </p>
+            <UiText source={"Profiles marked with the Master-Badge are active listings cross-checked against official trade registries. Tap a card to open the full profile, portfolio and reviews."} /></p>
         </div>
       </div>
 
@@ -128,8 +126,7 @@ export function FeaturedTrades() {
           >
             {t.featured && (
               <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full border border-orange/50 bg-orange-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-orange-glow">
-                <Sparkles className="size-3" /> Featured
-              </span>
+                <Sparkles className="size-3" /> <UiText source={"Featured"} /></span>
             )}
 
             <div className="flex items-start gap-3">
@@ -147,7 +144,7 @@ export function FeaturedTrades() {
                   {t.verified && (
                     <ShieldCheck
                       className="size-3.5 shrink-0 text-orange-glow"
-                      aria-label="Verified"
+                      aria-label={translateUi("Verified")}
                     />
                   )}
                 </div>
@@ -159,7 +156,7 @@ export function FeaturedTrades() {
                     <Star className="size-3 fill-current" /> {t.rating.toFixed(1)}
                   </span>
                   <span className="text-muted-foreground/60">·</span>
-                  <span>{t.reviews} reviews</span>
+                  <span>{t.reviews}  <UiText source={"reviews"} /></span>
                 </div>
               </div>
             </div>
@@ -171,8 +168,7 @@ export function FeaturedTrades() {
                 <MapPin className="size-3 text-orange/70" /> {t.city}
               </span>
               <span className="font-semibold text-orange-glow transition group-hover:text-orange">
-                View profile →
-              </span>
+                <UiText source={"View profile →"} /></span>
             </div>
           </Link>
         ))}

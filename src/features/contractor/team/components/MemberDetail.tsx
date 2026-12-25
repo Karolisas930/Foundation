@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * MemberDetail — Staff profile with tabbed sections.
  *
@@ -65,6 +66,7 @@ export function MemberDetail({
   onEdit: () => void;
   onChanged: () => Promise<void>;
 }) {
+  useUiLanguage();
   const totalHours = member.timeLogs.reduce((s, l) => s + (Number(l.hours) || 0), 0);
   const monthHours = hoursThisMonth(member);
   const totalExpenses = member.receipts.reduce((s, r) => s + (Number(r.amount) || 0), 0);
@@ -76,8 +78,7 @@ export function MemberDetail({
         onClick={onBack}
         className="mb-4 inline-flex items-center gap-1.5 text-sm text-white/70 hover:text-white"
       >
-        <ArrowLeft className="h-4 w-4" /> Back to team
-      </button>
+        <ArrowLeft className="h-4 w-4" /> <UiText source={"Back to team"} /></button>
 
       {/* Profile header */}
       <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
@@ -102,31 +103,30 @@ export function MemberDetail({
                 </span>
               )}
               <span className="inline-flex items-center gap-1">
-                <Calendar className="h-3.5 w-3.5" /> Joined{" "}
+                <Calendar className="h-3.5 w-3.5" />  <UiText source={"Joined"} />{" "}
                 {formatDate(member.joinedAt ?? member.invitedAt)}
               </span>
             </div>
           </div>
           <Button variant="outline" size="sm" onClick={onEdit}>
-            <Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit
-          </Button>
+            <Pencil className="mr-1.5 h-3.5 w-3.5" /> <UiText source={"Edit"} /></Button>
         </div>
 
         <div className="mt-4 grid grid-cols-2 gap-2 border-t border-white/10 pt-4 sm:grid-cols-4">
-          <MiniStat icon={Clock} label="Hours this month" value={monthHours.toFixed(1)} />
-          <MiniStat icon={Clock} label="Total hours" value={totalHours.toFixed(1)} />
-          <MiniStat icon={Receipt} label="Expenses" value={`€${totalExpenses.toFixed(2)}`} />
-          <MiniStat icon={Camera} label="Photos" value={String(member.photos.length)} />
+          <MiniStat icon={Clock} label={translateUi("Hours this month")} value={monthHours.toFixed(1)} />
+          <MiniStat icon={Clock} label={translateUi("Total hours")} value={totalHours.toFixed(1)} />
+          <MiniStat icon={Receipt} label={translateUi("Expenses")} value={`€${totalExpenses.toFixed(2)}`} />
+          <MiniStat icon={Camera} label={translateUi("Photos")} value={String(member.photos.length)} />
         </div>
       </section>
 
       {/* Tabs */}
       <Tabs defaultValue="overview" className="mt-5">
         <TabsList className="w-full justify-start overflow-x-auto bg-white/[0.03]">
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="documents">Documents & Compliance</TabsTrigger>
-          <TabsTrigger value="activity">Hours & Activity</TabsTrigger>
-          <TabsTrigger value="permissions">Permissions</TabsTrigger>
+          <TabsTrigger value="overview"><UiText source={"Overview"} /></TabsTrigger>
+          <TabsTrigger value="documents"><UiText source={"Documents & Compliance"} /></TabsTrigger>
+          <TabsTrigger value="activity"><UiText source={"Hours & Activity"} /></TabsTrigger>
+          <TabsTrigger value="permissions"><UiText source={"Permissions"} /></TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview" className="mt-4">
@@ -138,12 +138,9 @@ export function MemberDetail({
               <div className="flex items-start gap-2">
                 <FileText className="mt-0.5 h-4 w-4 text-orange-300" />
                 <div>
-                  <p className="font-semibold text-white">Staff document log</p>
+                  <p className="font-semibold text-white"><UiText source={"Staff document log"} /></p>
                   <p className="mt-1 text-white/60">
-                    Upload master certificates, insurance proofs, or certifications for this staff
-                    member from the compliance checklist. Verification status appears here once
-                    documents are logged.
-                  </p>
+                    <UiText source={"Upload master certificates, insurance proofs, or certifications for this staff member from the compliance checklist. Verification status appears here once documents are logged."} /></p>
                 </div>
               </div>
               <div className="mt-4">
@@ -187,20 +184,21 @@ function MiniStat({
 }
 
 function OverviewTab({ member }: { member: TeamMember }) {
+  useUiLanguage();
   const level = member.permissionLevel ?? (member.role === "Owner" ? "full" : "limited");
   const levelInfo = PERMISSION_LEVELS.find((l) => l.value === level);
   return (
     <div className="grid gap-4 md:grid-cols-2">
-      <InfoCard title="Contact">
-        <Row label="Email" value={member.email} />
-        <Row label="Phone" value={member.phone ?? "—"} />
+      <InfoCard title={translateUi("Contact")}>
+        <Row label={translateUi("Email")} value={member.email} />
+        <Row label={translateUi("Phone")} value={member.phone ?? "—"} />
       </InfoCard>
-      <InfoCard title="Employment">
-        <Row label="Role" value={roleLabel(member)} />
-        <Row label="Joined" value={formatDate(member.joinedAt ?? member.invitedAt)} />
-        <Row label="Status" value={member.status[0].toUpperCase() + member.status.slice(1)} />
+      <InfoCard title={translateUi("Employment")}>
+        <Row label={translateUi("Role")} value={roleLabel(member)} />
+        <Row label={translateUi("Joined")} value={formatDate(member.joinedAt ?? member.invitedAt)} />
+        <Row label={translateUi("Status")} value={member.status[0].toUpperCase() + member.status.slice(1)} />
       </InfoCard>
-      <InfoCard title="Access level" className="md:col-span-2">
+      <InfoCard title={translateUi("Access level")} className="md:col-span-2">
         <div className="flex items-center gap-2">
           <Shield className="h-4 w-4 text-orange-300" />
           <span className="text-sm font-semibold text-white">{levelInfo?.label ?? "Custom"}</span>
@@ -240,6 +238,7 @@ function Row({ label, value }: { label: string; value: string }) {
 }
 
 function ActivityTab({ member }: { member: TeamMember }) {
+  useUiLanguage();
   const recent = useMemo(
     () =>
       member.timeLogs
@@ -255,20 +254,19 @@ function ActivityTab({ member }: { member: TeamMember }) {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-        <MiniStat icon={Clock} label="This month" value={`${monthHours.toFixed(1)}h`} />
-        <MiniStat icon={Clock} label="All time" value={`${total.toFixed(1)}h`} />
-        <MiniStat icon={FileText} label="Entries" value={String(member.timeLogs.length)} />
+        <MiniStat icon={Clock} label={translateUi("This month")} value={`${monthHours.toFixed(1)}h`} />
+        <MiniStat icon={Clock} label={translateUi("All time")} value={`${total.toFixed(1)}h`} />
+        <MiniStat icon={FileText} label={translateUi("Entries")} value={String(member.timeLogs.length)} />
       </div>
 
       <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
         <div className="mb-3 flex items-center justify-between">
-          <p className="text-sm font-semibold text-white">Recent time entries</p>
-          <p className="text-xs text-white/50">Log new entries in Daily Log</p>
+          <p className="text-sm font-semibold text-white"><UiText source={"Recent time entries"} /></p>
+          <p className="text-xs text-white/50"><UiText source={"Log new entries in Daily Log"} /></p>
         </div>
         {recent.length === 0 ? (
           <p className="rounded-xl border border-dashed border-white/10 bg-white/[0.02] px-3 py-6 text-center text-xs text-white/50">
-            No hours logged yet.
-          </p>
+            <UiText source={"No hours logged yet."} /></p>
         ) : (
           <div className="space-y-1.5">
             {recent.map((l) => (
@@ -296,6 +294,7 @@ function ActivityTab({ member }: { member: TeamMember }) {
 }
 
 function PermissionsTab({ member, onChanged }: { member: TeamMember; onChanged: () => Promise<void> }) {
+  useUiLanguage();
   const saveMember = useServerFn(updateTeamMember);
   const [saving, setSaving] = useState(false);
   const [level, setLevel] = useState<PermissionLevel>(
@@ -331,9 +330,7 @@ function PermissionsTab({ member, onChanged }: { member: TeamMember; onChanged: 
     <div className="space-y-3">
       {isOwnerRow && (
         <div className="flex items-start gap-2 rounded-xl border border-white/10 bg-white/[0.02] px-3 py-2 text-xs text-white/70">
-          <Info className="mt-0.5 h-3.5 w-3.5" /> The workspace owner keeps full access. Assign
-          owner rights to another member from that member's profile.
-        </div>
+          <Info className="mt-0.5 h-3.5 w-3.5" /> <UiText source={"The workspace owner keeps full access. Assign owner rights to another member from that member's profile."} /></div>
       )}
       {PERMISSION_LEVELS.map((opt) => {
         const active = level === opt.value;
@@ -361,8 +358,7 @@ function PermissionsTab({ member, onChanged }: { member: TeamMember; onChanged: 
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-300/80">
-                  Can
-                </p>
+                  <UiText source={"Can"} /></p>
                 <ul className="mt-1 space-y-0.5 text-xs text-white/70">
                   {opt.can.map((c) => (
                     <li key={c} className="flex items-start gap-1.5">
@@ -374,8 +370,7 @@ function PermissionsTab({ member, onChanged }: { member: TeamMember; onChanged: 
               {opt.cannot.length > 0 && (
                 <div>
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-300/80">
-                    Cannot
-                  </p>
+                    <UiText source={"Cannot"} /></p>
                   <ul className="mt-1 space-y-0.5 text-xs text-white/70">
                     {opt.cannot.map((c) => (
                       <li key={c} className="flex items-start gap-1.5">

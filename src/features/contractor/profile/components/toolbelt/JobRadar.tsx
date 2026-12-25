@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * JobRadar — Personalized "Job Radar — Your Area" section for the Toolbelt.
  *
@@ -127,6 +128,7 @@ function buildTrending(
 }
 
 export function JobRadar() {
+  useUiLanguage();
   useLedgerTick();
   const [premium, setPremium] = useIsPremium();
   const [tab, setTab] = useState<"trending" | "collab">("trending");
@@ -163,8 +165,7 @@ export function JobRadar() {
     <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-6">
       <div className="flex items-start justify-between gap-3 mb-1">
         <h4 className="font-semibold text-white flex items-center gap-2">
-          <span className="text-orange">📡</span> Job Radar — Your Area
-        </h4>
+          <span className="text-orange">📡</span> <UiText source={"Job Radar — Your Area"} /></h4>
         <span
           className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-widest ${
             premium
@@ -173,7 +174,7 @@ export function JobRadar() {
           }`}
         >
           {premium ? <Sparkles className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
-          {premium ? "Premium" : "Free"}
+          {premium ? translateUi("Premium") : translateUi("Free")}
         </span>
       </div>
 
@@ -185,7 +186,7 @@ export function JobRadar() {
             {radiusKm ? ` · ${radiusKm} km radius` : ""}
           </span>
         ) : (
-          <>Set your city and trades in your profile to personalize this radar.</>
+          <><UiText source={"Set your city and trades in your profile to personalize this radar."} /></>
         )}
       </p>
 
@@ -197,8 +198,7 @@ export function JobRadar() {
             tab === "trending" ? "bg-orange text-black" : "text-white/70 hover:text-white"
           }`}
         >
-          Trending Jobs
-        </button>
+          <UiText source={"Trending Jobs"} /></button>
         <button
           type="button"
           onClick={() => setTab("collab")}
@@ -207,8 +207,7 @@ export function JobRadar() {
           }`}
         >
           <Handshake className="h-3 w-3" strokeWidth={1.75} />
-          Collaboration / Help Needed
-          {helpRequests.length > 0 && (
+          <UiText source={"Collaboration / Help Needed"} />{helpRequests.length > 0 && (
             <span
               className={`ml-1 rounded-full px-1.5 text-[10px] ${
                 tab === "collab" ? "bg-black/20 text-black" : "bg-white/10 text-white/70"
@@ -231,10 +230,9 @@ export function JobRadar() {
           <div className="flex items-start gap-3">
             <Sparkles className="h-4 w-4 text-orange shrink-0 mt-0.5" strokeWidth={1.75} />
             <div className="min-w-0 flex-1">
-              <p className="text-[13px] font-semibold text-white">Unlock full job details</p>
+              <p className="text-[13px] font-semibold text-white"><UiText source={"Unlock full job details"} /></p>
               <p className="text-[11px] text-white/60 mt-0.5">
-                See client info, exact budgets, and message homeowners directly with Premium.
-              </p>
+                <UiText source={"See client info, exact budgets, and message homeowners directly with Premium."} /></p>
             </div>
             <button
               type="button"
@@ -244,8 +242,7 @@ export function JobRadar() {
               }}
               className="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-orange px-3 py-1.5 text-[11px] font-semibold text-black transition hover:brightness-110"
             >
-              Upgrade
-            </button>
+              <UiText source={"Upgrade"} /></button>
           </div>
         </div>
       )}
@@ -256,12 +253,11 @@ export function JobRadar() {
           onClick={() => setPremium(false)}
           className="mt-3 block w-full text-center text-[10px] uppercase tracking-widest text-white/35 hover:text-white/60"
         >
-          Switch back to Free preview
-        </button>
+          <UiText source={"Switch back to Free preview"} /></button>
       )}
 
       <Button className="w-full mt-6 btn-glow">
-        {tab === "collab" ? "Browse All Help Requests" : "Browse All Trending Projects"}
+        {tab === "collab" ? translateUi("Browse All Help Requests") : translateUi("Browse All Trending Projects")}
       </Button>
     </div>
   );
@@ -278,6 +274,7 @@ function TrendingList({
   totalNew: number;
   premium: boolean;
 }) {
+  useUiLanguage();
   return (
     <>
       {trades.length > 0 && (
@@ -296,7 +293,7 @@ function TrendingList({
       <p className="text-xs text-slate-400 mb-4">
         {totalNew > 0
           ? `${totalNew} trending job${totalNew === 1 ? "" : "s"} matching your trades this week`
-          : "No trending jobs matched yet — check back soon."}
+          : translateUi("No trending jobs matched yet — check back soon.")}
       </p>
 
       <div className="space-y-3">
@@ -309,14 +306,13 @@ function TrendingList({
               </div>
               <div className="text-right shrink-0">
                 <p className="text-2xl font-display font-bold text-white leading-none">{t.count}</p>
-                <p className="text-[10px] text-slate-400">new jobs</p>
+                <p className="text-[10px] text-slate-400"><UiText source={"new jobs"} /></p>
               </div>
             </div>
 
             <div className="mt-3 flex items-center justify-between rounded-lg bg-black/20 px-3 py-2">
               <span className="text-[11px] uppercase tracking-widest text-white/45">
-                Avg. budget
-              </span>
+                <UiText source={"Avg. budget"} /></span>
               <span className="font-display text-sm font-bold text-orange">
                 {t.minBudget > 0 ? `${formatEur(t.minBudget)} – ${formatEur(t.maxBudget)}` : "—"}
               </span>
@@ -347,8 +343,7 @@ function TrendingList({
                         className="inline-flex items-center gap-1.5 rounded-full border border-orange/40 bg-orange/10 px-3 py-1 text-[11px] font-semibold text-orange transition hover:bg-orange/15"
                       >
                         <Send className="h-3 w-3" strokeWidth={1.75} />
-                        Express Interest
-                      </button>
+                        <UiText source={"Express Interest"} /></button>
                       <button
                         type="button"
                         onClick={() =>
@@ -357,8 +352,7 @@ function TrendingList({
                         className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1 text-[11px] font-medium text-white/80 transition hover:border-orange/40 hover:text-orange"
                       >
                         <MessageCircle className="h-3 w-3" strokeWidth={1.75} />
-                        Contact Client
-                      </button>
+                        <UiText source={"Contact Client"} /></button>
                     </div>
                   </div>
                 ))}
@@ -367,8 +361,8 @@ function TrendingList({
               <div className="mt-3 flex items-center gap-2 rounded-lg border border-dashed border-white/10 bg-black/20 px-3 py-2 text-[11px] text-white/55">
                 <Lock className="h-3 w-3 shrink-0" strokeWidth={1.75} />
                 <span>
-                  Full job details &amp; client contact available on{" "}
-                  <span className="font-semibold text-white/80">Premium</span>.
+                  <UiText source={"Full job details &amp; client contact available on"} />{" "}
+                  <span className="font-semibold text-white/80"><UiText source={"Premium"} /></span>.
                 </span>
               </div>
             )}
@@ -377,8 +371,7 @@ function TrendingList({
 
         {trending.length === 0 && (
           <div className="rounded-xl bg-white/[0.03] p-4 text-sm text-white/55">
-            No trending projects in your area yet.
-          </div>
+            <UiText source={"No trending projects in your area yet."} /></div>
         )}
       </div>
     </>
@@ -386,11 +379,11 @@ function TrendingList({
 }
 
 function CollaborationList({ requests }: { requests: HelpRequest[] }) {
+  useUiLanguage();
   if (requests.length === 0) {
     return (
       <div className="rounded-xl bg-white/[0.03] p-4 text-sm text-white/55">
-        No help requests yet. Post one from the Jobs menu to reach nearby trades.
-      </div>
+        <UiText source={"No help requests yet. Post one from the Jobs menu to reach nearby trades."} /></div>
     );
   }
   const kindLabel = (v: HelpRequest["kind"]) =>
@@ -419,15 +412,14 @@ function CollaborationList({ requests }: { requests: HelpRequest[] }) {
               onClick={() => toast.success(`Interest sent to ${r.contactName}.`)}
               className="inline-flex items-center gap-1.5 rounded-full border border-orange/40 bg-orange/10 px-3 py-1 text-[11px] font-semibold text-orange transition hover:bg-orange/15"
             >
-              <Send className="h-3 w-3" strokeWidth={1.75} />I can help
-            </button>
+              <Send className="h-3 w-3" strokeWidth={1.75} /><UiText source={"I can help"} /></button>
             {r.contactPhone && (
               <a
                 href={`tel:${r.contactPhone}`}
                 className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1 text-[11px] font-medium text-white/80 transition hover:border-orange/40 hover:text-orange"
               >
                 <Phone className="h-3 w-3" strokeWidth={1.75} />
-                Call {r.contactName}
+                <UiText source={"Call"} />{r.contactName}
               </a>
             )}
           </div>

@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * ProfileDetailsSection — logo upload, short bio, team size,
  * minimum project size and languages multi-select.
@@ -49,6 +50,7 @@ export function ProfileDetailsSection({
   toggleLanguage,
   onDirty,
 }: Props) {
+  useUiLanguage();
   const logoInputRef = useRef<HTMLInputElement>(null);
 
   return (
@@ -56,8 +58,8 @@ export function ProfileDetailsSection({
       id="section-details"
       icon={Sparkles}
       eyebrow="Step 5"
-      title="Profile Details"
-      subtitle="Logo, bio, team size, minimum project size and the languages you speak on site."
+      title={translateUi("Profile Details")}
+      subtitle={translateUi("Logo, bio, team size, minimum project size and the languages you speak on site.")}
     >
       <div className="flex flex-wrap items-start gap-4">
         <button
@@ -65,10 +67,10 @@ export function ProfileDetailsSection({
           onClick={() => editing && logoInputRef.current?.click()}
           disabled={!editing}
           className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-xl border border-white/10 bg-white/[0.04] text-slate-400 transition-colors hover:border-orange/40 hover:text-orange disabled:cursor-not-allowed disabled:opacity-70"
-          aria-label="Upload business logo"
+          aria-label={translateUi("Upload business logo")}
         >
           {logo ? (
-            <img src={logo} alt="Logo" className="h-full w-full object-cover" />
+            <img src={logo} alt={translateUi("Logo")} className="h-full w-full object-cover" />
           ) : (
             <ImagePlus className="size-6" />
           )}
@@ -84,10 +86,9 @@ export function ProfileDetailsSection({
           }}
         />
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-white">Business logo</p>
+          <p className="text-sm font-semibold text-white"><UiText source={"Business logo"} /></p>
           <p className="mt-0.5 text-xs text-slate-400">
-            Square PNG or JPG, max 5 MB. Appears on quotes, invoices and your public profile.
-          </p>
+            <UiText source={"Square PNG or JPG, max 5 MB. Appears on quotes, invoices and your public profile."} /></p>
         </div>
       </div>
 
@@ -96,8 +97,7 @@ export function ProfileDetailsSection({
           htmlFor="pfBio"
           className="text-xs font-bold uppercase tracking-wider text-slate-400"
         >
-          Short business bio
-        </Label>
+          <UiText source={"Short business bio"} /></Label>
         <Textarea
           id="pfBio"
           rows={4}
@@ -107,7 +107,7 @@ export function ProfileDetailsSection({
             onDirty();
           }}
           readOnly={!editing}
-          placeholder="Tell clients about your craft, years of experience and specialities."
+          placeholder={translateUi("Tell clients about your craft, years of experience and specialities.")}
           className="intake-input mt-2 min-h-28"
         />
       </div>
@@ -118,8 +118,7 @@ export function ProfileDetailsSection({
             htmlFor="pfTeamSize"
             className="text-xs font-bold uppercase tracking-wider text-slate-400"
           >
-            <Users className="mr-1 inline size-3" /> Team size
-          </Label>
+            <Users className="mr-1 inline size-3" /> <UiText source={"Team size"} /></Label>
           <Input
             id="pfTeamSize"
             type="number"
@@ -140,8 +139,7 @@ export function ProfileDetailsSection({
             htmlFor="pfMinProj"
             className="text-xs font-bold uppercase tracking-wider text-slate-400"
           >
-            Minimum project size (€)
-          </Label>
+            <UiText source={"Minimum project size (€)"} /></Label>
           <Input
             id="pfMinProj"
             type="number"
@@ -161,11 +159,9 @@ export function ProfileDetailsSection({
 
       <div>
         <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">
-          Languages spoken
-        </Label>
+          <UiText source={"Languages spoken"} /></Label>
         <p className="mt-1 text-xs text-slate-500">
-          Pick every language you can speak with clients on site.
-        </p>
+          <UiText source={"Pick every language you can speak with clients on site."} /></p>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button
@@ -173,7 +169,7 @@ export function ProfileDetailsSection({
               className="intake-input mt-2 flex w-full items-center justify-between text-left"
             >
               <span className="truncate text-sm text-slate-100">
-                {languages.length === 0 ? "Select languages…" : `${languages.length} selected`}
+                {languages.length === 0 ? translateUi("Select languages…") : `${languages.length} selected`}
               </span>
               <Plus className="size-4 text-slate-400" />
             </button>

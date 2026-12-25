@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * Minimal notifications drawer content: lists the signed-in user's
  * notifications with a read/unread badge and a "Mark all read" action.
@@ -20,6 +21,7 @@ type NotificationRow = {
 };
 
 export function NotificationsList() {
+  useUiLanguage();
   const { user, isAuthenticated } = useAuth();
   const userId = user?.id ?? null;
   const [rows, setRows] = useState<NotificationRow[]>([]);
@@ -83,7 +85,7 @@ export function NotificationsList() {
 
   if (!isAuthenticated) {
     return (
-      <div className="p-6 text-sm text-muted-foreground">Sign in to see your notifications.</div>
+      <div className="p-6 text-sm text-muted-foreground"><UiText source={"Sign in to see your notifications."} /></div>
     );
   }
 
@@ -92,23 +94,23 @@ export function NotificationsList() {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold">Notifications</h2>
+        <h2 className="text-lg font-semibold"><UiText source={"Notifications"} /></h2>
         {unread > 0 && (
           <button
             onClick={() => void markAllRead()}
             className="text-xs font-medium text-amber-600 hover:text-amber-700 dark:text-amber-400"
           >
-            Mark all read ({unread})
+            <UiText source={"Mark all read ("} />{unread})
           </button>
         )}
       </div>
 
-      {loading && rows.length === 0 && <p className="text-sm text-muted-foreground">Loading…</p>}
+      {loading && rows.length === 0 && <p className="text-sm text-muted-foreground"><UiText source={"Loading…"} /></p>}
 
       {!loading && rows.length === 0 && (
         <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed p-8 text-center text-muted-foreground">
           <Bell className="h-6 w-6 opacity-60" />
-          <p className="text-sm">You're all caught up.</p>
+          <p className="text-sm"><UiText source={"You're all caught up."} /></p>
         </div>
       )}
 
@@ -157,11 +159,11 @@ export function NotificationsList() {
 }
 
 const TYPE_META: Record<string, { label: string; href?: string }> = {
-  new_job: { label: "New matching job", href: "/contractor" },
-  priority_lead: { label: "Priority lead", href: "/contractor" },
-  message_sent: { label: "New message", href: "/messages" },
-  quote_sent: { label: "New quote" },
-  staff_added: { label: "Team update" },
+  new_job: { get label() { return translateUi("New matching job"); }, href: "/contractor" },
+  priority_lead: { get label() { return translateUi("Priority lead"); }, href: "/contractor" },
+  message_sent: { get label() { return translateUi("New message"); }, href: "/messages" },
+  quote_sent: { get label() { return translateUi("New quote"); } },
+  staff_added: { get label() { return translateUi("Team update"); } },
 };
 
 export default NotificationsList;

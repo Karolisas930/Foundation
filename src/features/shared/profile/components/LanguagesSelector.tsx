@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * LanguagesSelector — flag chips with removable "x" buttons and an add-popover.
  * Themed to match the dark navy + orange palette (glass chips, orange hover).
@@ -13,6 +14,7 @@ interface LanguagesSelectorProps {
 }
 
 export function LanguagesSelector({ selected, onToggle }: LanguagesSelectorProps) {
+  useUiLanguage();
   const [open, setOpen] = useState(false);
   const active = AVAILABLE_LANGUAGES.filter((l) => selected.includes(l.code));
   const remaining = AVAILABLE_LANGUAGES.filter((l) => !selected.includes(l.code));
@@ -20,9 +22,8 @@ export function LanguagesSelector({ selected, onToggle }: LanguagesSelectorProps
   return (
     <div className="space-y-2">
       <label className="block text-[11px] font-bold uppercase tracking-[0.12em] text-white/60">
-        Languages Spoken
-      </label>
-      <p className="text-sm text-white/55">Pick every language you can speak with clients.</p>
+        <UiText source={"Languages Spoken"} /></label>
+      <p className="text-sm text-white/55"><UiText source={"Pick every language you can speak with clients."} /></p>
       <div className="flex flex-wrap items-center gap-2 pt-1">
         {active.map((l) => (
           <span
@@ -47,7 +48,7 @@ export function LanguagesSelector({ selected, onToggle }: LanguagesSelectorProps
               type="button"
               disabled={remaining.length === 0}
               className="grid size-8 place-items-center rounded-full border border-white/15 bg-white/[0.05] text-white/70 transition hover:border-orange/50 hover:text-orange-glow disabled:cursor-not-allowed disabled:opacity-50"
-              aria-label="Add language"
+              aria-label={translateUi("Add language")}
             >
               <Plus className="size-4" />
             </button>
@@ -55,7 +56,7 @@ export function LanguagesSelector({ selected, onToggle }: LanguagesSelectorProps
           <PopoverContent align="start" className="w-56 p-2">
             <div className="grid gap-1">
               {remaining.length === 0 && (
-                <p className="px-2 py-1.5 text-xs text-muted-foreground">All languages added.</p>
+                <p className="px-2 py-1.5 text-xs text-muted-foreground"><UiText source={"All languages added."} /></p>
               )}
               {remaining.map((l) => (
                 <button

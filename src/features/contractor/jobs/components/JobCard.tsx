@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import {
   BookOpen,
   CheckCircle2,
@@ -32,6 +33,7 @@ export function JobCard({
   onAddReceipt: () => void;
   onComplete: () => void;
 }) {
+  useUiLanguage();
   const meta = statusMeta(job);
   return (
     <div
@@ -87,7 +89,7 @@ export function JobCard({
 
         <div>
           <div className="mb-1 flex items-center justify-between text-[11px] text-slate-400">
-            <span>Progress</span>
+            <span><UiText source={"Progress"} /></span>
             <span className="font-semibold text-slate-200">{progress}%</span>
           </div>
           <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
@@ -107,16 +109,16 @@ export function JobCard({
         <QuickBtn
           onClick={onOpenDiary}
           icon={<BookOpen className="size-3.5" />}
-          label="Site Diary"
+          label={translateUi("Site Diary")}
           primary
         />
-        <QuickBtn onClick={onLogHours} icon={<Timer className="size-3.5" />} label="Log Hours" />
-        <QuickBtn onClick={onAddReceipt} icon={<Receipt className="size-3.5" />} label="Receipt" />
+        <QuickBtn onClick={onLogHours} icon={<Timer className="size-3.5" />} label={translateUi("Log Hours")} />
+        <QuickBtn onClick={onAddReceipt} icon={<Receipt className="size-3.5" />} label={translateUi("Receipt")} />
         {job.status !== "completed" && (
           <QuickBtn
             onClick={onComplete}
             icon={<CheckCircle2 className="size-3.5" />}
-            label="Complete"
+            label={translateUi("Complete")}
           />
         )}
         <button
@@ -124,8 +126,7 @@ export function JobCard({
           onClick={onOpenDetail}
           className="ml-auto inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-white/[0.08]"
         >
-          Details
-          <ChevronRight className="size-3.5" />
+          <UiText source={"Details"} /><ChevronRight className="size-3.5" />
         </button>
       </div>
     </div>

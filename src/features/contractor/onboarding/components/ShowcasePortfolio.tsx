@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * ShowcasePortfolio — project folders with before/after photo uploads.
  *
@@ -25,6 +26,7 @@ export function ShowcasePortfolio({
   onRemoveFolder,
   onRenameFolder,
 }: ShowcasePortfolioProps) {
+  useUiLanguage();
   const beforeRefs = useRef<Record<string, HTMLInputElement | null>>({});
   const afterRefs = useRef<Record<string, HTMLInputElement | null>>({});
 
@@ -40,7 +42,7 @@ export function ShowcasePortfolio({
             <Input
               value={f.title}
               onChange={(e) => onRenameFolder(f.id, e.target.value)}
-              placeholder="Project name"
+              placeholder={translateUi("Project name")}
               className="intake-input h-9 flex-1 min-w-0"
             />
             {folders.length > 1 && (
@@ -48,7 +50,7 @@ export function ShowcasePortfolio({
                 type="button"
                 onClick={() => onRemoveFolder(f.id)}
                 className="grid size-9 shrink-0 place-items-center rounded-full border border-white/10 text-slate-400 hover:border-orange/40 hover:text-orange"
-                aria-label="Delete project folder"
+                aria-label={translateUi("Delete project folder")}
               >
                 <Trash2 className="size-4" />
               </button>
@@ -100,8 +102,7 @@ export function ShowcasePortfolio({
                         </span>
                         <span className="pointer-events-none absolute inset-0 flex items-end justify-center bg-gradient-to-t from-black/70 via-transparent to-transparent p-2 opacity-0 transition-opacity group-hover:opacity-100">
                           <span className="rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-900">
-                            Replace photo
-                          </span>
+                            <UiText source={"Replace photo"} /></span>
                         </span>
                       </>
                     ) : (
@@ -110,11 +111,9 @@ export function ShowcasePortfolio({
                           <Plus className="size-4" />
                         </div>
                         <span className="text-[10px] font-semibold uppercase tracking-wider">
-                          Drop or click
-                        </span>
+                          <UiText source={"Drop or click"} /></span>
                         <span className="text-[9px] uppercase tracking-wider text-slate-500">
-                          {slot} photo
-                        </span>
+                          {slot} <UiText source={"photo"} /></span>
                       </div>
                     )}
                     <input
@@ -131,8 +130,7 @@ export function ShowcasePortfolio({
                       onClick={() => onClearFolderImage(f.id, slot)}
                       className="mt-1 inline-flex w-full items-center justify-center gap-1 rounded-md px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400 hover:bg-white/5 hover:text-orange"
                     >
-                      <X className="size-3" /> Remove
-                    </button>
+                      <X className="size-3" /> <UiText source={"Remove"} /></button>
                   )}
                 </div>
               );
@@ -145,12 +143,9 @@ export function ShowcasePortfolio({
         onClick={onAddFolder}
         className="flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-white/15 bg-white/[0.02] px-4 py-3 text-sm font-semibold text-slate-300 hover:border-orange/50 hover:text-orange"
       >
-        <Plus className="size-4" /> New project folder
-      </button>
+        <Plus className="size-4" /> <UiText source={"New project folder"} /></button>
       <p className="text-xs text-slate-500">
-        Each folder represents a completed job. Add a before and an after photo to prove your
-        craftsmanship.
-      </p>
+        <UiText source={"Each folder represents a completed job. Add a before and an after photo to prove your craftsmanship."} /></p>
     </>
   );
 }

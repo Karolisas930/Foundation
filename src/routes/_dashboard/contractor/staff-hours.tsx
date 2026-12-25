@@ -1,3 +1,4 @@
+import { translateUi } from "@/i18n/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import { TopBar } from "@/components/shared/TopBar";
 import { BottomBar } from "@/components/shared/BottomBar";
@@ -6,7 +7,7 @@ import { StaffHoursPage } from "@/features/contractor/timesheets/components/Staf
 export const Route = createFileRoute("/_dashboard/contractor/staff-hours")({
   head: () => ({
     meta: [
-      { title: "Staff Hours — HANDWERK" },
+      { title: translateUi("Staff Hours — HANDWERK") },
       {
         name: "description",
         content:

@@ -1,3 +1,4 @@
+import { UiText, useUiLanguage } from "@/i18n/ui";
 /**
  * Big mic button + live waveform / stop control shown at the top of
  * QuickVoiceCard while (not) recording.
@@ -21,6 +22,7 @@ export function VoiceRecorderButton({
   onStart: () => void;
   onStop: () => void;
 }) {
+  useUiLanguage();
   const mm = Math.floor(elapsedMs / 60000)
     .toString()
     .padStart(2, "0");
@@ -47,12 +49,11 @@ export function VoiceRecorderButton({
           className="h-14 w-full rounded-2xl text-base font-semibold"
         >
           <Square className="mr-2 size-5 fill-current" />
-          Stop recording · {mm}:{ss}
+          <UiText source={"Stop recording ·"} />{mm}:{ss}
         </Button>
         <p className="flex items-center gap-1.5 text-[11px] text-slate-300">
           <span className="inline-block size-2 animate-pulse rounded-full bg-red-500" />
-          Listening — speak naturally
-        </p>
+          <UiText source={"Listening — speak naturally"} /></p>
       </div>
     );
   }
@@ -71,8 +72,7 @@ export function VoiceRecorderButton({
       {processing ? (
         <>
           <Loader2 className="mr-3 size-6 animate-spin" />
-          Understanding your project…
-        </>
+          <UiText source={"Understanding your project…"} /></>
       ) : (
         <>
           <span className="absolute inset-0 rounded-2xl bg-orange/30 opacity-0 blur-xl transition-opacity group-hover:opacity-60" />
@@ -80,8 +80,7 @@ export function VoiceRecorderButton({
             <span className="mr-3 inline-flex size-10 items-center justify-center rounded-full bg-white/15 ring-2 ring-white/30">
               <Mic className="size-5" />
             </span>
-            Speak your project
-          </span>
+            <UiText source={"Speak your project"} /></span>
         </>
       )}
     </Button>

@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * Small presentational primitives shared across TaxTools subcomponents.
  */
@@ -131,6 +132,7 @@ export function DeadlineRow({
   daysAway: number;
   kind: "vat" | "income";
 }) {
+  useUiLanguage();
   const urgency =
     daysAway < 0 ? "past" : daysAway <= 7 ? "critical" : daysAway <= 30 ? "soon" : "ok";
   const dotCls =
@@ -169,7 +171,7 @@ export function DeadlineRow({
             })}
             <span className="text-white/30">·</span>
             <span className="uppercase tracking-wider">
-              {kind === "vat" ? "VAT" : "Income tax"}
+              {kind === "vat" ? translateUi("VAT") : translateUi("Income tax")}
             </span>
           </p>
         </div>
@@ -206,10 +208,10 @@ export function DeadlineRow({
 }
 
 export function EmptyChart() {
+  useUiLanguage();
   return (
     <div className="flex h-52 flex-col items-center justify-center gap-2 text-center text-xs text-white/45">
       <TrendingUp className="size-6 text-white/25" strokeWidth={1.5} />
-      No revenue or expenses in this period yet.
-    </div>
+      <UiText source={"No revenue or expenses in this period yet."} /></div>
   );
 }

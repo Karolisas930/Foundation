@@ -1,1 +1,0 @@
-DROP FUNCTION IF EXISTS public.__apply_sql(text);

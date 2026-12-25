@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { useEffect, useRef, useState } from "react";
 import { LoaderCircle, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -18,6 +19,7 @@ interface Props {
 }
 
 export function CompanyLookup({ id, name, value, onChange, onSelect, countryCode = "DE", required, maxLength = 160, placeholder, className }: Props) {
+  useUiLanguage();
   const [results, setResults] = useState<CompanyDetails[]>([]);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
@@ -62,15 +64,15 @@ export function CompanyLookup({ id, name, value, onChange, onSelect, countryCode
             if (event.key === "Escape") { setResults([]); setMessage(""); }
           }}
         />
-        <Button type="button" variant="outline" size="icon" aria-label="Search companies" title="Search companies" disabled={loading || value.trim().length < 3} onClick={() => void search()} className="shrink-0">
+        <Button type="button" variant="outline" size="icon" aria-label={translateUi("Search companies")} title={translateUi("Search companies")} disabled={loading || value.trim().length < 3} onClick={() => void search()} className="shrink-0">
           {loading ? <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" /> : <Search className="size-4" />}
         </Button>
       </div>
-      {loading && <p role="status" className="text-xs text-muted-foreground">Searching companies…</p>}
+      {loading && <p role="status" className="text-xs text-muted-foreground"><UiText source={"Searching companies…"} /></p>}
       {message && <p role="status" className="text-xs text-muted-foreground">{message}</p>}
       {results.length > 0 && (
         <div className="max-h-64 overflow-auto rounded-md border border-border bg-popover text-popover-foreground">
-          <ul aria-label="Matching companies" className="divide-y divide-border">
+          <ul aria-label={translateUi("Matching companies")} className="divide-y divide-border">
             {results.map((company) => (
               <li key={company.id}>
                 <Button type="button" variant="ghost" className="h-auto w-full justify-start whitespace-normal rounded-none px-3 py-3 text-left" onClick={() => { onChange(company.name); onSelect(company); setResults([]); }}>
@@ -79,7 +81,7 @@ export function CompanyLookup({ id, name, value, onChange, onSelect, countryCode
               </li>
             ))}
           </ul>
-          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="block border-t border-border px-3 py-2 text-xs text-muted-foreground underline">© OpenStreetMap contributors</a>
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="block border-t border-border px-3 py-2 text-xs text-muted-foreground underline"><UiText source={"© OpenStreetMap contributors"} /></a>
         </div>
       )}
     </div>

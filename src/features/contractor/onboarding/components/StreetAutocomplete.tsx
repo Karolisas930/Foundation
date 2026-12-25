@@ -1,3 +1,4 @@
+import { UiText, useUiLanguage } from "@/i18n/ui";
 /**
  * StreetAutocomplete — postcode-scoped street lookup.
  *
@@ -66,6 +67,7 @@ export function StreetAutocomplete({
   maxLength = 200,
   ...rest
 }: Props) {
+  useUiLanguage();
   const [open, setOpen] = useState(false);
   const [activeIdx, setActiveIdx] = useState(-1);
   const [suggestions, setSuggestions] = useState<StreetSuggestion[]>([]);
@@ -204,15 +206,14 @@ export function StreetAutocomplete({
         >
           {!plzValid && (
             <li className="px-3 py-2 text-xs text-white/60">
-              Enter your 5-digit Postleitzahl first to load streets.
-            </li>
+              <UiText source={"Enter your 5-digit Postleitzahl first to load streets."} /></li>
           )}
           {plzValid && loading && !hasResults && (
-            <li className="px-3 py-2 text-xs text-white/60">Searching…</li>
+            <li className="px-3 py-2 text-xs text-white/60"><UiText source={"Searching…"} /></li>
           )}
           {plzValid && !loading && !hasResults && streetQuery.length >= 2 && (
             <li className="px-3 py-2 text-xs text-white/60">
-              No streets found for PLZ {postalCode}.
+              <UiText source={"No streets found for PLZ"} />{postalCode}.
             </li>
           )}
           {suggestions.map((s, i) => (

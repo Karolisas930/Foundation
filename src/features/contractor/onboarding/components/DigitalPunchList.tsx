@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { useRef, useState } from "react";
 import { CheckCircle2, Circle, ClipboardList, Copy, Plus, Upload, X } from "lucide-react";
 import { toast } from "sonner";
@@ -10,6 +11,7 @@ import { ProSection } from "./HandymanProSection";
 type PunchItem = { id: string; text: string; done: boolean; photo: string | null };
 
 export function DigitalPunchList() {
+  useUiLanguage();
   const [items, setItems] = useState<PunchItem[]>([]);
   const [draft, setDraft] = useState("");
   const [clientApproved, setClientApproved] = useState(false);
@@ -45,7 +47,7 @@ export function DigitalPunchList() {
       `Punch list (${progress}% complete)\n\n` +
       items.map((i) => `${i.done ? "✓" : "•"} ${i.text}`).join("\n");
     if (navigator.share) {
-      navigator.share({ title: "Punch List", text }).catch(() => undefined);
+      navigator.share({ title: translateUi("Punch List"), text }).catch(() => undefined);
     } else {
       navigator.clipboard.writeText(text);
       toast.success("Punch list copied — paste into chat or email.");
@@ -56,12 +58,11 @@ export function DigitalPunchList() {
     <ProSection
       id="pro-punch-list"
       icon={ClipboardList}
-      title="Digital Punch List"
-      subtitle="Shareable checklist with photo proof and a one-tap client approval."
+      title={translateUi("Digital Punch List")}
+      subtitle={translateUi("Shareable checklist with photo proof and a one-tap client approval.")}
       badge={
         <span className="rounded-full bg-sky-400/15 px-2 py-0.5 text-[10px] font-bold text-sky-300">
-          {progress}% done
-        </span>
+          {progress}<UiText source={"% done"} /></span>
       }
     >
       <div className="flex gap-2">
@@ -69,7 +70,7 @@ export function DigitalPunchList() {
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && add()}
-          placeholder="Add a checklist item…"
+          placeholder={translateUi("Add a checklist item…")}
           className="intake-input h-10"
         />
         <Button
@@ -77,8 +78,7 @@ export function DigitalPunchList() {
           onClick={add}
           className="btn-glow btn-glow-hover h-10 rounded-full px-4 text-xs"
         >
-          <Plus className="mr-1 size-4" /> Add
-        </Button>
+          <Plus className="mr-1 size-4" /> <UiText source={"Add"} /></Button>
       </div>
       <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
         <div
@@ -101,13 +101,13 @@ export function DigitalPunchList() {
               {i.text}
             </span>
             {i.photo ? (
-              <img src={i.photo} alt="proof" className="size-10 shrink-0 rounded-md object-cover" />
+              <img src={i.photo} alt={translateUi("proof")} className="size-10 shrink-0 rounded-md object-cover" />
             ) : (
               <button
                 type="button"
                 onClick={() => photoRefs.current[i.id]?.click()}
                 className="grid size-9 shrink-0 place-items-center rounded-full border border-white/10 text-slate-400 hover:border-orange/50 hover:text-orange"
-                aria-label="Add proof photo"
+                aria-label={translateUi("Add proof photo")}
               >
                 <Upload className="size-3.5" />
               </button>
@@ -126,7 +126,7 @@ export function DigitalPunchList() {
               type="button"
               onClick={() => remove(i.id)}
               className="grid size-7 shrink-0 place-items-center rounded-full text-slate-400 hover:bg-white/5 hover:text-orange"
-              aria-label="Delete"
+              aria-label={translateUi("Delete")}
             >
               <X className="size-3.5" />
             </button>
@@ -142,7 +142,7 @@ export function DigitalPunchList() {
               if (v) toast.success("Client approval recorded.");
             }}
           />
-          <span className="text-sm text-white">Client signed off on completion</span>
+          <span className="text-sm text-white"><UiText source={"Client signed off on completion"} /></span>
         </div>
         <Button
           type="button"
@@ -150,8 +150,7 @@ export function DigitalPunchList() {
           variant="outline"
           className="h-9 rounded-full border-white/15 bg-white/5 text-xs text-white hover:bg-white/10 hover:text-white"
         >
-          <Copy className="mr-1.5 size-3.5" /> Share / copy
-        </Button>
+          <Copy className="mr-1.5 size-3.5" /> <UiText source={"Share / copy"} /></Button>
       </div>
     </ProSection>
   );

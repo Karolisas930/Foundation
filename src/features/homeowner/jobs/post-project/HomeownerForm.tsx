@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { uploadMedia } from "@/lib/media-upload";
 import { authDisplayName } from "@/lib/auth-display-name";
 /**
@@ -47,6 +48,7 @@ const TOTAL_STEPS = 3;
 const STEP_LABELS = ["Project", "Contact", "Details"] as const;
 
 export function HomeownerForm() {
+  useUiLanguage();
   const savePendingProjectFn = useServerFn(savePendingProject);
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState<SuccessState | null>(null);
@@ -359,8 +361,8 @@ export function HomeownerForm() {
     <>
       <FormShell
         eyebrow="Homeowner · Project intake"
-        title="Good work starts with the right people."
-        subtitle="Specify what needs doing, your location, details, and project timeframe."
+        title={translateUi("Good work starts with the right people.")}
+        subtitle={translateUi("Specify what needs doing, your location, details, and project timeframe.")}
       >
         <WizardProgress
           currentStep={currentStep}
@@ -421,18 +423,16 @@ export function HomeownerForm() {
             {!signedIn && (
               <div className="intake-card mt-4 rounded-2xl p-5">
                 <label htmlFor="password" className="text-sm font-semibold text-white">
-                  Create a password
-                </label>
+                  <UiText source={"Create a password"} /></label>
                 <p className="mt-1 text-xs text-slate-400">
-                  Used to sign in to your dashboard. At least 8 characters.
-                </p>
+                  <UiText source={"Used to sign in to your dashboard. At least 8 characters."} /></p>
                 <Input
                   id="password"
                   name="password"
                   type="password"
                   autoComplete="new-password"
                   minLength={8}
-                  placeholder="At least 8 characters"
+                  placeholder={translateUi("At least 8 characters")}
                   className="intake-input mt-3"
                 />
               </div>

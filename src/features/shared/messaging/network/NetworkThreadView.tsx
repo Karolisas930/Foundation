@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -25,6 +26,7 @@ export function NetworkThreadView({
   threadId: string;
   currentUserId: string;
 }) {
+  useUiLanguage();
   const getFn = useServerFn(getNetworkThread);
   const sendFn = useServerFn(sendNetworkMessage);
   const readFn = useServerFn(markNetworkThreadRead);
@@ -122,7 +124,7 @@ export function NetworkThreadView({
         <input
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          placeholder="Message a fellow contractor…"
+          placeholder={translateUi("Message a fellow contractor…")}
           className="flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm"
         />
         <button
@@ -130,8 +132,7 @@ export function NetworkThreadView({
           disabled={send.isPending || !draft.trim()}
           className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
         >
-          Send
-        </button>
+          <UiText source={"Send"} /></button>
       </form>
     </div>
   );

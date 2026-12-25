@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { Loader2 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -17,6 +18,7 @@ export function SettingsVerificationUploadRow({
   state: VerifRowState;
   onClick: () => void;
 }) {
+  useUiLanguage();
   const busy = state.status === "extracting";
 
   return (
@@ -38,8 +40,7 @@ export function SettingsVerificationUploadRow({
             <span className="mt-2 flex flex-col gap-1.5">
               <span className="flex items-center gap-2 text-[11px] font-medium text-orange">
                 <span className="inline-block size-1.5 animate-pulse rounded-full bg-orange" />
-                AI extracting verification details…
-              </span>
+                <UiText source={"AI extracting verification details…"} /></span>
               <Skeleton className="h-2 w-3/4 rounded-full" />
               <Skeleton className="h-2 w-1/2 rounded-full" />
             </span>
@@ -51,7 +52,7 @@ export function SettingsVerificationUploadRow({
         </span>
       </span>
       <span className="shrink-0 text-xs font-medium text-slate-400">
-        {busy ? "Analyzing…" : state.status === "done" ? "Pending review" : "Upload"}
+        {busy ? translateUi("Analyzing…") : state.status === "done" ? "Pending review" : "Upload"}
       </span>
     </button>
   );

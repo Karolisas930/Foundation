@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * ============================================================================
  *  PROTECTED CORE FILE — DO NOT MODIFY WITHOUT EXPLICIT USER APPROVAL
@@ -23,12 +24,13 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 export function ThemeToggle({ className = "" }: { className?: string }) {
+  useUiLanguage();
   const { theme, setTheme } = useTheme();
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        aria-label="Toggle theme"
+        aria-label={translateUi("Toggle theme")}
         className={
           "relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-background/70 text-foreground shadow-sm backdrop-blur transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring " +
           className
@@ -36,7 +38,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       >
         <Sun className="h-4 w-4 rotate-0 scale-100 transition-transform duration-300 dark:-rotate-90 dark:scale-0" />
         <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-transform duration-300 dark:rotate-0 dark:scale-100" />
-        <span className="sr-only">Toggle theme</span>
+        <span className="sr-only"><UiText source={"Toggle theme"} /></span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" sideOffset={8}>
         <ThemeItem
@@ -44,21 +46,21 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
           active={theme}
           onSelect={setTheme}
           icon={<Sun className="h-4 w-4" />}
-          label="Light"
+          label={translateUi("Light")}
         />
         <ThemeItem
           value="dark"
           active={theme}
           onSelect={setTheme}
           icon={<Moon className="h-4 w-4" />}
-          label="Dark"
+          label={translateUi("Dark")}
         />
         <ThemeItem
           value="system"
           active={theme}
           onSelect={setTheme}
           icon={<Monitor className="h-4 w-4" />}
-          label="System"
+          label={translateUi("System")}
         />
       </DropdownMenuContent>
     </DropdownMenu>

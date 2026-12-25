@@ -1,3 +1,4 @@
+import { translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * ProfileInfoSection — composer that splits the trade profile into
  * five focused sections (Identity, Trades & Services, Service Area,
@@ -70,6 +71,7 @@ export function ProfileInfoSection({
   toggleLanguage,
   markDirty,
 }: ProfileInfoSectionProps) {
+  useUiLanguage();
   // ── Locally-managed fields (hydrated from the active ledger profile) ──
   const seed = (getActiveHandymanProfile() ?? {}) as Record<string, unknown>;
 
@@ -98,31 +100,31 @@ export function ProfileInfoSection({
     () => [
       {
         id: "section-identity",
-        label: "Identity",
+        label: translateUi("Identity"),
         icon: UserCircle2,
         complete: Boolean(firstName.trim() && lastName.trim()),
       },
       {
         id: "section-trades",
-        label: "Trades",
+        label: translateUi("Trades"),
         icon: Hammer,
         complete: Boolean(trade),
       },
       {
         id: "section-area",
-        label: "Service area",
+        label: translateUi("Service area"),
         icon: MapPin,
         complete: (radius[0] ?? 0) > 0,
       },
       {
         id: "section-contact",
-        label: "Contact",
+        label: translateUi("Contact"),
         icon: Mail,
         complete: Boolean(email.trim() && phone.trim()),
       },
       {
         id: "section-details",
-        label: "Details",
+        label: translateUi("Details"),
         icon: Sparkles,
         complete: Boolean(bio.trim() && languages.length > 0),
       },

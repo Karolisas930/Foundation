@@ -1,3 +1,4 @@
+import { translateUi } from "@/i18n/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import { TopBar } from "@/components/shared/TopBar";
 import { BottomBar } from "@/components/shared/BottomBar";
@@ -6,7 +7,7 @@ import { ActiveJobsPage } from "@/features/contractor/jobs/components/ActiveJobs
 export const Route = createFileRoute("/_dashboard/contractor/jobs/active")({
   head: () => ({
     meta: [
-      { title: "Active Jobs — HANDWERK" },
+      { title: translateUi("Active Jobs — HANDWERK") },
       {
         name: "description",
         content:

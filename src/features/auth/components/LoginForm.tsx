@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -11,6 +12,7 @@ interface LoginFormProps {
 }
 
 export function LoginForm({ onSuccess }: LoginFormProps) {
+  useUiLanguage();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -52,7 +54,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="space-y-2">
-        <Label htmlFor="login-email">Email</Label>
+        <Label htmlFor="login-email"><UiText source={"Email"} /></Label>
         <Input
           id="login-email"
           type="email"
@@ -63,7 +65,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
         />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="login-password">Password</Label>
+        <Label htmlFor="login-password"><UiText source={"Password"} /></Label>
         <Input
           id="login-password"
           type="password"
@@ -74,15 +76,14 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
         />
       </div>
       <Button type="submit" className="w-full" disabled={submitting}>
-        {submitting ? "Signing in..." : "Sign in"}
+        {submitting ? translateUi("Signing in...") : translateUi("Sign in")}
       </Button>
       <div className="relative py-2 text-center text-xs text-muted-foreground">
-        <span className="bg-background px-2">or</span>
+        <span className="bg-background px-2"><UiText source={"or"} /></span>
         <div className="absolute inset-x-0 top-1/2 -z-10 h-px bg-border" />
       </div>
       <Button type="button" variant="outline" className="w-full" onClick={handleGoogle}>
-        Continue with Google
-      </Button>
+        <UiText source={"Continue with Google"} /></Button>
     </form>
   );
 }

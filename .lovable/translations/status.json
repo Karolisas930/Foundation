@@ -1,0 +1,47 @@
+{
+  "available": [
+    "en",
+    "de",
+    "lt",
+    "fr",
+    "bg",
+    "hr",
+    "cs",
+    "da",
+    "nl",
+    "et"
+  ],
+  "pending": [
+    "fi",
+    "el",
+    "hu",
+    "ga",
+    "it",
+    "lv",
+    "mt",
+    "pl",
+    "pt",
+    "ro",
+    "sk",
+    "sl",
+    "es",
+    "sv",
+    "gsw",
+    "nb",
+    "ru",
+    "uk"
+  ],
+  "uiEntriesPerDictionary": 2602,
+  "generationBlockedBy": "Workspace credits exhausted after completing Estonian through build-mode translation. Remaining 18 languages need available credits; no AI Gateway calls were made.",
+  "remainingCoverage": [
+    "Nested conditional strings and dynamic templates",
+    "Validation and notification text",
+    "Generated documents"
+  ],
+  "verification": [
+    "Estonian: all 13 translation tests passed, including dictionary completeness and preserved variables; browser verification pending",
+    "Dutch dictionary completeness and preserved-variable tests passed",
+    "Earlier browser verification covered the original eight languages; Dutch browser verification remains pending"
+  ],
+  "nativeLanguageReview": "Generated translations have not been professionally reviewed."
+}

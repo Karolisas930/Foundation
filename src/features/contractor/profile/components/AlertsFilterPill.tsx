@@ -1,3 +1,4 @@
+import { UiText, useUiLanguage } from "@/i18n/ui";
 import { useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
 
@@ -23,6 +24,7 @@ export function AlertsFilterPill({
   prefs: Prefs;
   setPrefs: (p: Prefs) => void;
 }) {
+  useUiLanguage();
   const [open, setOpen] = useState(false);
 
   return (
@@ -55,8 +57,7 @@ export function AlertsFilterPill({
         {id === "trade" && (
           <div className="space-y-1">
             <p className="px-2 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-              Trade focus
-            </p>
+              <UiText source={"Trade focus"} /></p>
             <ul className="max-h-64 space-y-0.5 overflow-y-auto">
               {TRADE_OPTIONS.map((t) => {
                 const active = prefs.trade === t;
@@ -88,8 +89,7 @@ export function AlertsFilterPill({
         {id === "distance" && (
           <div className="space-y-2">
             <p className="px-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-              Distance radius
-            </p>
+              <UiText source={"Distance radius"} /></p>
             <div className="px-1 pt-2">
               <input
                 type="range"
@@ -101,9 +101,9 @@ export function AlertsFilterPill({
                 className="w-full accent-[color:var(--orange-glow,#ff8c28)]"
               />
               <div className="mt-1 flex justify-between text-[10px] text-muted-foreground">
-                <span>1 km</span>
-                <span className="font-bold text-orange-glow">{prefs.distanceKm} km</span>
-                <span>100 km</span>
+                <span><UiText source={"1 km"} /></span>
+                <span className="font-bold text-orange-glow">{prefs.distanceKm}  <UiText source={"km"} /></span>
+                <span><UiText source={"100 km"} /></span>
               </div>
             </div>
             <div className="flex flex-wrap gap-1.5 pt-1">
@@ -119,8 +119,7 @@ export function AlertsFilterPill({
                       : "bg-white/5 text-slate-300 ring-1 ring-white/10 hover:bg-white/10",
                   )}
                 >
-                  {d} km
-                </button>
+                  {d} <UiText source={"km"} /></button>
               ))}
             </div>
           </div>
@@ -129,8 +128,7 @@ export function AlertsFilterPill({
         {id === "budget" && (
           <div className="space-y-2">
             <p className="px-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-              Budget threshold
-            </p>
+              <UiText source={"Budget threshold"} /></p>
             <div className="flex flex-wrap gap-1.5 pt-1">
               {BUDGET_OPTIONS.map((b) => {
                 const active = prefs.budgetEur === b;

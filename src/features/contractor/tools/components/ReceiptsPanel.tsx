@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * ReceiptsPanel — upload receipts to private Cloudflare storage, optionally OCR, list & delete.
  */
@@ -26,10 +27,10 @@ import { toast } from "sonner";
 
 type Category = "material" | "tool" | "fuel" | "other";
 const CATEGORIES: { value: Category; label: string }[] = [
-  { value: "material", label: "Material" },
-  { value: "tool", label: "Tool" },
-  { value: "fuel", label: "Fuel" },
-  { value: "other", label: "Other" },
+  { value: "material", get label() { return translateUi("Material"); } },
+  { value: "tool", get label() { return translateUi("Tool"); } },
+  { value: "fuel", get label() { return translateUi("Fuel"); } },
+  { value: "other", get label() { return translateUi("Other"); } },
 ];
 
 export interface ReceiptRow {
@@ -50,6 +51,7 @@ interface Props {
 }
 
 export function ReceiptsPanel({ userId, receipts, onChange, autoOpenScanner }: Props) {
+  useUiLanguage();
   const uploadFile = useServerFn(uploadPrivateFile);
   const deleteFile = useServerFn(deletePrivateFile);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -166,11 +168,10 @@ export function ReceiptsPanel({ userId, receipts, onChange, autoOpenScanner }: P
       {/* Upload card */}
       <div className="rounded-xl border border-white/10 bg-navy-deep/60 p-4">
         <div className="mb-3 flex items-center justify-between">
-          <h4 className="font-semibold text-white">Add receipt</h4>
+          <h4 className="font-semibold text-white"><UiText source={"Add receipt"} /></h4>
           {ocrBusy && (
             <span className="flex items-center gap-1 text-xs text-orange">
-              <Loader2 className="h-3 w-3 animate-spin" /> Reading receipt…
-            </span>
+              <Loader2 className="h-3 w-3 animate-spin" /> <UiText source={"Reading receipt…"} /></span>
           )}
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -192,8 +193,7 @@ export function ReceiptsPanel({ userId, receipts, onChange, autoOpenScanner }: P
                 onClick={() => inputRef.current?.click()}
                 className="border-white/15 bg-white/5 text-white hover:bg-white/10"
               >
-                <Camera className="mr-2 h-4 w-4" /> Snap / attach
-              </Button>
+                <Camera className="mr-2 h-4 w-4" /> <UiText source={"Snap / attach"} /></Button>
               {draft.file && (
                 <span className="self-center truncate text-xs text-slate-300">
                   {draft.file.name}
@@ -202,16 +202,16 @@ export function ReceiptsPanel({ userId, receipts, onChange, autoOpenScanner }: P
             </div>
           </div>
           <div>
-            <Label className="text-xs text-slate-300">Vendor</Label>
+            <Label className="text-xs text-slate-300"><UiText source={"Vendor"} /></Label>
             <Input
               value={draft.vendor}
               onChange={(e) => setDraft({ ...draft, vendor: e.target.value })}
               className="border-white/15 bg-white/5 text-white"
-              placeholder="Bauhaus, Shell, …"
+              placeholder={translateUi("Bauhaus, Shell, …")}
             />
           </div>
           <div>
-            <Label className="text-xs text-slate-300">Amount (€)</Label>
+            <Label className="text-xs text-slate-300"><UiText source={"Amount (€)"} /></Label>
             <Input
               inputMode="decimal"
               value={draft.amount}
@@ -221,7 +221,7 @@ export function ReceiptsPanel({ userId, receipts, onChange, autoOpenScanner }: P
             />
           </div>
           <div>
-            <Label className="text-xs text-slate-300">Date</Label>
+            <Label className="text-xs text-slate-300"><UiText source={"Date"} /></Label>
             <Input
               type="date"
               value={draft.date}
@@ -230,7 +230,7 @@ export function ReceiptsPanel({ userId, receipts, onChange, autoOpenScanner }: P
             />
           </div>
           <div>
-            <Label className="text-xs text-slate-300">Category</Label>
+            <Label className="text-xs text-slate-300"><UiText source={"Category"} /></Label>
             <Select
               value={draft.category}
               onValueChange={(v) => setDraft({ ...draft, category: v as Category })}
@@ -259,15 +259,14 @@ export function ReceiptsPanel({ userId, receipts, onChange, autoOpenScanner }: P
             ) : (
               <Upload className="mr-2 h-4 w-4" />
             )}
-            Save receipt
-          </Button>
+            <UiText source={"Save receipt"} /></Button>
         </div>
       </div>
 
       {/* List */}
       <div className="rounded-xl border border-white/10 bg-navy-deep/40 p-4">
         <div className="mb-3 flex items-center justify-between">
-          <h4 className="font-semibold text-white">Recent receipts</h4>
+          <h4 className="font-semibold text-white"><UiText source={"Recent receipts"} /></h4>
           <div className="text-sm text-slate-300">
             {receipts.length} ·{" "}
             {total.toLocaleString("de-DE", { style: "currency", currency: "EUR" })}
@@ -276,7 +275,7 @@ export function ReceiptsPanel({ userId, receipts, onChange, autoOpenScanner }: P
         {receipts.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-8 text-slate-400">
             <Receipt className="mb-2 h-8 w-8 opacity-50" />
-            <p className="text-sm">No receipts yet. Snap your first one above.</p>
+            <p className="text-sm"><UiText source={"No receipts yet. Snap your first one above."} /></p>
           </div>
         ) : (
           <ul className="divide-y divide-white/5">
@@ -291,6 +290,7 @@ export function ReceiptsPanel({ userId, receipts, onChange, autoOpenScanner }: P
 }
 
 function ReceiptRowView({ row, onDelete }: { row: ReceiptRow; onDelete: () => void }) {
+  useUiLanguage();
   const getFileUrl = useServerFn(getPrivateFileUrl);
   const [url, setUrl] = useState<string | null>(null);
   useEffect(() => {
@@ -320,8 +320,7 @@ function ReceiptRowView({ row, onDelete }: { row: ReceiptRow; onDelete: () => vo
             rel="noreferrer"
             className="flex h-full w-full items-center justify-center text-orange"
           >
-            PDF
-          </a>
+            <UiText source={"PDF"} /></a>
         ) : (
           <div className="flex h-full w-full items-center justify-center text-slate-500">
             <Receipt className="h-5 w-5" />
@@ -345,7 +344,7 @@ function ReceiptRowView({ row, onDelete }: { row: ReceiptRow; onDelete: () => vo
       <button
         onClick={onDelete}
         className="ml-2 text-slate-500 hover:text-destructive"
-        aria-label="Delete receipt"
+        aria-label={translateUi("Delete receipt")}
       >
         <Trash2 className="h-4 w-4" />
       </button>

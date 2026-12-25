@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { Link } from "@tanstack/react-router";
 import {
   BadgeCheck,
@@ -20,6 +21,7 @@ type FooterLink = {
 };
 
 function FooterCol({ title, links }: { title: string; links: Array<FooterLink> }) {
+  useUiLanguage();
   return (
     <div>
       <div className="font-display text-[11px] font-bold uppercase tracking-[0.2em] text-orange-glow">
@@ -33,10 +35,9 @@ function FooterCol({ title, links }: { title: string; links: Array<FooterLink> }
                 aria-disabled="true"
                 className="inline-flex cursor-not-allowed items-center gap-2 text-white/35"
               >
-                {l.label}
+                {translateUi(l.label)}
                 <span className="rounded-full border border-white/10 bg-white/[0.04] px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.15em] text-white/45">
-                  Soon
-                </span>
+                  <UiText source={"Soon"} /></span>
               </span>
             ) : (
               <Link
@@ -45,7 +46,7 @@ function FooterCol({ title, links }: { title: string; links: Array<FooterLink> }
                 search={l.search as never}
                 className="text-white/65 transition hover:text-orange-glow"
               >
-                {l.label}
+                {translateUi(l.label)}
               </Link>
             )}
           </li>
@@ -78,6 +79,7 @@ function FooterIcon({
 }
 
 export function SiteFooter() {
+  useUiLanguage();
   const year = new Date().getFullYear();
   return (
     <footer className="relative z-10 mt-8 border-t border-white/8 bg-navy-ink/80 backdrop-blur-md">
@@ -85,19 +87,17 @@ export function SiteFooter() {
         <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-center">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full chip-glow px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-orange-glow">
-              <Sparkles className="size-3.5" /> Free to post projects · always
-            </div>
+              <Sparkles className="size-3.5" /> <UiText source={"Free to post projects · always"} /></div>
             <p className="mt-3 max-w-md text-sm text-white/55">
-              No subscriptions for homeowners. Trades pay only when they win.
-            </p>
+              <UiText source={"No subscriptions for homeowners. Trades pay only when they win."} /></p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <TrustBadge icon={Lock} label="GDPR · EU-hosted" />
-            <TrustBadge icon={ShieldCheck} label="Escrow-ready" />
+            <TrustBadge icon={Lock} label={translateUi("GDPR · EU-hosted")} />
+            <TrustBadge icon={ShieldCheck} label={translateUi("Escrow-ready")} />
             <TrustBadge
               icon={BadgeCheck}
-              label="Verified Trade Gate"
-              info="Trades self-declare their credentials during onboarding. We don't perform official chamber checks—always verify licenses and insurance directly before hiring."
+              label={translateUi("Verified Trade Gate")}
+              info={translateUi("Trades self-declare their credentials during onboarding. We don't perform official chamber checks—always verify licenses and insurance directly before hiring.")}
             />
           </div>
         </div>
@@ -105,22 +105,20 @@ export function SiteFooter() {
         <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <Link to="/" className="font-display text-xl font-bold tracking-tight">
-              HANDWERK<span className="text-orange">.</span>
+              <UiText source={"HANDWERK"} /><span className="text-orange">.</span>
             </Link>
             <p className="mt-3 max-w-xs text-sm text-white/55">
-              The construction-grade marketplace for Baden-Württemberg. Local trades, voice-first
-              briefs, escrow on every milestone.
-            </p>
+              <UiText source={"The construction-grade marketplace for Baden-Württemberg. Local trades, voice-first briefs, escrow on every milestone."} /></p>
             <div className="mt-4 flex gap-2">
-              <FooterIcon href="mailto:hello@handwerk.app" icon={Mail} label="Email" />
-              <FooterIcon href="https://twitter.com" icon={Twitter} label="Twitter" />
-              <FooterIcon href="https://linkedin.com" icon={Linkedin} label="LinkedIn" />
-              <FooterIcon href="https://github.com" icon={Github} label="GitHub" />
+              <FooterIcon href="mailto:hello@handwerk.app" icon={Mail} label={translateUi("Email")} />
+              <FooterIcon href="https://twitter.com" icon={Twitter} label={translateUi("Twitter")} />
+              <FooterIcon href="https://linkedin.com" icon={Linkedin} label={translateUi("LinkedIn")} />
+              <FooterIcon href="https://github.com" icon={Github} label={translateUi("GitHub")} />
             </div>
           </div>
 
           <FooterCol
-            title="Homeowners"
+            title={translateUi("Homeowners")}
             links={[
               {
                 label: "Post a project",
@@ -133,7 +131,7 @@ export function SiteFooter() {
             ]}
           />
           <FooterCol
-            title="Trades & Ecosystem"
+            title={translateUi("Trades & Ecosystem")}
             links={[
               {
                 label: "Join as Trade Professional",
@@ -160,7 +158,7 @@ export function SiteFooter() {
             ]}
           />
           <FooterCol
-            title="Company"
+            title={translateUi("Company")}
             links={[
               { label: "About", to: "/about" },
               { label: "Trust & safety", to: "/trust-safety" },
@@ -172,10 +170,9 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-10 flex flex-col gap-3 border-t border-white/8 pt-5 text-[11px] text-white/40 sm:flex-row sm:items-center sm:justify-between">
-          <span>© {year} HANDWERK GmbH · Mannheim, Baden-Württemberg</span>
+          <span>© {year}  <UiText source={"HANDWERK GmbH · Mannheim, Baden-Württemberg"} /></span>
           <span className="inline-flex items-center gap-2">
-            <span className="live-dot" /> All systems operational
-          </span>
+            <span className="live-dot" /> <UiText source={"All systems operational"} /></span>
         </div>
       </div>
     </footer>

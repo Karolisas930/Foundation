@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * Public profile route: /p/:profileId
  *
@@ -56,7 +57,7 @@ export const Route = createFileRoute("/p/$profileId")({
   errorComponent: ({ error }) => (
     <FrameShell>
       <div className="rounded-2xl border border-red-500/20 bg-red-500/5 p-6 text-center">
-        <p className="text-sm text-red-200">Profile could not be loaded.</p>
+        <p className="text-sm text-red-200"><UiText source={"Profile could not be loaded."} /></p>
         <p className="mt-2 text-xs text-red-200/70">{error.message}</p>
       </div>
     </FrameShell>
@@ -64,8 +65,7 @@ export const Route = createFileRoute("/p/$profileId")({
   notFoundComponent: () => (
     <FrameShell>
       <div className="rounded-2xl border border-white/10 bg-white/5 p-6 text-center text-slate-300">
-        This profile does not exist.
-      </div>
+        <UiText source={"This profile does not exist."} /></div>
     </FrameShell>
   ),
   component: PublicProfilePage,
@@ -82,6 +82,7 @@ function FrameShell({ children }: { children: React.ReactNode }) {
 }
 
 function PublicProfilePage() {
+  useUiLanguage();
   const { t } = useTranslation();
   const loaderData = Route.useLoaderData() as { profile: PublicProfile | null } | undefined;
   const profile = loaderData?.profile ?? null;
@@ -197,15 +198,14 @@ function PublicProfilePage() {
       <FrameShell>
         <div className="rounded-2xl border border-orange-300/20 bg-gradient-to-br from-orange-500/[0.08] via-white/[0.02] to-transparent p-8 text-center">
           <Lock className="mx-auto size-8 text-orange-200" strokeWidth={1.75} />
-          <h1 className="mt-3 font-display text-xl font-bold text-white">Sign-in required</h1>
-          <p className="mt-2 text-sm text-slate-300/85">You are being redirected to sign in …</p>
+          <h1 className="mt-3 font-display text-xl font-bold text-white"><UiText source={"Sign-in required"} /></h1>
+          <p className="mt-2 text-sm text-slate-300/85"><UiText source={"You are being redirected to sign in …"} /></p>
           <Link
             to="/login"
             search={{ next: `/p/${profileId}` } as never}
             className="mt-4 inline-flex items-center rounded-full bg-orange-500 px-5 py-2 text-sm font-bold text-slate-950"
           >
-            Sign in
-          </Link>
+            <UiText source={"Sign in"} /></Link>
         </div>
       </FrameShell>
     );
@@ -215,8 +215,7 @@ function PublicProfilePage() {
     return (
       <FrameShell>
         <div className="rounded-2xl border border-white/10 bg-white/5 p-6 text-center text-slate-300">
-          This profile does not exist.
-        </div>
+          <UiText source={"This profile does not exist."} /></div>
       </FrameShell>
     );
   }
@@ -235,11 +234,10 @@ function PublicProfilePage() {
           </h1>
           <span
             className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.14em] text-emerald-300 ring-1 ring-emerald-400/25"
-            aria-label="HWK verified"
+            aria-label={translateUi("HWK verified")}
           >
             <ShieldCheck className="size-3.5" />
-            HWK verified
-          </span>
+            <UiText source={"HWK verified"} /></span>
           {signedIn && !isOwner && (
             <div className="ml-auto">
               <ReportProfileDialog reportedId={profileId} />
@@ -268,8 +266,8 @@ function PublicProfilePage() {
           <p className="mt-4 inline-flex items-center gap-2 text-[13px] text-slate-300/80">
             <Compass className="size-3.5 text-orange-300/80" />
             <span>
-              Serviert im Umkreis von{" "}
-              <span className="font-semibold text-white/90">{display.radiusKm} km</span> um{" "}
+              <UiText source={"Serviert im Umkreis von"} />{" "}
+              <span className="font-semibold text-white/90">{display.radiusKm}  <UiText source={"km"} /></span>  <UiText source={"um"} />{" "}
               <span className="font-semibold text-white/90">{display.city}</span>
             </span>
           </p>
@@ -304,15 +302,11 @@ function PublicProfilePage() {
               </div>
               <div className="min-w-0 flex-1">
                 <h3 className="font-display text-lg font-bold tracking-tight text-white">
-                  Contact details locked
-                </h3>
+                  <UiText source={"Contact details locked"} /></h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-slate-300/90">
-                  Phone, email, website and social profiles are unlocked once{" "}
-                  <span className="font-semibold text-white">both parties</span> accept the offer
-                  and form a{" "}
-                  <span className="font-semibold text-orange-200">mutual match</span>.
-                  This protects contractors from cold calls and homeowners from uncommitted inquiries.
-                </p>
+                  <UiText source={"Phone, email, website and social profiles are unlocked once"} />{" "}
+                  <span className="font-semibold text-white"><UiText source={"both parties"} /></span> <UiText source={"accept the offer and form a"} />{" "}
+                  <span className="font-semibold text-orange-200"><UiText source={"mutual match"} /></span><UiText source={". This protects contractors from cold calls and homeowners from uncommitted inquiries."} /></p>
               </div>
             </div>
           </div>
@@ -324,7 +318,7 @@ function PublicProfilePage() {
         <div className="mt-6 rounded-2xl border border-white/[0.05] bg-white/[0.025] p-6">
           <p className="text-sm text-slate-300/90">
             {matchStatus === "client_accepted"
-              ? "You accepted the offer. Once the contractor accepts as well, contact details will be unlocked."
+              ? translateUi("You accepted the offer. Once the contractor accepts as well, contact details will be unlocked.")
               : matchStatus === "contractor_accepted"
                 ? "The contractor accepted your inquiry. Confirm the offer to unlock contact details."
                 : "Accept the offer from both sides to unlock website, social profiles and phone number."}
@@ -335,7 +329,7 @@ function PublicProfilePage() {
             className="mt-4"
           >
             {matchStatus === "client_accepted"
-              ? "Waiting for contractor …"
+              ? translateUi("Waiting for contractor …")
               : busy
                 ? "Processing …"
                 : "Accept offer & unlock contact"}
@@ -346,10 +340,8 @@ function PublicProfilePage() {
       {signedIn === false && (
         <div className="mt-6 rounded-2xl border border-white/[0.05] bg-white/[0.025] p-6 text-sm text-slate-300/90">
           <a href="/login" className="font-semibold text-orange-300 hover:underline">
-            Sign in
-          </a>{" "}
-          to start a match and unlock contact details.
-        </div>
+            <UiText source={"Sign in"} /></a>{" "}
+          <UiText source={"to start a match and unlock contact details."} /></div>
       )}
 
       {/* German legal compliance — Impressum */}
@@ -365,39 +357,32 @@ function PublicProfilePage() {
             id="impressum-heading"
             className="font-display text-sm font-bold uppercase tracking-[0.16em] text-slate-200"
           >
-            Rechtliche Angaben & Impressum
-          </h2>
+            <UiText source={"Rechtliche Angaben & Impressum"} /></h2>
         </div>
         <dl className="mt-4 grid grid-cols-1 gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
           <div>
             <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-400/80">
-              Handelsregister-Nr.
-            </dt>
-            <dd className="mt-0.5 font-mono text-slate-200/90">HRB —</dd>
+              <UiText source={"Handelsregister-Nr."} /></dt>
+            <dd className="mt-0.5 font-mono text-slate-200/90"><UiText source={"HRB —"} /></dd>
           </div>
           <div>
             <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-400/80">
-              USt-IdNr.
-            </dt>
-            <dd className="mt-0.5 font-mono text-slate-200/90">DE —</dd>
+              <UiText source={"USt-IdNr."} /></dt>
+            <dd className="mt-0.5 font-mono text-slate-200/90"><UiText source={"DE —"} /></dd>
           </div>
           <div>
             <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-400/80">
-              Geschäftsführung
-            </dt>
+              <UiText source={"Geschäftsführung"} /></dt>
             <dd className="mt-0.5 text-slate-200/90">—</dd>
           </div>
           <div>
             <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-400/80">
-              Aufsichtsbehörde
-            </dt>
-            <dd className="mt-0.5 text-slate-200/90">Handwerkskammer —</dd>
+              <UiText source={"Aufsichtsbehörde"} /></dt>
+            <dd className="mt-0.5 text-slate-200/90"><UiText source={"Handwerkskammer —"} /></dd>
           </div>
         </dl>
         <p className="mt-4 text-[11px] leading-relaxed text-slate-400/70">
-          Angaben gemäß § 5 TMG. Alle Platzhalter werden durch die vom Betrieb hinterlegten
-          offiziellen Registerdaten ersetzt.
-        </p>
+          <UiText source={"Angaben gemäß § 5 TMG. Alle Platzhalter werden durch die vom Betrieb hinterlegten offiziellen Registerdaten ersetzt."} /></p>
       </section>
 
       {/* Floating primary action — deep-link into the project posting wizard */}
@@ -406,11 +391,10 @@ function PublicProfilePage() {
           to="/onboarding/profile"
           search={{ sector: "homeowner", contractorId: profileId } as never}
           className="fixed bottom-24 left-1/2 z-40 inline-flex -translate-x-1/2 items-center gap-2 rounded-full border border-orange-300/30 bg-gradient-to-r from-orange-500 to-amber-500 px-6 py-3.5 text-sm font-bold tracking-wide text-slate-950 shadow-[0_10px_30px_-8px_rgba(249,115,22,0.55)] transition hover:from-orange-400 hover:to-amber-400 hover:shadow-[0_14px_36px_-8px_rgba(249,115,22,0.7)] active:scale-[0.98] sm:bottom-8"
-          aria-label="Projekt anfragen"
+          aria-label={translateUi("Projekt anfragen")}
         >
           <Send className="size-4" strokeWidth={2.25} />
-          Projekt anfragen
-        </Link>
+          <UiText source={"Projekt anfragen"} /></Link>
       )}
     </FrameShell>
   );

@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { useMemo, useState } from "react";
 import { Plus, Users } from "lucide-react";
 import { toast } from "sonner";
@@ -27,6 +28,7 @@ type Helper = {
 const SEED_HELPERS: Helper[] = [];
 
 export function SubcontractorMatcher() {
+  useUiLanguage();
   const [pool, setPool] = useLocalState<Helper[]>("handyman.helpers.v2", SEED_HELPERS);
   const [need, setNeed] = useState("");
   const [when, setWhen] = useState<"any" | Helper["availability"]>("any");
@@ -68,14 +70,14 @@ export function SubcontractorMatcher() {
     <ExtraSection
       id="pro-helper-matcher"
       icon={Users}
-      title="Subcontractor & Helper Matcher"
-      subtitle="Keep a private bench of helpers and find the right one by trade and availability."
+      title={translateUi("Subcontractor & Helper Matcher")}
+      subtitle={translateUi("Keep a private bench of helpers and find the right one by trade and availability.")}
     >
       <div className="grid gap-2 sm:grid-cols-[2fr_1fr]">
         <Input
           value={need}
           onChange={(e) => setNeed(e.target.value)}
-          placeholder="What do you need? e.g. tiler, demo, painter…"
+          placeholder={translateUi("What do you need? e.g. tiler, demo, painter…")}
           className="intake-input h-10"
         />
         <Select value={when} onValueChange={(v) => setWhen(v as typeof when)}>
@@ -83,10 +85,10 @@ export function SubcontractorMatcher() {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="any">Any availability</SelectItem>
-            <SelectItem value="today">Available today</SelectItem>
-            <SelectItem value="this-week">This week</SelectItem>
-            <SelectItem value="next-week">Next week</SelectItem>
+            <SelectItem value="any"><UiText source={"Any availability"} /></SelectItem>
+            <SelectItem value="today"><UiText source={"Available today"} /></SelectItem>
+            <SelectItem value="this-week"><UiText source={"This week"} /></SelectItem>
+            <SelectItem value="next-week"><UiText source={"Next week"} /></SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -94,8 +96,7 @@ export function SubcontractorMatcher() {
       <ul className="mt-3 space-y-2">
         {matches.length === 0 && (
           <li className="rounded-lg border border-white/10 bg-white/[0.03] p-3 text-xs text-slate-400">
-            No matches. Try a wider availability window or add new helpers below.
-          </li>
+            <UiText source={"No matches. Try a wider availability window or add new helpers below."} /></li>
         )}
         {matches.map((h) => (
           <li key={h.id} className="rounded-lg border border-white/10 bg-white/[0.03] p-3">
@@ -110,7 +111,7 @@ export function SubcontractorMatcher() {
             </div>
             <p className="text-[11px] text-slate-400">
               {h.availability === "today"
-                ? "Available today"
+                ? translateUi("Available today")
                 : h.availability === "this-week"
                   ? "This week"
                   : "Next week"}
@@ -121,18 +122,18 @@ export function SubcontractorMatcher() {
       </ul>
 
       <div className="mt-4 rounded-lg border border-white/10 bg-white/[0.03] p-3">
-        <p className="text-[11px] uppercase tracking-wider text-slate-400">Add to your bench</p>
+        <p className="text-[11px] uppercase tracking-wider text-slate-400"><UiText source={"Add to your bench"} /></p>
         <div className="mt-2 grid gap-2 sm:grid-cols-[1fr_1fr_0.8fr_0.6fr_auto]">
           <Input
             value={draft.name}
             onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))}
-            placeholder="Name"
+            placeholder={translateUi("Name")}
             className="intake-input h-10"
           />
           <Input
             value={draft.trade}
             onChange={(e) => setDraft((d) => ({ ...d, trade: e.target.value }))}
-            placeholder="Trade / specialty"
+            placeholder={translateUi("Trade / specialty")}
             className="intake-input h-10"
           />
           <Select
@@ -145,9 +146,9 @@ export function SubcontractorMatcher() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="today">Today</SelectItem>
-              <SelectItem value="this-week">This week</SelectItem>
-              <SelectItem value="next-week">Next week</SelectItem>
+              <SelectItem value="today"><UiText source={"Today"} /></SelectItem>
+              <SelectItem value="this-week"><UiText source={"This week"} /></SelectItem>
+              <SelectItem value="next-week"><UiText source={"Next week"} /></SelectItem>
             </SelectContent>
           </Select>
           <Input
@@ -167,7 +168,7 @@ export function SubcontractorMatcher() {
         <Input
           value={draft.notes}
           onChange={(e) => setDraft((d) => ({ ...d, notes: e.target.value }))}
-          placeholder="Notes (van, languages, strengths)"
+          placeholder={translateUi("Notes (van, languages, strengths)")}
           className="intake-input mt-2 h-10"
         />
       </div>

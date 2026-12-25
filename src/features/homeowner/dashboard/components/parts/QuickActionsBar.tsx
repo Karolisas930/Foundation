@@ -1,7 +1,9 @@
+import { translateUi, useUiLanguage } from "@/i18n/ui";
 import { Link } from "@tanstack/react-router";
 import { CalendarDays, Handshake, MessageSquare, PlusCircle, type Wrench } from "lucide-react";
 
 export function QuickActionsBar({ onScrollToBids }: { onScrollToBids: () => void }) {
+  useUiLanguage();
   const actions: Array<{
     label: string;
     icon: typeof Wrench;
@@ -11,14 +13,14 @@ export function QuickActionsBar({ onScrollToBids }: { onScrollToBids: () => void
     onClick?: () => void;
   }> = [
     {
-      label: "Post project",
+      label: translateUi("Post project"),
       icon: PlusCircle,
       to: "/onboarding/profile",
       search: { sector: "homeowner" },
     },
-    { label: "Review bids", icon: Handshake, onClick: onScrollToBids },
-    { label: "Messages", icon: MessageSquare, to: "/chats" },
-    { label: "Calendar", icon: CalendarDays, to: "/contractor/calendar" },
+    { label: translateUi("Review bids"), icon: Handshake, onClick: onScrollToBids },
+    { label: translateUi("Messages"), icon: MessageSquare, to: "/chats" },
+    { label: translateUi("Calendar"), icon: CalendarDays, to: "/contractor/calendar" },
   ];
 
   return (

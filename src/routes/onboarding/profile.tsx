@@ -1,3 +1,4 @@
+import { translateUi } from "@/i18n/ui";
 /**
  * /onboarding/profile?sector=<sector> — replacement for the old
  * /onboarding/$sector path segment. Sector now travels as a search param
@@ -20,7 +21,7 @@ export const Route = createFileRoute("/onboarding/profile")({
   },
   head: () => ({
     meta: [
-      { title: "Professional registration — HANDWERK" },
+      { title: translateUi("Professional registration — HANDWERK") },
       { name: "description", content: "Register your HANDWERK profile with company, address and contact details." },
       { property: "og:title", content: "Professional registration — HANDWERK" },
       { property: "og:description", content: "Set up your company or professional profile on HANDWERK." },

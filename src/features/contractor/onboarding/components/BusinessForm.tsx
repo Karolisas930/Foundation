@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * BusinessForm — corporate / B2B contractor onboarding.
  * All field labels use proper corporate titles (no i18n key placeholders).
@@ -19,6 +20,7 @@ import { buildLegalInfo, mergeLegalInfo } from "@/lib/company-legal";
 const TEAM_SIZE_OPTIONS = ["1", "2 – 5", "6 – 10", "11 – 20", "21 – 50", "50+"];
 
 export function BusinessForm() {
+  useUiLanguage();
   const navigate = useNavigate();
   const checkTaken = useServerFn(checkCompanyTaken);
   const [submitting, setSubmitting] = useState(false);
@@ -107,17 +109,16 @@ export function BusinessForm() {
   return (
     <FormShell
       eyebrow="Profile · Corporate"
-      title="Business onboarding"
-      subtitle="Register your company so corporate jobs, fleet, and supplier accounts can be linked to your team."
+      title={translateUi("Business onboarding")}
+      subtitle={translateUi("Register your company so corporate jobs, fleet, and supplier accounts can be linked to your team.")}
     >
       <form onSubmit={onSubmit} className="space-y-6">
         <section>
           <h2 className="font-display text-base font-semibold text-navy">
-            Commercial Business Identity
-          </h2>
+            <UiText source={"Commercial Business Identity"} /></h2>
           <div className="mt-3 space-y-4">
             <div>
-              <Label htmlFor="legalCompanyName">Legal Company Name</Label>
+              <Label htmlFor="legalCompanyName"><UiText source={"Legal Company Name"} /></Label>
               <CompanyLookup
                 id="legalCompanyName"
                 name="legalCompanyName"
@@ -135,22 +136,22 @@ export function BusinessForm() {
               />
             </div>
             <div>
-              <Label htmlFor="commercialRegistryNumber">Commercial Registry Number</Label>
+              <Label htmlFor="commercialRegistryNumber"><UiText source={"Commercial Registry Number"} /></Label>
               <Input
                 id="commercialRegistryNumber"
                 name="commercialRegistryNumber"
                 maxLength={80}
-                placeholder="e.g. HRB 12345 Amtsgericht Mannheim"
+                placeholder={translateUi("e.g. HRB 12345 Amtsgericht Mannheim")}
               />
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <Label htmlFor="taxId">Tax ID</Label>
+                <Label htmlFor="taxId"><UiText source={"Tax ID"} /></Label>
                 <Input id="taxId" name="taxId" required maxLength={40} />
               </div>
               <div>
-                <Label htmlFor="vatId">EU VAT ID (optional)</Label>
-                <Input id="vatId" name="vatId" maxLength={40} placeholder="DE123456789" />
+                <Label htmlFor="vatId"><UiText source={"EU VAT ID (optional)"} /></Label>
+                <Input id="vatId" name="vatId" maxLength={40} placeholder={translateUi("DE123456789")} />
               </div>
             </div>
           </div>
@@ -158,12 +159,11 @@ export function BusinessForm() {
 
         <section>
           <h2 className="font-display text-base font-semibold text-navy">
-            Authorized Management Contact
-          </h2>
+            <UiText source={"Authorized Management Contact"} /></h2>
           <div className="mt-3 space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <Label htmlFor="managingDirectorFirstName">Managing Director First Name</Label>
+                <Label htmlFor="managingDirectorFirstName"><UiText source={"Managing Director First Name"} /></Label>
                 <Input
                   id="managingDirectorFirstName"
                   name="managingDirectorFirstName"
@@ -172,7 +172,7 @@ export function BusinessForm() {
                 />
               </div>
               <div>
-                <Label htmlFor="managingDirectorLastName">Managing Director Last Name</Label>
+                <Label htmlFor="managingDirectorLastName"><UiText source={"Managing Director Last Name"} /></Label>
                 <Input
                   id="managingDirectorLastName"
                   name="managingDirectorLastName"
@@ -183,7 +183,7 @@ export function BusinessForm() {
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <Label htmlFor="corporateEmail">Corporate Email Address</Label>
+                <Label htmlFor="corporateEmail"><UiText source={"Corporate Email Address"} /></Label>
                 <Input
                   id="corporateEmail"
                   name="corporateEmail"
@@ -195,12 +195,12 @@ export function BusinessForm() {
                 />
               </div>
               <div>
-                <Label htmlFor="companyPhone">Company Phone Number</Label>
+                <Label htmlFor="companyPhone"><UiText source={"Company Phone Number"} /></Label>
                 <Input id="companyPhone" name="companyPhone" type="tel" required maxLength={30} value={details.companyPhone} onChange={(event) => setDetails((current) => ({ ...current, companyPhone: event.target.value }))} />
               </div>
             </div>
             <div>
-              <Label htmlFor="teamSize">Initial Staff Slots</Label>
+              <Label htmlFor="teamSize"><UiText source={"Initial Staff Slots"} /></Label>
               <select
                 id="teamSize"
                 name="teamSize"
@@ -208,8 +208,7 @@ export function BusinessForm() {
                 className="mt-1 h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
               >
                 <option value="" disabled>
-                  Select team size…
-                </option>
+                  <UiText source={"Select team size…"} /></option>
                 {TEAM_SIZE_OPTIONS.map((opt) => (
                   <option key={opt} value={opt}>
                     {opt}
@@ -221,14 +220,14 @@ export function BusinessForm() {
         </section>
 
         <section>
-          <h2 className="font-display text-base font-semibold text-navy">Headquarters</h2>
+          <h2 className="font-display text-base font-semibold text-navy"><UiText source={"Headquarters"} /></h2>
           <div className="mt-3">
-            <Label htmlFor="headquartersStreetAddress">Street address</Label>
+            <Label htmlFor="headquartersStreetAddress"><UiText source={"Street address"} /></Label>
             <Input id="headquartersStreetAddress" name="headquartersStreetAddress" autoComplete="street-address" maxLength={200} value={details.headquartersStreetAddress} onChange={(event) => setDetails((current) => ({ ...current, headquartersStreetAddress: event.target.value }))} />
           </div>
           <div className="mt-3 grid gap-4 sm:grid-cols-2">
             <div>
-              <Label htmlFor="headquartersPostalCode">Postal Code</Label>
+              <Label htmlFor="headquartersPostalCode"><UiText source={"Postal Code"} /></Label>
               <Input
                 id="headquartersPostalCode"
                 name="headquartersPostalCode"
@@ -239,7 +238,7 @@ export function BusinessForm() {
               />
             </div>
             <div>
-              <Label htmlFor="headquartersCity">City</Label>
+              <Label htmlFor="headquartersCity"><UiText source={"City"} /></Label>
               <Input id="headquartersCity" name="headquartersCity" maxLength={120} value={details.headquartersCity} onChange={(event) => setDetails((current) => ({ ...current, headquartersCity: event.target.value }))} />
             </div>
           </div>
@@ -250,7 +249,7 @@ export function BusinessForm() {
           disabled={submitting}
           className="w-full bg-orange text-white hover:bg-orange/90"
         >
-          {submitting ? "Saving…" : "Register company & enter dashboard"}
+          {submitting ? translateUi("Saving…") : translateUi("Register company & enter dashboard")}
         </Button>
       </form>
     </FormShell>

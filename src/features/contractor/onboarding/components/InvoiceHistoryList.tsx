@@ -1,4 +1,5 @@
 // @ts-nocheck — generated Supabase types don't yet include the invoicing schema
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * InvoiceHistoryList — recent invoices, corrections & drafts for the signed-in user.
  *
@@ -71,6 +72,7 @@ function docTypeLabel(type: string | null): string {
 }
 
 export function InvoiceHistoryList() {
+  useUiLanguage();
   const { user, isAuthenticated } = useAuth();
   const dbAuth = isAuthenticated && !!user?.id && !user.id.startsWith("demo:");
   const [items, setItems] = useState<Invoice[]>([]);
@@ -227,11 +229,9 @@ export function InvoiceHistoryList() {
           <FileText className="size-5" />
         </div>
         <div className="flex-1">
-          <h3 className="text-base font-bold text-white">Invoice history</h3>
+          <h3 className="text-base font-bold text-white"><UiText source={"Invoice history"} /></h3>
           <p className="text-xs text-slate-400">
-            Drafts, sent invoices & corrections. Issued invoices are locked per German invoicing
-            rules (§14 UStG).
-          </p>
+            <UiText source={"Drafts, sent invoices & corrections. Issued invoices are locked per German invoicing rules (§14 UStG)."} /></p>
         </div>
         <Button
           size="sm"
@@ -240,20 +240,17 @@ export function InvoiceHistoryList() {
           disabled={loading}
           className="h-8 rounded-full border-white/20 bg-white/[0.04] text-xs text-white hover:bg-white/10"
         >
-          <RefreshCw className={`mr-1.5 size-3.5 ${loading ? "animate-spin" : ""}`} /> Refresh
-        </Button>
+          <RefreshCw className={`mr-1.5 size-3.5 ${loading ? "animate-spin" : ""}`} /> <UiText source={"Refresh"} /></Button>
       </div>
 
       {!dbAuth && (
         <div className="rounded-xl bg-white/[0.03] px-3 py-6 text-center text-sm text-slate-400">
-          Sign in to see your saved invoices.
-        </div>
+          <UiText source={"Sign in to see your saved invoices."} /></div>
       )}
 
       {dbAuth && grouped.length === 0 && !loading && (
         <div className="rounded-xl bg-white/[0.03] px-3 py-6 text-center text-sm text-slate-400">
-          No invoices yet. Create your first one above.
-        </div>
+          <UiText source={"No invoices yet. Create your first one above."} /></div>
       )}
 
       <div className="divide-y divide-white/5">
@@ -273,11 +270,10 @@ export function InvoiceHistoryList() {
                     </span>
                     {locked && (
                       <span
-                        title="Issued — locked per German invoicing rules"
+                        title={translateUi("Issued — locked per German invoicing rules")}
                         className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-300"
                       >
-                        <Lock className="size-3" /> locked
-                      </span>
+                        <Lock className="size-3" /> <UiText source={"locked"} /></span>
                     )}
                   </div>
                   <div className="truncate text-xs text-slate-400">
@@ -298,7 +294,7 @@ export function InvoiceHistoryList() {
                         variant="ghost"
                         onClick={() => void markSent(inv)}
                         className="h-8 rounded-full px-2 text-xs"
-                        title="Send / issue"
+                        title={translateUi("Send / issue")}
                       >
                         <Send className="size-3.5" />
                       </Button>
@@ -307,7 +303,7 @@ export function InvoiceHistoryList() {
                         variant="ghost"
                         onClick={() => void removeDraft(inv)}
                         className="h-8 rounded-full px-2 text-xs text-rose-300 hover:text-rose-200"
-                        title="Delete draft"
+                        title={translateUi("Delete draft")}
                       >
                         <Trash2 className="size-3.5" />
                       </Button>
@@ -320,19 +316,17 @@ export function InvoiceHistoryList() {
                         variant="ghost"
                         onClick={() => openCorrect(inv, "correction")}
                         className="h-8 gap-1 rounded-full bg-amber-500/10 px-3 text-xs font-semibold text-amber-200 hover:bg-amber-500/20"
-                        title="Issue a Correction invoice"
+                        title={translateUi("Issue a Correction invoice")}
                       >
-                        <RotateCcw className="size-3.5" /> Correct
-                      </Button>
+                        <RotateCcw className="size-3.5" /> <UiText source={"Correct"} /></Button>
                       <Button
                         size="sm"
                         variant="ghost"
                         onClick={() => openCorrect(inv, "storno")}
                         className="h-8 gap-1 rounded-full bg-rose-500/10 px-3 text-xs font-semibold text-rose-200 hover:bg-rose-500/20"
-                        title="Issue a full Stornorechnung"
+                        title={translateUi("Issue a full Stornorechnung")}
                       >
-                        <AlertTriangle className="size-3.5" /> Stornorechnung
-                      </Button>
+                        <AlertTriangle className="size-3.5" /> <UiText source={"Stornorechnung"} /></Button>
                     </>
                   )}
                 </div>
@@ -345,14 +339,13 @@ export function InvoiceHistoryList() {
                   className="mt-2 w-full gap-2 rounded-xl bg-emerald-500/15 text-xs font-bold text-emerald-200 hover:bg-emerald-500/25"
                 >
                   <Landmark className="size-3.5" />
-                  Mark as Paid (bank transfer received)
-                </Button>
+                  <UiText source={"Mark as Paid (bank transfer received)"} /></Button>
               )}
 
               {corrections.length > 0 && (
                 <div className="mt-3 space-y-2 rounded-xl border border-white/10 bg-white/[0.02] p-3">
                   <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                    Correction history ({corrections.length})
+                    <UiText source={"Correction history ("} />{corrections.length})
                   </div>
                   {corrections.map((c) => (
                     <div key={c.id} className="flex items-center gap-3 text-xs text-slate-300">
@@ -386,13 +379,13 @@ export function InvoiceHistoryList() {
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>
-              {correctKind === "storno" ? "Create Stornorechnung" : "Create Correction Invoice"}
+              {correctKind === "storno" ? translateUi("Create Stornorechnung") : translateUi("Create Correction Invoice")}
             </DialogTitle>
             <DialogDescription>
               {correctTarget && (
                 <>
-                  A new draft will be created that references invoice{" "}
-                  <span className="font-semibold">{correctTarget.number}</span> from{" "}
+                  <UiText source={"A new draft will be created that references invoice"} />{" "}
+                  <span className="font-semibold">{correctTarget.number}</span>  <UiText source={"from"} />{" "}
                   <span className="font-semibold">
                     {new Date(
                       correctTarget.issued_at ?? correctTarget.sent_at ?? correctTarget.created_at,
@@ -400,31 +393,30 @@ export function InvoiceHistoryList() {
                   </span>
                   .{" "}
                   {correctKind === "storno"
-                    ? "The full amount will be reversed (negative totals)."
-                    : "You can then edit the line items before sending."}
+                    ? translateUi("The full amount will be reversed (negative totals).")
+                    : translateUi("You can then edit the line items before sending.")}
                 </>
               )}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
-            <Label htmlFor="correction-reason">Reason (required for records)</Label>
+            <Label htmlFor="correction-reason"><UiText source={"Reason (required for records)"} /></Label>
             <Textarea
               id="correction-reason"
               value={correctReason}
               onChange={(e) => setCorrectReason(e.target.value)}
-              placeholder="e.g. wrong VAT rate applied, price adjustment agreed with client, ..."
+              placeholder={translateUi("e.g. wrong VAT rate applied, price adjustment agreed with client, ...")}
               rows={3}
             />
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setCorrectTarget(null)}>
-              Cancel
-            </Button>
+              <UiText source={"Cancel"} /></Button>
             <Button
               onClick={() => void submitCorrection()}
               disabled={correcting || correctReason.trim().length === 0}
             >
-              {correcting ? "Creating…" : "Create draft"}
+              {correcting ? translateUi("Creating…") : translateUi("Create draft")}
             </Button>
           </DialogFooter>
         </DialogContent>

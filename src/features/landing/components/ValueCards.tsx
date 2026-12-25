@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import {
   ArrowRight,
   BadgeCheck,
@@ -266,31 +267,30 @@ function BenefitRow({
 }
 
 export function ValueCards() {
+  useUiLanguage();
   return (
     <>
       <section>
         <div className="text-center">
           <div className="inline-flex items-center gap-2 rounded-full chip-glow px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-orange-glow">
-            <Sparkles className="size-3.5" /> What you get
-          </div>
+            <Sparkles className="size-3.5" /> <UiText source={"What you get"} /></div>
           <h2 className="mt-4 font-display text-3xl font-extrabold leading-[1.1] tracking-tight sm:text-4xl">
-            Three reasons builders pick <span className="text-orange-glow">HANDWERK</span>
+            <UiText source={"Three reasons builders pick"} /><span className="text-orange-glow"><UiText source={"HANDWERK"} /></span>
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-muted-foreground sm:text-base sm:leading-7">
-            The essentials, up front — what every project gets the moment you post.
-          </p>
+            <UiText source={"The essentials, up front — what every project gets the moment you post."} /></p>
         </div>
         <div className="mt-7 grid gap-3 sm:grid-cols-3">
           <QuickProp
             icon={Zap}
-            title="Same-day matching"
+            title={translateUi("Same-day matching")}
             body="Median first quote in under 4 hours."
             variant="spark"
             delay={0}
           />
           <QuickProp
             icon={BadgeCheck}
-            title="Compliance Engine Gate"
+            title={translateUi("Compliance Engine Gate")}
             body="Verification is designed to prioritize compliance. Pros are prompted to provide valid commercial credentials during our multi-step platform onboarding process."
             info={COVERED_INFO}
             variant="shield"
@@ -298,7 +298,7 @@ export function ValueCards() {
           />
           <QuickProp
             icon={Mic}
-            title="Voice-first briefs"
+            title={translateUi("Voice-first briefs")}
             body="Describe it — AI helps structure it."
             variant="voice"
             delay={1.2}
@@ -309,23 +309,19 @@ export function ValueCards() {
       <section id="how-it-works" className="scroll-mt-24">
         <div className="text-center">
           <div className="inline-flex items-center gap-2 rounded-full chip-glow px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-orange-glow">
-            <Sparkles className="size-3.5" /> Why HANDWERK
-          </div>
+            <Sparkles className="size-3.5" /> <UiText source={"Why HANDWERK"} /></div>
           <h2 className="mt-4 font-display text-3xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
-            Built for builders.
-            <br className="hidden sm:block" />
-            <span className="text-orange-glow"> Tuned for speed.</span>
+            <UiText source={"Built for builders."} /><br className="hidden sm:block" />
+            <span className="text-orange-glow">  <UiText source={"Tuned for speed."} /></span>
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base sm:leading-7">
-            Every detail — from how briefs are written, to how trades are matched, to how you stay
-            in control — is designed to remove the friction the old portals never fixed.
-          </p>
+            <UiText source={"Every detail — from how briefs are written, to how trades are matched, to how you stay in control — is designed to remove the friction the old portals never fixed."} /></p>
         </div>
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <ValueCard
             icon={Zap}
             eyebrow="Same-day matching"
-            title="Quotes within hours, not weeks"
+            title={translateUi("Quotes within hours, not weeks")}
             body="Your brief fans out to the right trades in your radius the moment you post."
             bullets={[
               "Median first quote in under 4 hours",
@@ -341,7 +337,7 @@ export function ValueCards() {
           <ValueCard
             icon={BadgeCheck}
             eyebrow="Compliance Engine Gate"
-            title="Trades self-declare. You stay in control."
+            title={translateUi("Trades self-declare. You stay in control.")}
             body="Trades self-declare their credentials during onboarding. We don't perform official chamber checks—always verify licenses and insurance directly before hiring."
             bullets={[
               "Insurance & tax ID self-declared at signup",
@@ -358,7 +354,7 @@ export function ValueCards() {
           <ValueCard
             icon={Mic}
             eyebrow="Voice-first briefs"
-            title="Describe it. We help structure it."
+            title={translateUi("Describe it. We help structure it.")}
             body="Tap the mic, describe the job in your own words — AI helps shape it into a clean brief you can edit before posting."
             bullets={[
               "Voice → structured brief in ~60 seconds",
@@ -374,25 +370,25 @@ export function ValueCards() {
         <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <BenefitRow
             icon={MapPin}
-            title="Local-first"
+            title={translateUi("Local-first")}
             body="Trades from your city and radius — not the whole country."
             delay={0}
           />
           <BenefitRow
             icon={Clock}
-            title="No phone-tag"
+            title={translateUi("No phone-tag")}
             body="Clarifying questions land in one thread, not five voicemails."
             delay={0.4}
           />
           <BenefitRow
             icon={Wallet}
-            title="Free to post"
+            title={translateUi("Free to post")}
             body="Post a project at no cost. You only pay your trade when work is agreed."
             delay={0.8}
           />
           <BenefitRow
             icon={MessageSquare}
-            title="DE & EN"
+            title={translateUi("DE & EN")}
             body="Run the whole flow in German or English — your trade can reply in either."
             delay={1.2}
           />

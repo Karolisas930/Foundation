@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * Audio capture UI — mic button, animated waveform, streaming transcript,
  * and the editable draft textarea.
@@ -9,6 +10,7 @@ import { cn } from "@/lib/utils";
 import type { VoiceInvoiceState } from "./useVoiceInvoice";
 
 export function VoiceRecorderPanel({ s }: { s: VoiceInvoiceState }) {
+  useUiLanguage();
   return (
     <>
       <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-6">
@@ -22,7 +24,7 @@ export function VoiceRecorderPanel({ s }: { s: VoiceInvoiceState }) {
                 ? "border-orange bg-orange/20 shadow-[0_0_40px_-5px_rgba(255,138,0,0.7)]"
                 : "border-white/15 bg-white/5 hover:border-orange/50",
             )}
-            aria-label={s.listening ? "Stop dictation" : "Start dictation"}
+            aria-label={s.listening ? translateUi("Stop dictation") : translateUi("Start dictation")}
           >
             {s.listening ? (
               <MicOff className="size-8 text-orange" strokeWidth={1.5} />
@@ -45,25 +47,25 @@ export function VoiceRecorderPanel({ s }: { s: VoiceInvoiceState }) {
             ))}
           </div>
           <p className="text-[11px] uppercase tracking-[0.2em] text-slate-400">
-            {s.listening ? "Listening…" : "Tap the mic to start"}
+            {s.listening ? translateUi("Listening…") : translateUi("Tap the mic to start")}
           </p>
           <p className="max-w-sm text-center text-[10px] text-slate-500">
-            Try: <em>"14 hours plastering at 150 euro per hour"</em>,{" "}
-            <em>"replace bathroom tiles for 850 euro"</em>, or{" "}
-            <em>"10 hours on Sunday at 80 euro per hour"</em>.
+            <UiText source={"Try:"} /><em><UiText source={"\"14 hours plastering at 150 euro per hour\""} /></em>,{" "}
+            <em><UiText source={"\"replace bathroom tiles for 850 euro\""} /></em><UiText source={", or"} />{" "}
+            <em><UiText source={"\"10 hours on Sunday at 80 euro per hour\""} /></em>.
           </p>
         </div>
       </div>
 
       <div className="text-orange-glow min-h-[70px] rounded-xl border border-white/10 bg-black/40 p-4 font-mono text-sm">
         {s.transcript.slice(0, s.typedIdx) || (
-          <span className="text-slate-500">Your dictation will stream here…</span>
+          <span className="text-slate-500"><UiText source={"Your dictation will stream here…"} /></span>
         )}
         {s.typedIdx < s.transcript.length && <span className="animate-pulse">▍</span>}
       </div>
 
       <div>
-        <Label className="text-white">Editable draft</Label>
+        <Label className="text-white"><UiText source={"Editable draft"} /></Label>
         <Textarea
           rows={4}
           value={s.transcript}
@@ -71,7 +73,7 @@ export function VoiceRecorderPanel({ s }: { s: VoiceInvoiceState }) {
             s.setTranscript(e.target.value);
             s.setTypedIdx(e.target.value.length);
           }}
-          placeholder="Click to edit the transcribed quote…"
+          placeholder={translateUi("Click to edit the transcribed quote…")}
           className="intake-input mt-2 min-h-24"
         />
       </div>

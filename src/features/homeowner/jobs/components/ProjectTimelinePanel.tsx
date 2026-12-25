@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * ProjectTimelinePanel — timeline / milestones / desired-start /
  * scheduled site inspections / recent messages for the selected project.
@@ -21,11 +22,12 @@ export function ProjectTimelinePanel({
   siteVisit: SiteVisit | undefined;
   messages: { id: string; senderRole: string; text: string; timestamp: string }[];
 }) {
+  useUiLanguage();
   return (
     <Panel>
       <div>
-        <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-orange/90">Timeline</p>
-        <h3 className="mt-2 font-display text-2xl font-extrabold text-white">Project milestones</h3>
+        <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-orange/90"><UiText source={"Timeline"} /></p>
+        <h3 className="mt-2 font-display text-2xl font-extrabold text-white"><UiText source={"Project milestones"} /></h3>
       </div>
 
       <MilestoneTimeline
@@ -35,16 +37,15 @@ export function ProjectTimelinePanel({
       />
 
       <div className="mt-5 space-y-3">
-        <SubCard icon={CalendarDays} title="Desired start">
+        <SubCard icon={CalendarDays} title={translateUi("Desired start")}>
           <div className="text-base font-semibold text-white">
             {project.desiredStart || "To be confirmed"}
           </div>
           <div className="mt-0.5 text-xs text-slate-400">
-            Flexible ± {project.flexibilityDays ?? 5} working days
-          </div>
+            <UiText source={"Flexible ±"} />{project.flexibilityDays ?? 5} <UiText source={"working days"} /></div>
         </SubCard>
 
-        <SubCard icon={ClipboardCheck} title="Scheduled site inspections">
+        <SubCard icon={ClipboardCheck} title={translateUi("Scheduled site inspections")}>
           {(() => {
             if (siteVisit && siteVisit.dates.length > 0) {
               const ds = siteVisit.dates
@@ -54,7 +55,7 @@ export function ProjectTimelinePanel({
                 .join(" · ");
               return (
                 <p className="text-sm text-emerald-200">
-                  Offered <span className="font-semibold text-white">{ds}</span>{" "}
+                  <UiText source={"Offered"} /><span className="font-semibold text-white">{ds}</span>{" "}
                   <span className="text-slate-400">({SLOT_LABEL[siteVisit.slot]})</span>
                 </p>
               );
@@ -62,8 +63,8 @@ export function ProjectTimelinePanel({
             return (
               <p className="text-sm text-slate-300">
                 {project.status === "awarded"
-                  ? "Use the Schedule site visit button above to offer dates."
-                  : "No inspections booked yet. Accept a bid to schedule."}
+                  ? translateUi("Use the Schedule site visit button above to offer dates.")
+                  : translateUi("No inspections booked yet. Accept a bid to schedule.")}
               </p>
             );
           })()}
@@ -71,7 +72,7 @@ export function ProjectTimelinePanel({
 
         <SubCard icon={MessageSquare} title={`Messages (${messages.length})`}>
           {messages.length === 0 ? (
-            <p className="text-sm text-slate-400">No messages yet.</p>
+            <p className="text-sm text-slate-400"><UiText source={"No messages yet."} /></p>
           ) : (
             <ul className="space-y-2">
               {messages.slice(-5).map((m) => (

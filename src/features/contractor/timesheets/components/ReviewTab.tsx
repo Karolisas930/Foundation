@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * ReviewTab — the "Review & Approve" tab of the Staff Hours page.
  * Owns filter state, selection state, and the two drill-down dialogs.
@@ -81,6 +82,7 @@ export function ReviewTab({
   jobOptions: string[];
   staffOptions: { id: string; name: string }[];
 }) {
+  useUiLanguage();
   const now = new Date();
   const defaultFrom = toISODate(startOfMonth(now));
   const defaultTo = toISODate(endOfMonth(now));
@@ -268,9 +270,9 @@ export function ReviewTab({
       {/* Summary mode toggle */}
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs text-slate-400">
-          Summary cards show{" "}
+          <UiText source={"Summary cards show"} />{" "}
           <span className="font-medium text-white">
-            {summaryMode === "approved" ? "approved hours only" : "all logged hours"}
+            {summaryMode === "approved" ? translateUi("approved hours only") : translateUi("all logged hours")}
           </span>
         </span>
         <div className="inline-flex rounded-md border border-white/10 bg-white/5 p-0.5 text-xs">
@@ -283,8 +285,7 @@ export function ReviewTab({
                 : "text-slate-300 hover:text-white"
             }`}
           >
-            Approved
-          </button>
+            <UiText source={"Approved"} /></button>
           <button
             type="button"
             onClick={() => setSummaryMode("all")}
@@ -294,8 +295,7 @@ export function ReviewTab({
                 : "text-slate-300 hover:text-white"
             }`}
           >
-            All logged
-          </button>
+            <UiText source={"All logged"} /></button>
         </div>
       </div>
 
@@ -303,7 +303,7 @@ export function ReviewTab({
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <SummaryCard
           icon={<Clock className="h-4 w-4" />}
-          label={summaryMode === "approved" ? "Approved this month" : "Logged this month"}
+          label={summaryMode === "approved" ? translateUi("Approved this month") : translateUi("Logged this month")}
           value={`${summaryMode === "approved" ? summary.monthApproved : summary.monthAll} h`}
           hint={
             summaryMode === "approved"
@@ -313,7 +313,7 @@ export function ReviewTab({
         />
         <SummaryCard
           icon={<CalendarDays className="h-4 w-4" />}
-          label={summaryMode === "approved" ? "Approved this week" : "Logged this week"}
+          label={summaryMode === "approved" ? translateUi("Approved this week") : translateUi("Logged this week")}
           value={`${summaryMode === "approved" ? summary.weekApproved : summary.weekAll} h`}
           hint={
             summaryMode === "approved"
@@ -323,9 +323,9 @@ export function ReviewTab({
         />
         <SummaryCard
           icon={<Users className="h-4 w-4" />}
-          label="Active staff"
+          label={translateUi("Active staff")}
           value={String(summary.staffCount)}
-          hint="Logged hours this month"
+          hint={translateUi("Logged hours this month")}
         />
         <SummaryCard
           icon={
@@ -335,10 +335,10 @@ export function ReviewTab({
               <TrendingUp className="h-4 w-4" />
             )
           }
-          label={summary.pendingCount > 0 ? "Pending review" : "Avg per staff"}
+          label={summary.pendingCount > 0 ? translateUi("Pending review") : translateUi("Avg per staff")}
           value={summary.pendingCount > 0 ? String(summary.pendingCount) : `${summary.avg} h`}
           hint={
-            summary.pendingCount > 0 ? "Entries waiting for approval" : "Approved, month-to-date"
+            summary.pendingCount > 0 ? translateUi("Entries waiting for approval") : translateUi("Approved, month-to-date")
           }
         />
       </section>
@@ -349,10 +349,10 @@ export function ReviewTab({
           <span className="flex h-6 w-6 items-center justify-center rounded-md bg-orange-500/10 text-orange-400">
             <BarChart3 className="h-4 w-4" />
           </span>
-          <h2 className="text-sm font-medium text-white">Hours overview</h2>
+          <h2 className="text-sm font-medium text-white"><UiText source={"Hours overview"} /></h2>
           <span className="text-[11px] text-slate-500">
-            Approved vs total &middot;{" "}
-            {summaryMode === "approved" ? "highlighting approved" : "highlighting total"}
+            <UiText source={"Approved vs total &middot;"} />{" "}
+            {summaryMode === "approved" ? translateUi("highlighting approved") : translateUi("highlighting total")}
           </span>
         </div>
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
@@ -364,7 +364,7 @@ export function ReviewTab({
       {/* Filters */}
       <section className="mt-6 rounded-xl border border-white/10 bg-white/5 p-4 sm:p-5">
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-sm font-medium text-white">Filters</h2>
+          <h2 className="text-sm font-medium text-white"><UiText source={"Filters"} /></h2>
           {filtersActive && (
             <Button
               type="button"
@@ -374,20 +374,19 @@ export function ReviewTab({
               className="h-7 gap-1 text-xs text-slate-300 hover:text-white"
             >
               <X className="h-3 w-3" />
-              Reset
-            </Button>
+              <UiText source={"Reset"} /></Button>
           )}
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5">
           <div>
-            <Label className="text-xs font-medium text-slate-400">Staff member</Label>
+            <Label className="text-xs font-medium text-slate-400"><UiText source={"Staff member"} /></Label>
             <Select value={staffFilter} onValueChange={setStaffFilter}>
               <SelectTrigger className="mt-1.5 bg-navy/40 text-white">
-                <SelectValue placeholder="All staff" />
+                <SelectValue placeholder={translateUi("All staff")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All staff</SelectItem>
+                <SelectItem value="all"><UiText source={"All staff"} /></SelectItem>
                 {staffOptions.map((s) => (
                   <SelectItem key={s.id} value={s.id}>
                     {s.name}
@@ -398,26 +397,26 @@ export function ReviewTab({
           </div>
 
           <div>
-            <Label className="text-xs font-medium text-slate-400">Status</Label>
+            <Label className="text-xs font-medium text-slate-400"><UiText source={"Status"} /></Label>
             <Select
               value={statusFilter}
               onValueChange={(v) => setStatusFilter(v as "all" | Status)}
             >
               <SelectTrigger className="mt-1.5 bg-navy/40 text-white">
-                <SelectValue placeholder="All statuses" />
+                <SelectValue placeholder={translateUi("All statuses")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All statuses</SelectItem>
-                <SelectItem value="pending">Pending</SelectItem>
-                <SelectItem value="approved">Approved</SelectItem>
-                <SelectItem value="rejected">Rejected</SelectItem>
+                <SelectItem value="all"><UiText source={"All statuses"} /></SelectItem>
+                <SelectItem value="pending"><UiText source={"Pending"} /></SelectItem>
+                <SelectItem value="approved"><UiText source={"Approved"} /></SelectItem>
+                <SelectItem value="rejected"><UiText source={"Rejected"} /></SelectItem>
               </SelectContent>
             </Select>
           </div>
 
           <div className="grid grid-cols-2 gap-2 md:col-span-1 lg:col-span-2">
             <div>
-              <Label className="text-xs font-medium text-slate-400">From</Label>
+              <Label className="text-xs font-medium text-slate-400"><UiText source={"From"} /></Label>
               <Input
                 type="date"
                 value={fromDate}
@@ -426,7 +425,7 @@ export function ReviewTab({
               />
             </div>
             <div>
-              <Label className="text-xs font-medium text-slate-400">To</Label>
+              <Label className="text-xs font-medium text-slate-400"><UiText source={"To"} /></Label>
               <Input
                 type="date"
                 value={toDate}
@@ -437,13 +436,13 @@ export function ReviewTab({
           </div>
 
           <div>
-            <Label className="text-xs font-medium text-slate-400">Search</Label>
+            <Label className="text-xs font-medium text-slate-400"><UiText source={"Search"} /></Label>
             <div className="relative mt-1.5">
               <Search className="pointer-events-none absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
               <Input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Name, notes or job"
+                placeholder={translateUi("Name, notes or job")}
                 className="bg-navy/40 pl-8 text-white"
               />
             </div>
@@ -452,9 +451,8 @@ export function ReviewTab({
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/5 pt-3">
           <span className="text-xs text-slate-400">
-            Showing <span className="font-medium text-white">{filtered.length}</span> of{" "}
-            {rows.length} entries
-          </span>
+            <UiText source={"Showing"} /><span className="font-medium text-white">{filtered.length}</span>  <UiText source={"of"} />{" "}
+            {rows.length} <UiText source={"entries"} /></span>
           <div className="flex flex-wrap items-center gap-2">
             <Button
               type="button"
@@ -464,7 +462,7 @@ export function ReviewTab({
               className="gap-1 border border-emerald-400/30 bg-emerald-500/20 text-emerald-200 hover:bg-emerald-500/30 disabled:opacity-40"
             >
               <Check className="h-3.5 w-3.5" />
-              Approve all pending ({pendingIdsAll.length})
+              <UiText source={"Approve all pending ("} />{pendingIdsAll.length})
             </Button>
             <Button
               type="button"
@@ -475,8 +473,7 @@ export function ReviewTab({
               className="gap-1 border-rose-400/30 text-rose-200 hover:bg-rose-500/10 disabled:opacity-40"
             >
               <Ban className="h-3.5 w-3.5" />
-              Reject all pending
-            </Button>
+              <UiText source={"Reject all pending"} /></Button>
             <Button
               type="button"
               size="sm"
@@ -485,8 +482,7 @@ export function ReviewTab({
               className="gap-2"
             >
               <Download className="h-4 w-4" />
-              Export CSV
-            </Button>
+              <UiText source={"Export CSV"} /></Button>
           </div>
         </div>
       </section>
@@ -496,8 +492,7 @@ export function ReviewTab({
         {loading ? (
           <div className="flex items-center justify-center py-16 text-slate-400">
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            Loading hours…
-          </div>
+            <UiText source={"Loading hours…"} /></div>
         ) : filtered.length === 0 ? (
           <EmptyState hasAnyRows={rows.length > 0} onReset={resetFilters} />
         ) : (
@@ -510,7 +505,7 @@ export function ReviewTab({
                       active={sortKey === "member_name"}
                       onClick={() => toggleSort("member_name")}
                     >
-                      Staff Member {sortIcon("member_name")}
+                      <UiText source={"Staff Member"} />{sortIcon("member_name")}
                     </SortButton>
                   </TableHead>
                   <TableHead>
@@ -518,7 +513,7 @@ export function ReviewTab({
                       active={sortKey === "work_date"}
                       onClick={() => toggleSort("work_date")}
                     >
-                      Date {sortIcon("work_date")}
+                      <UiText source={"Date"} />{sortIcon("work_date")}
                     </SortButton>
                   </TableHead>
                   <TableHead className="text-right">
@@ -527,17 +522,17 @@ export function ReviewTab({
                       onClick={() => toggleSort("hours")}
                       className="ml-auto"
                     >
-                      Hours {sortIcon("hours")}
+                      <UiText source={"Hours"} />{sortIcon("hours")}
                     </SortButton>
                   </TableHead>
-                  <TableHead className="text-slate-300">Job / Project</TableHead>
-                  <TableHead className="text-slate-300">Notes</TableHead>
+                  <TableHead className="text-slate-300"><UiText source={"Job / Project"} /></TableHead>
+                  <TableHead className="text-slate-300"><UiText source={"Notes"} /></TableHead>
                   <TableHead>
                     <SortButton active={sortKey === "status"} onClick={() => toggleSort("status")}>
-                      Status {sortIcon("status")}
+                      <UiText source={"Status"} />{sortIcon("status")}
                     </SortButton>
                   </TableHead>
-                  <TableHead className="text-right text-slate-300">Actions</TableHead>
+                  <TableHead className="text-right text-slate-300"><UiText source={"Actions"} /></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

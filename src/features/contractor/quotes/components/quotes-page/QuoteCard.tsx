@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { Send, Trash2, Undo2, Mail, Euro, Briefcase } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -23,6 +24,7 @@ export function QuoteCard({
   onConvertInvoice: () => void;
   onDelete: () => void;
 }) {
+  useUiLanguage();
   const total = quoteTotal(quote);
   const meta = STATUS_META[quote.status];
   const created = new Date(quote.createdAt).toLocaleDateString("de-DE");
@@ -48,8 +50,7 @@ export function QuoteCard({
             {quote.clientEmail ? ` · ${quote.clientEmail}` : ""}
           </p>
           <p className="mt-1 text-[11px] text-slate-400">
-            {quote.items.length} item{quote.items.length === 1 ? "" : "s"} · Created {created} ·
-            Valid until {validUntil}
+            {quote.items.length}  <UiText source={"item"} />{quote.items.length === 1 ? "" : "s"}  <UiText source={"· Created"} /> {created} <UiText source={"· Valid until"} />{validUntil}
           </p>
         </button>
         <div className="text-right">
@@ -60,14 +61,12 @@ export function QuoteCard({
       <div className="mt-3 flex flex-wrap gap-1.5">
         {(quote.status === "draft" || quote.status === "withdrawn") && (
           <Button size="sm" variant="secondary" disabled={busy} onClick={onSend}>
-            <Send className="mr-1 h-3.5 w-3.5" /> Send to client
-          </Button>
+            <Send className="mr-1 h-3.5 w-3.5" /> <UiText source={"Send to client"} /></Button>
         )}
         {quote.status === "sent" && (
           <>
             <Button size="sm" variant="ghost" disabled={busy} onClick={onSend}>
-              <Mail className="mr-1 h-3.5 w-3.5" /> Resend
-            </Button>
+              <Mail className="mr-1 h-3.5 w-3.5" /> <UiText source={"Resend"} /></Button>
             <Button
               size="sm"
               variant="ghost"
@@ -75,8 +74,7 @@ export function QuoteCard({
               className="text-rose-200 hover:bg-rose-500/10 hover:text-rose-100"
               onClick={onWithdraw}
             >
-              <Undo2 className="mr-1 h-3.5 w-3.5" /> Withdraw
-            </Button>
+              <Undo2 className="mr-1 h-3.5 w-3.5" /> <UiText source={"Withdraw"} /></Button>
           </>
         )}
         {quote.status === "accepted" && (
@@ -86,17 +84,14 @@ export function QuoteCard({
               onClick={onOpenJob}
               className="bg-gradient-to-b from-orange-500 to-orange-600 text-white"
             >
-              <Briefcase className="mr-1 h-3.5 w-3.5" /> Open job
-            </Button>
+              <Briefcase className="mr-1 h-3.5 w-3.5" /> <UiText source={"Open job"} /></Button>
             <Button size="sm" variant="secondary" onClick={onConvertInvoice}>
-              <Euro className="mr-1 h-3.5 w-3.5" /> To Invoice
-            </Button>
+              <Euro className="mr-1 h-3.5 w-3.5" /> <UiText source={"To Invoice"} /></Button>
           </>
         )}
         {quote.status !== "accepted" && (
           <Button size="sm" variant="ghost" onClick={onOpen}>
-            Edit
-          </Button>
+            <UiText source={"Edit"} /></Button>
         )}
         {quote.status !== "accepted" && (
           <Button
@@ -105,7 +100,7 @@ export function QuoteCard({
             disabled={busy}
             className="text-rose-200 hover:bg-rose-500/10 hover:text-rose-100"
             onClick={onDelete}
-            aria-label="Delete quote"
+            aria-label={translateUi("Delete quote")}
           >
             <Trash2 className="h-3.5 w-3.5" />
           </Button>

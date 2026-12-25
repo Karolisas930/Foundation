@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * Shared top-right header cluster: Language selector + Theme toggle, plus a
  * reactive auth affordance.
@@ -54,6 +55,7 @@ export function HeaderActions({
   signInTo = "/login",
   signInLabel = "Sign in",
 }: HeaderActionsProps) {
+  useUiLanguage();
   const { user, profile, isAuthenticated, signOut } = useAuth();
   const navigate = useNavigate();
 
@@ -95,7 +97,7 @@ export function HeaderActions({
           <DropdownMenuTrigger asChild>
             <button
               type="button"
-              aria-label="Open account menu"
+              aria-label={translateUi("Open account menu")}
               title={displayName}
               className="rounded-full outline-none ring-offset-navy transition focus-visible:ring-2 focus-visible:ring-orange/60 focus-visible:ring-offset-2"
             >
@@ -126,15 +128,13 @@ export function HeaderActions({
                   className="gap-2 focus:bg-white/10 focus:text-white"
                 >
                   <User className="h-4 w-4" strokeWidth={1.5} />
-                  Profile
-                </DropdownMenuItem>
+                  <UiText source={"Profile"} /></DropdownMenuItem>
                 <DropdownMenuItem
                   onSelect={() => void navigate({ to: "/contractor/performance" })}
                   className="gap-2 focus:bg-white/10 focus:text-white"
                 >
                   <BarChart3 className="h-4 w-4" strokeWidth={1.5} />
-                  Performance
-                </DropdownMenuItem>
+                  <UiText source={"Performance"} /></DropdownMenuItem>
               </>
             ) : (
               <>
@@ -143,15 +143,13 @@ export function HeaderActions({
                   className="gap-2 focus:bg-white/10 focus:text-white"
                 >
                   <LayoutDashboard className="h-4 w-4" strokeWidth={1.5} />
-                  My projects
-                </DropdownMenuItem>
+                  <UiText source={"My projects"} /></DropdownMenuItem>
                 <DropdownMenuItem
                   onSelect={() => void navigate({ to: "/homeowner/properties" })}
                   className="gap-2 focus:bg-white/10 focus:text-white"
                 >
                   <Building2 className="h-4 w-4" strokeWidth={1.5} />
-                  My properties
-                </DropdownMenuItem>
+                  <UiText source={"My properties"} /></DropdownMenuItem>
               </>
             )}
             <DropdownMenuItem
@@ -159,29 +157,26 @@ export function HeaderActions({
               className="gap-2 focus:bg-white/10 focus:text-white"
             >
               <Bell className="h-4 w-4" strokeWidth={1.5} />
-              Notifications
-            </DropdownMenuItem>
+              <UiText source={"Notifications"} /></DropdownMenuItem>
             <DropdownMenuItem
               onSelect={() => void navigate({ to: "/settings" })}
               className="gap-2 focus:bg-white/10 focus:text-white"
             >
               <Settings className="h-4 w-4" strokeWidth={1.5} />
-              Settings
-            </DropdownMenuItem>
+              <UiText source={"Settings"} /></DropdownMenuItem>
             <DropdownMenuSeparator className="bg-white/10" />
             <DropdownMenuItem
               onSelect={handleSignOut}
               className="gap-2 text-red-300 focus:bg-red-500/15 focus:text-red-200"
             >
               <LogOut className="h-4 w-4" strokeWidth={1.5} />
-              Sign out
-            </DropdownMenuItem>
+              <UiText source={"Sign out"} /></DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       ) : (
         showSignIn && (
           <Button asChild size="sm" className="btn-glow btn-glow-hover hidden h-10 px-3 text-sm sm:inline-flex sm:px-5">
-            <Link to={signInTo as "/login"}>{signInLabel}</Link>
+            <Link to={signInTo as "/login"}>{translateUi(signInLabel === "Sign In" ? "Sign in" : signInLabel)}</Link>
           </Button>
         )
       )}

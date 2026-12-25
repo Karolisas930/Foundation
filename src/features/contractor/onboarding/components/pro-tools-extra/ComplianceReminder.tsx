@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { useState } from "react";
 import { Plus, ShieldCheck, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -19,6 +20,7 @@ type ComplianceItem = {
 const SEED_COMPLIANCE: ComplianceItem[] = [];
 
 export function ComplianceReminder() {
+  useUiLanguage();
   const [items, setItems] = useLocalState<ComplianceItem[]>(
     "handyman.compliance.v2",
     SEED_COMPLIANCE,
@@ -42,8 +44,8 @@ export function ComplianceReminder() {
     <ExtraSection
       id="pro-compliance"
       icon={ShieldCheck}
-      title="Compliance Reminder"
-      subtitle="Track certifications and renewal dates for regulated trades — gas, electrical, asbestos, height work and more."
+      title={translateUi("Compliance Reminder")}
+      subtitle={translateUi("Track certifications and renewal dates for regulated trades — gas, electrical, asbestos, height work and more.")}
     >
       <ul className="space-y-2">
         {items.map((it) => {
@@ -74,7 +76,7 @@ export function ComplianceReminder() {
               <button
                 onClick={() => setItems((arr) => arr.filter((x) => x.id !== it.id))}
                 className="text-slate-400 hover:text-rose-300"
-                aria-label="Remove item"
+                aria-label={translateUi("Remove item")}
               >
                 <Trash2 className="size-4" />
               </button>
@@ -84,18 +86,18 @@ export function ComplianceReminder() {
       </ul>
 
       <div className="mt-4 rounded-lg border border-white/10 bg-white/[0.03] p-3">
-        <p className="text-[11px] uppercase tracking-wider text-slate-400">Add a certification</p>
+        <p className="text-[11px] uppercase tracking-wider text-slate-400"><UiText source={"Add a certification"} /></p>
         <div className="mt-2 grid gap-2 sm:grid-cols-[1.4fr_1fr_0.8fr_auto]">
           <Input
             value={draft.label}
             onChange={(e) => setDraft((d) => ({ ...d, label: e.target.value }))}
-            placeholder="e.g. Master Plumber license"
+            placeholder={translateUi("e.g. Master Plumber license")}
             className="intake-input h-10"
           />
           <Input
             value={draft.trade}
             onChange={(e) => setDraft((d) => ({ ...d, trade: e.target.value }))}
-            placeholder="Trade / scope"
+            placeholder={translateUi("Trade / scope")}
             className="intake-input h-10"
           />
           <Input
@@ -115,7 +117,7 @@ export function ComplianceReminder() {
         <Input
           value={draft.notes}
           onChange={(e) => setDraft((d) => ({ ...d, notes: e.target.value }))}
-          placeholder="Notes (issuer, ref number, renewal steps)"
+          placeholder={translateUi("Notes (issuer, ref number, renewal steps)")}
           className="intake-input mt-2 h-10"
         />
       </div>

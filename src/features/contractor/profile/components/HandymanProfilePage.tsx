@@ -1,3 +1,4 @@
+import { UiText, useUiLanguage } from "@/i18n/ui";
 /**
  * HandymanProfilePage — Complete professional upgrade
  * Practical tools for tradespeople + strong public profile for winning jobs.
@@ -116,6 +117,7 @@ export function HandymanProfilePage({
   initialPage = "overview",
   initialSpecialtySlug,
 }: { initialPage?: FullPageTab; initialSpecialtySlug?: string } = {}) {
+  useUiLanguage();
   const activeSpecialty: TradeSpecialtyDef | undefined = initialSpecialtySlug
     ? getTradeSpecialtyBySlug(initialSpecialtySlug)
     : undefined;
@@ -495,17 +497,12 @@ export function HandymanProfilePage({
                 </div>
                 <div className="min-w-0">
                   <h3 className="font-display text-base font-extrabold text-white">
-                    Anonymous lead until mutual interest
-                  </h3>
+                    <UiText source={"Anonymous lead until mutual interest"} /></h3>
                   <p className="mt-1 text-sm leading-relaxed text-slate-300">
-                    Leads stay anonymous while both sides review fit. The homeowner's phone, email,
-                    and address are unlocked{" "}
+                    <UiText source={"Leads stay anonymous while both sides review fit. The homeowner's phone, email, and address are unlocked"} />{" "}
                     <span className="font-semibold text-white">
-                      only when the project is directly awarded to you
-                    </span>{" "}
-                    — in line with GDPR purpose limitation, client data is released for executing
-                    the awarded project, not for outreach or prospecting.
-                  </p>
+                      <UiText source={"only when the project is directly awarded to you"} /></span>{" "}
+                    <UiText source={"— in line with GDPR purpose limitation, client data is released for executing the awarded project, not for outreach or prospecting."} /></p>
                 </div>
               </div>
             </div>

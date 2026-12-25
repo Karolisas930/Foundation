@@ -1,3 +1,4 @@
+import { UiText, useUiLanguage } from "@/i18n/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { NetworkThreadView } from "@/features/shared/messaging/network/NetworkThreadView";
@@ -8,6 +9,7 @@ export const Route = createFileRoute("/_dashboard/contractor/network/$threadId")
 });
 
 function NetworkThreadRoute() {
+  useUiLanguage();
   const { threadId } = Route.useParams();
   const [userId, setUserId] = useState<string | null>(null);
 
@@ -22,8 +24,7 @@ function NetworkThreadRoute() {
   if (!userId) {
     return (
       <div className="flex flex-1 items-center justify-center text-sm text-muted-foreground">
-        Loading…
-      </div>
+        <UiText source={"Loading…"} /></div>
     );
   }
 

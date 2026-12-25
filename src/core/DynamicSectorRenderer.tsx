@@ -1,3 +1,4 @@
+import { UiText, useUiLanguage } from "@/i18n/ui";
 /**
  * ============================================================================
  *  PROTECTED CORE FILE — DO NOT MODIFY WITHOUT EXPLICIT USER APPROVAL
@@ -44,12 +45,13 @@ export function Chameleon({ sector }: ChameleonProps) {
 }
 
 function ChameleonFallback({ sector }: { sector: SectorId }) {
+  useUiLanguage();
   const def = SECTORS[sector];
   return (
     <div className="grid min-h-[60vh] place-items-center bg-slate-50">
       <div className="flex flex-col items-center gap-3 text-slate-500">
         <Loader2 className="size-6 animate-spin text-orange" />
-        <div className="text-sm font-medium">Loading {def.shortLabel}…</div>
+        <div className="text-sm font-medium"><UiText source={"Loading"} /> {def.shortLabel}…</div>
       </div>
     </div>
   );

@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import {
   TRADE_SPECIALTIES,
@@ -16,7 +17,7 @@ export const Route = createFileRoute("/trades/$specialty")({
   head: ({ loaderData, params }) => {
     if (!loaderData) {
       return {
-        meta: [{ title: "Trade not found — Chameleon" }, { name: "robots", content: "noindex" }],
+        meta: [{ title: translateUi("Trade not found — Chameleon") }, { name: "robots", content: "noindex" }],
       };
     }
     const { def } = loaderData;
@@ -39,12 +40,13 @@ export const Route = createFileRoute("/trades/$specialty")({
   component: TradeSpecialtyPage,
   notFoundComponent: () => (
     <div className="flex min-h-screen items-center justify-center bg-background text-foreground">
-      <p className="text-lg">Trade specialty not found.</p>
+      <p className="text-lg"><UiText source={"Trade specialty not found."} /></p>
     </div>
   ),
 });
 
 function TradeSpecialtyPage() {
+  useUiLanguage();
   const { def } = Route.useLoaderData() as { def: TradeSpecialtyDef };
   const siblings = Object.values(TRADE_SPECIALTIES).filter((s) => s.id !== def.id);
 
@@ -53,12 +55,12 @@ function TradeSpecialtyPage() {
       <TopBar showSignIn />
       <main className="mx-auto max-w-4xl px-4 py-16 space-y-10">
         <header className="space-y-3">
-          <p className="text-sm uppercase tracking-wide text-orange">Trade specialty</p>
+          <p className="text-sm uppercase tracking-wide text-orange"><UiText source={"Trade specialty"} /></p>
           <h1 className="text-4xl font-bold">{def.label}</h1>
         </header>
 
         <section className="space-y-3">
-          <h2 className="text-xl font-semibold">Required certifications</h2>
+          <h2 className="text-xl font-semibold"><UiText source={"Required certifications"} /></h2>
           <ul className="list-disc pl-5 space-y-1">
             {def.requiredCertifications.map((c) => (
               <li key={c}>{c}</li>
@@ -67,16 +69,16 @@ function TradeSpecialtyPage() {
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-xl font-semibold">Coverage</h2>
+          <h2 className="text-xl font-semibold"><UiText source={"Coverage"} /></h2>
           <ul className="grid grid-cols-2 gap-2 text-sm">
-            <li>Permits: {def.features.permits ? "Yes" : "No"}</li>
-            <li>Inspection: {def.features.inspection ? "Yes" : "No"}</li>
-            <li>Subsidy programs: {def.features.subsidyPrograms ? "Yes" : "No"}</li>
+            <li><UiText source={"Permits:"} /> {def.features.permits ? translateUi("Yes") : translateUi("No")}</li>
+            <li><UiText source={"Inspection:"} /> {def.features.inspection ? translateUi("Yes") : translateUi("No")}</li>
+            <li><UiText source={"Subsidy programs:"} /> {def.features.subsidyPrograms ? translateUi("Yes") : translateUi("No")}</li>
           </ul>
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-xl font-semibold">Other specialties</h2>
+          <h2 className="text-xl font-semibold"><UiText source={"Other specialties"} /></h2>
           <ul className="flex flex-wrap gap-2">
             {siblings.map((s) => (
               <li key={s.id}>

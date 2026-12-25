@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * TripsPanel — km totals + recent trips list.
  *
@@ -29,6 +30,7 @@ interface Props {
 }
 
 export function TripsPanel({ trips, kmRateCents, onChange }: Props) {
+  useUiLanguage();
   const [open, setOpen] = useState(false);
 
   async function handleDelete(id: string) {
@@ -52,7 +54,7 @@ export function TripsPanel({ trips, kmRateCents, onChange }: Props) {
       {/* Totals */}
       <div className="grid grid-cols-2 gap-3">
         <StatCard
-          label="This month"
+          label={translateUi("This month")}
           value={`${monthKm.toFixed(0)} km`}
           sub={`${monthDeduction.toLocaleString("de-DE", {
             style: "currency",
@@ -60,7 +62,7 @@ export function TripsPanel({ trips, kmRateCents, onChange }: Props) {
           })} deductible`}
         />
         <StatCard
-          label="Year to date"
+          label={translateUi("Year to date")}
           value={`${totalKm.toFixed(0)} km`}
           sub={`${totalDeductionEUR.toLocaleString("de-DE", {
             style: "currency",
@@ -72,9 +74,9 @@ export function TripsPanel({ trips, kmRateCents, onChange }: Props) {
       {/* Log trip CTA — opens the shared Kilometer Tax Tracker modal */}
       <div className="flex items-center justify-between rounded-xl border border-border bg-card/60 p-4">
         <div className="min-w-0 pr-3">
-          <h4 className="font-semibold text-foreground">Log a business trip</h4>
+          <h4 className="font-semibold text-foreground"><UiText source={"Log a business trip"} /></h4>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            Auto-fill from an active booking · €{(kmRateCents / 100).toFixed(2)}/km Finanzamt
+            <UiText source={"Auto-fill from an active booking · €"} />{(kmRateCents / 100).toFixed(2)}/km Finanzamt
             deduction.
           </p>
         </div>
@@ -83,17 +85,16 @@ export function TripsPanel({ trips, kmRateCents, onChange }: Props) {
           className="bg-orange text-navy-ink hover:bg-orange/90"
         >
           <Plus className="mr-2 h-4 w-4" />
-          Log trip
-        </Button>
+          <UiText source={"Log trip"} /></Button>
       </div>
 
       {/* List */}
       <div className="rounded-xl border border-border bg-card/40 p-4">
-        <h4 className="mb-3 font-semibold text-foreground">Recent trips</h4>
+        <h4 className="mb-3 font-semibold text-foreground"><UiText source={"Recent trips"} /></h4>
         {trips.length === 0 ? (
           <div className="flex flex-col items-center py-8 text-muted-foreground">
             <Car className="mb-2 h-8 w-8 opacity-50" />
-            <p className="text-sm">No trips yet. Log your first one above.</p>
+            <p className="text-sm"><UiText source={"No trips yet. Log your first one above."} /></p>
           </div>
         ) : (
           <ul className="divide-y divide-border">
@@ -110,8 +111,7 @@ export function TripsPanel({ trips, kmRateCents, onChange }: Props) {
                 </div>
                 <div className="text-right">
                   <div className="text-sm font-semibold text-foreground">
-                    {Number(t.km).toFixed(0)} km
-                  </div>
+                    {Number(t.km).toFixed(0)} <UiText source={"km"} /></div>
                   <div className="text-xs text-orange">
                     {((Number(t.km) * kmRateCents) / 100).toLocaleString("de-DE", {
                       style: "currency",
@@ -122,7 +122,7 @@ export function TripsPanel({ trips, kmRateCents, onChange }: Props) {
                 <button
                   onClick={() => handleDelete(t.id)}
                   className="ml-2 text-muted-foreground hover:text-destructive"
-                  aria-label="Delete trip"
+                  aria-label={translateUi("Delete trip")}
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>

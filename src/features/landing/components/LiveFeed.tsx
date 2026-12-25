@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { Link } from "@tanstack/react-router";
 import { Cpu, MapPin, Radio } from "lucide-react";
 import type { EcosystemProject } from "@/core/demo-session";
@@ -20,30 +21,27 @@ export function LiveFeed({
   cityFilter?: string;
   onCityChange: (city?: string) => void;
 }) {
+  useUiLanguage();
   return (
     <section id="live-feed" className="min-w-0 scroll-mt-24">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           <div className="inline-flex items-center gap-2 rounded-full chip-glow px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-orange-glow">
-            <Radio className="size-3.5" /> Live now
-          </div>
+            <Radio className="size-3.5" /> <UiText source={"Live now"} /></div>
           <h2 className="mt-3 font-display text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">
-            Live BW job feed
-          </h2>
+            <UiText source={"Live BW job feed"} /></h2>
           <p className="mt-2 max-w-xl text-sm text-slate-300">
-            Telemetry straight from the ledger — updates the moment a new brief lands.
-          </p>
+            <UiText source={"Telemetry straight from the ledger — updates the moment a new brief lands."} /></p>
         </div>
         <span className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full border border-orange/40 bg-orange/10 px-2.5 py-0.5 text-[11px] font-semibold text-orange-glow">
-          <span className="live-dot" /> {liveJobs.length} streaming
-        </span>
+          <span className="live-dot" /> {liveJobs.length} <UiText source={"streaming"} /></span>
       </div>
 
       <div
         id="city-filter"
         className="mt-6 scroll-mt-24 text-[11px] uppercase tracking-[0.3em] text-slate-400"
       >
-        <div className="mb-2 px-1 text-orange-glow">BW Coverage · filter live feed</div>
+        <div className="mb-2 px-1 text-orange-glow"><UiText source={"BW Coverage · filter live feed"} /></div>
         <div className="-mx-1 flex items-center gap-2 overflow-x-auto whitespace-nowrap px-1 pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:overflow-visible sm:whitespace-normal">
           {CITIES.map((c) => {
             const active = cityFilter?.toLowerCase() === c.toLowerCase();
@@ -70,8 +68,7 @@ export function LiveFeed({
               onClick={() => onCityChange(undefined)}
               className="shrink-0 min-h-[36px] rounded-full border border-transparent px-3 py-1.5 text-orange-glow hover:text-orange"
             >
-              Clear ×
-            </button>
+              <UiText source={"Clear ×"} /></button>
           )}
         </div>
       </div>
@@ -106,7 +103,7 @@ export function LiveFeed({
               </div>
               <div className="mt-1.5 font-mono text-[11px] font-semibold text-orange-glow">
                 € {p.budgetTotal.toLocaleString("de-DE")}{" "}
-                <span className="text-slate-500">budget</span>
+                <span className="text-slate-500"><UiText source={"budget"} /></span>
               </div>
             </li>
           ))}
@@ -114,22 +111,20 @@ export function LiveFeed({
             <li className="rounded-xl border border-dashed border-slate-700 bg-[#111424] p-6 text-center text-xs text-slate-400 lg:col-span-2">
               {cityFilter
                 ? `No live jobs in ${cityFilter} right now.`
-                : "No live jobs yet — be the first to post."}
+                : translateUi("No live jobs yet — be the first to post.")}
             </li>
           )}
         </ul>
 
         <div className="mt-4 flex flex-col gap-2 border-t border-slate-800 pt-3 text-[11px] text-slate-400 sm:flex-row sm:items-center sm:justify-between">
           <span className="inline-flex items-center gap-1.5">
-            <Cpu className="size-3 text-orange/70" /> Auto-matched by skill + radius
-          </span>
+            <Cpu className="size-3 text-orange/70" /> <UiText source={"Auto-matched by skill + radius"} /></span>
           <Link
             to="/onboarding/profile"
             search={{ sector: "handyman" }}
             className="font-semibold text-orange-glow transition hover:text-orange"
           >
-            See all →
-          </Link>
+            <UiText source={"See all →"} /></Link>
         </div>
       </div>
     </section>

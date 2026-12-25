@@ -1,3 +1,4 @@
+import { UiText, useUiLanguage } from "@/i18n/ui";
 import { useMemo } from "react";
 import { Link } from "@tanstack/react-router";
 import {
@@ -37,6 +38,7 @@ type Feed =
   | { kind: "staff"; ts: number; activity: StaffActivity };
 
 export function RecentActivity() {
+  useUiLanguage();
   const invoices = useAllInvoices();
   const staff = useStaffActivity();
 
@@ -57,12 +59,12 @@ export function RecentActivity() {
   return (
     <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5">
       <header className="mb-3 flex items-center justify-between gap-3">
-        <h3 className="font-display text-sm font-extrabold text-white">Recent activity</h3>
+        <h3 className="font-display text-sm font-extrabold text-white"><UiText source={"Recent activity"} /></h3>
         <Link
           to="/finanz"
           className="inline-flex items-center gap-1 rounded-full border border-white/10 px-2.5 py-1 text-[11px] font-semibold text-white/80 hover:border-orange/40 hover:text-orange"
         >
-          Open ledger <ArrowUpRight className="h-3 w-3" />
+          <UiText source={"Open ledger"} /><ArrowUpRight className="h-3 w-3" />
         </Link>
       </header>
 
@@ -70,8 +72,7 @@ export function RecentActivity() {
         <div className="rounded-xl border border-dashed border-white/10 px-4 py-8 text-center">
           <Sparkles className="mx-auto h-5 w-5 text-orange/70" />
           <p className="mt-2 text-xs text-white/60">
-            No activity yet. Invite your team or send your first invoice.
-          </p>
+            <UiText source={"No activity yet. Invite your team or send your first invoice."} /></p>
         </div>
       ) : (
         <ul className="divide-y divide-white/5">
@@ -127,8 +128,7 @@ export function RecentActivity() {
                   <div className="min-w-0">
                     <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px] font-semibold text-white">
                       <span className="rounded-full bg-violet-400/15 px-1.5 py-[1px] text-[9px] font-bold uppercase tracking-widest text-violet-300">
-                        Team
-                      </span>
+                        <UiText source={"Team"} /></span>
                       <span className="text-orange">{a.actor}</span>
                       <span className="font-normal text-white/80">{a.message}</span>
                     </p>

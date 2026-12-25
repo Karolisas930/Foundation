@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { useEffect, useMemo, useState } from "react";
 import { CheckCircle2, Landmark, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
@@ -74,6 +75,7 @@ export function PayoutModal({
   open: boolean;
   onOpenChange: (o: boolean) => void;
 }) {
+  useUiLanguage();
   const current = null as { holder?: string; iban?: string; bic?: string; bank?: string } | null;
   const [holder, setHolder] = useState(current?.holder ?? "");
   const [iban, setIban] = useState(current?.iban ? formatIban(current.iban) : "");
@@ -164,7 +166,7 @@ export function PayoutModal({
     notifyBusinessSettingsChanged();
     setSavedAt(Date.now());
     toast.success("Bank details saved successfully", {
-      description: "Your invoices will now pre-fill with this account.",
+      description: translateUi("Your invoices will now pre-fill with this account."),
     });
     setTimeout(() => onOpenChange(false), 1400);
   }
@@ -176,70 +178,63 @@ export function PayoutModal({
       open={open}
       onOpenChange={onOpenChange}
       icon={Landmark}
-      title="Bank Details"
-      subtitle="Primary Business Account — used for invoices and payroll."
+      title={translateUi("Bank Details")}
+      subtitle={translateUi("Primary Business Account — used for invoices and payroll.")}
     >
       {showSuccess ? (
         <div className="flex flex-col items-center gap-3 py-6 text-center">
           <div className="grid h-14 w-14 place-items-center rounded-full bg-emerald-400/15 text-emerald-300">
             <CheckCircle2 className="h-7 w-7" strokeWidth={1.75} />
           </div>
-          <p className="text-base font-semibold text-white">Bank details saved successfully</p>
+          <p className="text-base font-semibold text-white"><UiText source={"Bank details saved successfully"} /></p>
           <p className="max-w-xs text-xs text-white/55">
-            Encrypted and stored to your company profile. New invoices will pre-fill with this
-            account automatically.
-          </p>
+            <UiText source={"Encrypted and stored to your company profile. New invoices will pre-fill with this account automatically."} /></p>
         </div>
       ) : (
         <form onSubmit={save} className="flex flex-col gap-4">
           <div className="flex items-center justify-between">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-orange/30 bg-orange/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-orange">
               <Landmark className="h-3 w-3" strokeWidth={2} />
-              Primary Business Account
-            </span>
+              <UiText source={"Primary Business Account"} /></span>
           </div>
 
           <div className="flex gap-3 rounded-xl border border-emerald-400/20 bg-emerald-400/[0.04] p-3">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" strokeWidth={1.75} />
             <div className="space-y-1 text-xs text-white/75">
-              <p className="font-semibold text-white/90">Why we need this</p>
+              <p className="font-semibold text-white/90"><UiText source={"Why we need this"} /></p>
               <p>
-                This is the account we pre-fill on every invoice you send and will use later for
-                payroll and staff reimbursements. Your details are{" "}
-                <span className="font-semibold text-white/90">encrypted at rest</span> and only
-                revealed to a homeowner{" "}
-                <span className="font-semibold text-white/90">after they confirm a booking</span>{" "}
-                with direct bank transfer — never shown publicly.
-              </p>
+                <UiText source={"This is the account we pre-fill on every invoice you send and will use later for payroll and staff reimbursements. Your details are"} />{" "}
+                <span className="font-semibold text-white/90"><UiText source={"encrypted at rest"} /></span> <UiText source={"and only revealed to a homeowner"} />{" "}
+                <span className="font-semibold text-white/90"><UiText source={"after they confirm a booking"} /></span>{" "}
+                <UiText source={"with direct bank transfer — never shown publicly."} /></p>
             </div>
           </div>
 
           <label className="flex flex-col gap-1.5">
-            <FieldLabel>Account holder</FieldLabel>
+            <FieldLabel><UiText source={"Account holder"} /></FieldLabel>
             <Input
               required
               value={holder}
               onChange={(e) => setHolder(e.target.value)}
-              placeholder="Full legal name or company"
+              placeholder={translateUi("Full legal name or company")}
               className={inputCls}
             />
           </label>
 
           <label className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between">
-              <FieldLabel>IBAN</FieldLabel>
+              <FieldLabel><UiText source={"IBAN"} /></FieldLabel>
               {iban && ibanCheck.ok && (
                 <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-emerald-300">
                   <CheckCircle2 className="h-3 w-3" strokeWidth={2} />
-                  Valid
-                </span>
+                  <UiText source={"Valid"} /></span>
               )}
             </div>
             <Input
               required
               value={iban}
               onChange={(e) => setIban(formatIban(e.target.value))}
-              placeholder="DE89 3704 0044 0532 0130 00"
+              placeholder={translateUi("DE89 3704 0044 0532 0130 00")}
               inputMode="text"
               autoComplete="off"
               spellCheck={false}
@@ -254,21 +249,20 @@ export function PayoutModal({
             )}
             {suggested && !bicTouched && (
               <span className="text-[11px] text-white/50">
-                Detected {suggested.name} · BIC auto-filled
-              </span>
+                <UiText source={"Detected"} />{suggested.name} <UiText source={"· BIC auto-filled"} /></span>
             )}
           </label>
 
           <div className="grid grid-cols-2 gap-3">
             <label className="flex flex-col gap-1.5">
-              <FieldLabel>BIC / SWIFT</FieldLabel>
+              <FieldLabel><UiText source={"BIC / SWIFT"} /></FieldLabel>
               <Input
                 value={bic}
                 onChange={(e) => {
                   setBicTouched(true);
                   setBic(e.target.value.toUpperCase());
                 }}
-                placeholder="COBADEFFXXX"
+                placeholder={translateUi("COBADEFFXXX")}
                 className={
                   inputCls +
                   " font-mono uppercase " +
@@ -276,27 +270,25 @@ export function PayoutModal({
                 }
               />
               {bic && !bicValid && (
-                <span className="text-[11px] text-red-300/90">Format: 8 or 11 letters/digits</span>
+                <span className="text-[11px] text-red-300/90"><UiText source={"Format: 8 or 11 letters/digits"} /></span>
               )}
             </label>
             <label className="flex flex-col gap-1.5">
-              <FieldLabel>Bank name</FieldLabel>
+              <FieldLabel><UiText source={"Bank name"} /></FieldLabel>
               <Input
                 value={bank}
                 onChange={(e) => {
                   setBankTouched(true);
                   setBank(e.target.value);
                 }}
-                placeholder="Commerzbank"
+                placeholder={translateUi("Commerzbank")}
                 className={inputCls}
               />
             </label>
           </div>
 
           <p className="text-[11px] leading-relaxed text-white/45">
-            You can update these details anytime. This account will be used to pre-fill all your
-            invoices.
-          </p>
+            <UiText source={"You can update these details anytime. This account will be used to pre-fill all your invoices."} /></p>
 
           <div className="flex items-center justify-end gap-2 pt-1">
             <Button
@@ -305,10 +297,9 @@ export function PayoutModal({
               onClick={() => onOpenChange(false)}
               className="text-white/70 hover:bg-white/10 hover:text-white"
             >
-              Cancel
-            </Button>
+              <UiText source={"Cancel"} /></Button>
             <Button type="submit" variant="default" disabled={!canSubmit}>
-              {saving ? "Saving…" : "Save details"}
+              {saving ? translateUi("Saving…") : translateUi("Save details")}
             </Button>
           </div>
         </form>

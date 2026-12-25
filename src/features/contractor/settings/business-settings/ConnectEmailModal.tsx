@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Mail, TestTube2 } from "lucide-react";
@@ -14,6 +15,7 @@ export function ConnectEmailModal({
   open: boolean;
   onOpenChange: (o: boolean) => void;
 }) {
+  useUiLanguage();
   const [provider, setProvider] = useState<"gmail" | "outlook">("gmail");
   const [address, setAddress] = useState("");
   const [testing, setTesting] = useState(false);
@@ -80,12 +82,12 @@ export function ConnectEmailModal({
       open={open}
       onOpenChange={onOpenChange}
       icon={Mail}
-      title="Connect My Email"
-      subtitle="Link Gmail or Outlook for client replies"
+      title={translateUi("Connect My Email")}
+      subtitle={translateUi("Link Gmail or Outlook for client replies")}
     >
       <form onSubmit={save} className="flex flex-col gap-4">
         <div className="flex flex-col gap-1.5">
-          <FieldLabel>Provider</FieldLabel>
+          <FieldLabel><UiText source={"Provider"} /></FieldLabel>
           <div className="grid grid-cols-2 gap-2">
             {(["gmail", "outlook"] as const).map((p) => (
               <button
@@ -100,14 +102,14 @@ export function ConnectEmailModal({
                 }
               >
                 <Mail className="h-4 w-4" strokeWidth={1.5} />
-                {p === "gmail" ? "Gmail" : "Outlook"}
+                {p === "gmail" ? translateUi("Gmail") : translateUi("Outlook")}
               </button>
             ))}
           </div>
         </div>
 
         <label className="flex flex-col gap-1.5">
-          <FieldLabel>Email address</FieldLabel>
+          <FieldLabel><UiText source={"Email address"} /></FieldLabel>
           <Input
             required
             type="email"
@@ -119,8 +121,7 @@ export function ConnectEmailModal({
         </label>
 
         <div className="rounded-lg border border-white/10 bg-white/[0.03] p-3 text-xs text-white/55">
-          We use OAuth to read replies to your quotes. You can disconnect any time from Settings.
-        </div>
+          <UiText source={"We use OAuth to read replies to your quotes. You can disconnect any time from Settings."} /></div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
           <Button
@@ -131,7 +132,7 @@ export function ConnectEmailModal({
             className="border-white/15 bg-white/[0.04] text-white hover:bg-white/10"
           >
             <TestTube2 className="mr-2 h-4 w-4" strokeWidth={1.5} />
-            {testing ? "Testing…" : "Send test"}
+            {testing ? translateUi("Testing…") : translateUi("Send test")}
           </Button>
           <div className="flex items-center gap-2">
             <Button
@@ -140,11 +141,9 @@ export function ConnectEmailModal({
               onClick={() => onOpenChange(false)}
               className="text-white/70 hover:bg-white/10 hover:text-white"
             >
-              Cancel
-            </Button>
+              <UiText source={"Cancel"} /></Button>
             <Button type="submit" variant="default">
-              Connect
-            </Button>
+              <UiText source={"Connect"} /></Button>
           </div>
         </div>
       </form>

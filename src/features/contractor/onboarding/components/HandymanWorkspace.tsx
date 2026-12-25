@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { MatchBreakdown } from "@/features/shared/matches/MatchBreakdown";
 /**
  * src/components/HandymanWorkspace.tsx
@@ -54,6 +55,7 @@ import {
 import { ComplianceBanner, BlurredValue } from "@/components/shared/ComplianceBanner";
 
 export function HandymanWorkspace() {
+  useUiLanguage();
   const [questionText, setQuestionText] = useState("");
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
   const [showOnlyMatches, setShowOnlyMatches] = useState(true);
@@ -77,7 +79,7 @@ export function HandymanWorkspace() {
       await runAcceptJobMatch({ data: { jobId } });
       setAcceptedJobIds((prev) => new Set(prev).add(jobId));
       toast.success("Lead accepted", {
-        description: "Pending client confirmation — you'll be notified when they confirm.",
+        description: translateUi("Pending client confirmation — you'll be notified when they confirm."),
       });
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not accept lead");
@@ -148,7 +150,7 @@ export function HandymanWorkspace() {
     }
     runSendQuestion({ data: { jobId: projectId, body: questionText } })
       .then(() => {
-        toast.success("Question sent", { description: "It's now in the homeowner's inbox." });
+        toast.success("Question sent", { description: translateUi("It's now in the homeowner's inbox.") });
         setQuestionText("");
         setActiveProjectId(null);
       })
@@ -165,11 +167,11 @@ export function HandymanWorkspace() {
       data: {
         jobId: projectId,
         status: "sent",
-        message: "Bid submitted — available to start within 2 weeks.",
+        message: translateUi("Bid submitted — available to start within 2 weeks."),
       },
     })
       .then(() =>
-        toast.success("Bid submitted", { description: "The homeowner can now see your bid." }),
+        toast.success("Bid submitted", { description: translateUi("The homeowner can now see your bid.") }),
       )
       .catch((e) => toast.error(e instanceof Error ? e.message : "Could not submit bid"));
   };
@@ -209,9 +211,8 @@ export function HandymanWorkspace() {
     <div className="p-6 max-w-7xl mx-auto space-y-6 text-slate-900">
       <div>
         <span className="text-xs font-bold text-orange uppercase tracking-wider">
-          Solo Tradesperson Cockpit
-        </span>
-        <h1 className="text-3xl font-extrabold tracking-tight mt-1">Marketplace Operations</h1>
+          <UiText source={"Solo Tradesperson Cockpit"} /></span>
+        <h1 className="text-3xl font-extrabold tracking-tight mt-1"><UiText source={"Marketplace Operations"} /></h1>
       </div>
 
       {/* Profile completion banner */}
@@ -230,12 +231,12 @@ export function HandymanWorkspace() {
             <div>
               <p className="text-sm font-bold">
                 {profileComplete
-                  ? "Verified profile — bidding unlocked"
-                  : "Complete profile to send quotes & bids"}
+                  ? translateUi("Verified profile — bidding unlocked")
+                  : translateUi("Complete profile to send quotes & bids")}
               </p>
               <p className="text-[11px] text-slate-500">
                 {profileComplete
-                  ? "Homeowners see your verification badge on every quote."
+                  ? translateUi("Homeowners see your verification badge on every quote.")
                   : completion.missing.length === 1
                     ? `1 step left: ${completion.missing[0]}`
                     : `${completion.missing.length} steps left to unlock bidding.`}
@@ -245,8 +246,7 @@ export function HandymanWorkspace() {
           <div className="flex-1 min-w-[180px]">
             <Progress value={completion.percent} className="h-2 bg-slate-200" />
             <p className="mt-1 text-[10px] text-slate-500 text-right">
-              {completion.percent}% complete
-            </p>
+              {completion.percent}<UiText source={"% complete"} /></p>
           </div>
           {!profileComplete && (
             <Button
@@ -257,8 +257,7 @@ export function HandymanWorkspace() {
                 setGateOpen(true);
               }}
             >
-              <Upload className="h-3.5 w-3.5" /> Upload credentials
-            </Button>
+              <Upload className="h-3.5 w-3.5" /> <UiText source={"Upload credentials"} /></Button>
           )}
         </CardContent>
       </Card>
@@ -278,11 +277,11 @@ export function HandymanWorkspace() {
           <CardHeader>
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <CardTitle>Available Local Leads</CardTitle>
+                <CardTitle><UiText source={"Available Local Leads"} /></CardTitle>
                 <CardDescription>
                   {hasProfile
                     ? `Filtered to ${myTrades.length} trade${myTrades.length === 1 ? "" : "s"} within ${myRadius} km${myPostal ? ` of ${myPostal}` : ""}.`
-                    : "Complete onboarding to filter leads by your trades and radius."}
+                    : translateUi("Complete onboarding to filter leads by your trades and radius.")}
                 </CardDescription>
               </div>
               {hasProfile && (
@@ -317,11 +316,10 @@ export function HandymanWorkspace() {
             </div>
             {silentlyRoutedCount > 0 && (
               <p className="mt-2 text-[11px] text-slate-500">
-                {silentlyRoutedCount} lower-value {silentlyRoutedCount === 1 ? "lead" : "leads"}{" "}
-                below your €{minProjectSize.toLocaleString("de-DE")} threshold —{" "}
+                {silentlyRoutedCount}  <UiText source={"lower-value"} /> {silentlyRoutedCount === 1 ? translateUi("lead") : translateUi("leads")}{" "}
+                <UiText source={"below your €"} />{minProjectSize.toLocaleString("de-DE")}  <UiText source={"threshold —"} />{" "}
                 <a href="/notifications" className="font-semibold text-orange hover:underline">
-                  see them in Alerts
-                </a>
+                  <UiText source={"see them in Alerts"} /></a>
                 .
               </p>
             )}
@@ -329,9 +327,7 @@ export function HandymanWorkspace() {
           <CardContent className="space-y-4">
             {visibleLeads.length === 0 && (
               <p className="rounded-md border border-dashed border-slate-200 p-3 text-center text-xs text-slate-500">
-                No open jobs in your radius right now. You'll get a notification as soon as a
-                matching job is posted.
-              </p>
+                <UiText source={"No open jobs in your radius right now. You'll get a notification as soon as a matching job is posted."} /></p>
             )}
 
             {visibleLeads.map((lead) => {
@@ -367,8 +363,7 @@ export function HandymanWorkspace() {
                         </Badge>
                         {hasProfile && tradeMatch && (
                           <Badge variant="outline" className="bg-emerald-50 text-emerald-700">
-                            trade match
-                          </Badge>
+                            <UiText source={"trade match"} /></Badge>
                         )}
                         {p.trade && !tradeMatch && hasProfile && (
                           <Badge variant="outline" className="bg-slate-50 text-slate-500">
@@ -381,13 +376,13 @@ export function HandymanWorkspace() {
                         <MapPin className="h-3 w-3" />
                         {leadGate.canViewPersonalInfo ? (
                           <>
-                            PLZ {p.locationZip}
+                            <UiText source={"PLZ"} />{p.locationZip}
                             {p.city ? ` · ${p.city}` : ""}
                           </>
                         ) : (
                           <>
-                            PLZ{" "}
-                            <BlurredValue label="Verifizierung erforderlich">
+                            <UiText source={"PLZ"} />{" "}
+                            <BlurredValue label={translateUi("Verifizierung erforderlich")}>
                               {maskPersonalField(p.locationZip, "generic")}
                             </BlurredValue>
                           </>
@@ -400,8 +395,7 @@ export function HandymanWorkspace() {
                         className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold ${matchColor}`}
                         title={classification.score.reasons.join(" ")}
                       >
-                        {percent}% match
-                      </span>
+                        {percent}<UiText source={"% match"} /></span>
                       <span className="text-sm font-extrabold">€{p.budgetTotal}</span>
                     </div>
                   </div>
@@ -414,11 +408,10 @@ export function HandymanWorkspace() {
                           <audio key={k} controls src={mediaUrl(k)} className="h-16" />
                         ) : /\.pdf$/i.test(k) ? (
                           <a key={k} href={mediaUrl(k)} target="_blank" rel="noreferrer" className="text-xs underline">
-                            PDF
-                          </a>
+                            <UiText source={"PDF"} /></a>
                         ) : (
                           <a key={k} href={mediaUrl(k)} target="_blank" rel="noreferrer">
-                            <img src={mediaUrl(k)} alt="Job photo" loading="lazy" className="h-16 w-16 rounded object-cover" />
+                            <img src={mediaUrl(k)} alt={translateUi("Job photo")} loading="lazy" className="h-16 w-16 rounded object-cover" />
                           </a>
                         ),
                       )}
@@ -435,19 +428,16 @@ export function HandymanWorkspace() {
                           size="sm"
                           className="h-8 text-xs bg-slate-900 text-white hover:bg-slate-800 gap-1"
                         >
-                          <MessageSquare className="h-3.5 w-3.5" /> Ask Quick Question
-                        </Button>
+                          <MessageSquare className="h-3.5 w-3.5" /> <UiText source={"Ask Quick Question"} /></Button>
                       </DialogTrigger>
                       <DialogContent className="sm:max-w-[425px]">
                         <DialogHeader>
-                          <DialogTitle>Send Clarification Query</DialogTitle>
+                          <DialogTitle><UiText source={"Send Clarification Query"} /></DialogTitle>
                           <DialogDescription className="text-xs">
-                            Type a brief note to clarify dimensions, schedules, or access
-                            parameters.
-                          </DialogDescription>
+                            <UiText source={"Type a brief note to clarify dimensions, schedules, or access parameters."} /></DialogDescription>
                         </DialogHeader>
                         <Textarea
-                          placeholder="e.g., Do you have on-site scaffolding prepared? What is the roof height?"
+                          placeholder={translateUi("e.g., Do you have on-site scaffolding prepared? What is the roof height?")}
                           value={questionText}
                           onChange={(e) => setQuestionText(e.target.value)}
                           className="text-xs min-h-[80px] mt-2"
@@ -459,8 +449,7 @@ export function HandymanWorkspace() {
                             onClick={() => setActiveProjectId(null)}
                             className="text-xs"
                           >
-                            Cancel
-                          </Button>
+                            <UiText source={"Cancel"} /></Button>
                           <Button
                             size="sm"
                             onClick={() => handleSendQuestion(p.id)}
@@ -468,12 +457,10 @@ export function HandymanWorkspace() {
                           >
                             {profileComplete ? (
                               <>
-                                <Send className="h-3 w-3" /> Transmit Note
-                              </>
+                                <Send className="h-3 w-3" /> <UiText source={"Transmit Note"} /></>
                             ) : (
                               <>
-                                <Lock className="h-3 w-3" /> Complete profile to send
-                              </>
+                                <Lock className="h-3 w-3" /> <UiText source={"Complete profile to send"} /></>
                             )}
                           </Button>
                         </div>
@@ -486,19 +473,16 @@ export function HandymanWorkspace() {
                     >
                       {profileComplete ? (
                         <>
-                          <Send className="h-3.5 w-3.5" /> Submit Bid
-                        </>
+                          <Send className="h-3.5 w-3.5" /> <UiText source={"Submit Bid"} /></>
                       ) : (
                         <>
-                          <Lock className="h-3.5 w-3.5" /> Submit Bid
-                        </>
+                          <Lock className="h-3.5 w-3.5" /> <UiText source={"Submit Bid"} /></>
                       )}
                     </Button>
                     {acceptedJobIds.has(p.id) ? (
                       <span className="inline-flex h-8 items-center gap-1 rounded-md bg-emerald-50 px-2.5 text-xs font-bold text-emerald-700 ring-1 ring-emerald-200">
                         <CheckCircle2 className="h-3.5 w-3.5" />
-                        Pending client confirmation
-                      </span>
+                        <UiText source={"Pending client confirmation"} /></span>
                     ) : leadGate.canUnlockLeads ? (
                       <Button
                         size="sm"
@@ -507,7 +491,7 @@ export function HandymanWorkspace() {
                         className="h-8 text-xs bg-emerald-600 text-white hover:bg-emerald-700 gap-1"
                       >
                         <Handshake className="h-3.5 w-3.5" />
-                        {acceptingJobId === p.id ? "Accepting…" : "Accept Lead"}
+                        {acceptingJobId === p.id ? translateUi("Accepting…") : translateUi("Accept Lead")}
                       </Button>
                     ) : (
                       <Button
@@ -519,8 +503,7 @@ export function HandymanWorkspace() {
                         className="h-8 text-xs bg-amber-500 text-slate-900 hover:bg-amber-400 gap-1"
                       >
                         <Lock className="h-3.5 w-3.5" />
-                        Verifizierung erforderlich
-                      </Button>
+                        <UiText source={"Verifizierung erforderlich"} /></Button>
                     )}
                   </div>
                 </div>
@@ -534,18 +517,15 @@ export function HandymanWorkspace() {
           <Card className="border-slate-200 bg-slate-900 text-white">
             <CardHeader>
               <CardTitle className="text-base text-white font-bold flex items-center gap-2">
-                <Truck className="h-4 w-4 text-orange" /> Ecosystem Procurement Shop
-              </CardTitle>
+                <Truck className="h-4 w-4 text-orange" /> <UiText source={"Ecosystem Procurement Shop"} /></CardTitle>
               <CardDescription className="text-slate-400 text-xs">
-                Instantly book site resources for active jobs.
-              </CardDescription>
+                <UiText source={"Instantly book site resources for active jobs."} /></CardDescription>
             </CardHeader>
             <CardContent className="space-y-4 text-xs">
               {/* Disposal Category */}
               <div className="space-y-2">
                 <h4 className="font-bold text-orange tracking-wider uppercase text-[10px]">
-                  Disposal Containers (Entsorgung)
-                </h4>
+                  <UiText source={"Disposal Containers (Entsorgung)"} /></h4>
                 <div className="grid grid-cols-2 gap-2">
                   <Button
                     onClick={() =>
@@ -554,8 +534,8 @@ export function HandymanWorkspace() {
                     variant="outline"
                     className="h-16 flex flex-col justify-center items-center text-slate-900 bg-white border-slate-700 hover:bg-slate-50 p-2 text-center"
                   >
-                    <span className="font-bold text-[11px]">7m³ Debris Skip</span>
-                    <span className="text-[10px] text-slate-500 mt-0.5">€450 · Fix Price</span>
+                    <span className="font-bold text-[11px]"><UiText source={"7m³ Debris Skip"} /></span>
+                    <span className="text-[10px] text-slate-500 mt-0.5"><UiText source={"€450 · Fix Price"} /></span>
                   </Button>
                   <Button
                     onClick={() =>
@@ -564,8 +544,8 @@ export function HandymanWorkspace() {
                     variant="outline"
                     className="h-16 flex flex-col justify-center items-center text-slate-900 bg-white border-slate-700 hover:bg-slate-50 p-2 text-center"
                   >
-                    <span className="font-bold text-[11px]">10m³ Bauschutt</span>
-                    <span className="text-[10px] text-slate-500 mt-0.5">€620 · Fix Price</span>
+                    <span className="font-bold text-[11px]"><UiText source={"10m³ Bauschutt"} /></span>
+                    <span className="text-[10px] text-slate-500 mt-0.5"><UiText source={"€620 · Fix Price"} /></span>
                   </Button>
                 </div>
               </div>
@@ -573,8 +553,7 @@ export function HandymanWorkspace() {
               {/* Machinery Rentals */}
               <div className="space-y-2 pt-2">
                 <h4 className="font-bold text-orange tracking-wider uppercase text-[10px]">
-                  Heavy Machinery & Logistics
-                </h4>
+                  <UiText source={"Heavy Machinery & Logistics"} /></h4>
                 <div className="grid grid-cols-2 gap-2">
                   <Button
                     onClick={() =>
@@ -583,8 +562,8 @@ export function HandymanWorkspace() {
                     variant="outline"
                     className="h-16 flex flex-col justify-center items-center text-slate-900 bg-white border-slate-700 hover:bg-slate-50 p-2 text-center"
                   >
-                    <span className="font-bold text-[11px]">Mini Excavator</span>
-                    <span className="text-[10px] text-slate-500 mt-0.5">€180 / Day rental</span>
+                    <span className="font-bold text-[11px]"><UiText source={"Mini Excavator"} /></span>
+                    <span className="text-[10px] text-slate-500 mt-0.5"><UiText source={"€180 / Day rental"} /></span>
                   </Button>
                   <Button
                     onClick={() =>
@@ -593,8 +572,8 @@ export function HandymanWorkspace() {
                     variant="outline"
                     className="h-16 flex flex-col justify-center items-center text-slate-900 bg-white border-slate-700 hover:bg-slate-50 p-2 text-center"
                   >
-                    <span className="font-bold text-[11px]">6m Scaffolding</span>
-                    <span className="text-[10px] text-slate-500 mt-0.5">€95 / Day rental</span>
+                    <span className="font-bold text-[11px]"><UiText source={"6m Scaffolding"} /></span>
+                    <span className="text-[10px] text-slate-500 mt-0.5"><UiText source={"€95 / Day rental"} /></span>
                   </Button>
                 </div>
               </div>
@@ -608,17 +587,14 @@ export function HandymanWorkspace() {
         <DialogContent className="sm:max-w-[520px]">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <ShieldCheck className="h-5 w-5 text-orange" /> Verify your business to send quotes
-            </DialogTitle>
+              <ShieldCheck className="h-5 w-5 text-orange" /> <UiText source={"Verify your business to send quotes"} /></DialogTitle>
             <DialogDescription className="text-xs">
-              Browsing is open to everyone. To send quick quotes or submit bids, homeowners require
-              a verified trade license and active liability insurance.
-            </DialogDescription>
+              <UiText source={"Browsing is open to everyone. To send quick quotes or submit bids, homeowners require a verified trade license and active liability insurance."} /></DialogDescription>
           </DialogHeader>
 
           <div className="space-y-1 mt-2">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-medium">Profile completion</span>
+              <span className="font-medium"><UiText source={"Profile completion"} /></span>
               <span className="text-slate-500">{completion.percent}%</span>
             </div>
             <Progress value={completion.percent} className="h-2 bg-slate-200" />
@@ -636,15 +612,15 @@ export function HandymanWorkspace() {
 
           <div className="grid gap-3 sm:grid-cols-2 mt-3">
             <CredentialUpload
-              label="Trade license"
-              hint="Handwerkskammer / Gewerbeschein (PDF or image)"
+              label={translateUi("Trade license")}
+              hint={translateUi("Handwerkskammer / Gewerbeschein (PDF or image)")}
               doc={profile?.licenseDoc}
               busy={uploadingKind === "license"}
               onPick={() => licenseInputRef.current?.click()}
             />
             <CredentialUpload
-              label="Liability insurance"
-              hint="Active Betriebshaftpflicht certificate"
+              label={translateUi("Liability insurance")}
+              hint={translateUi("Active Betriebshaftpflicht certificate")}
               doc={profile?.insuranceDoc}
               busy={uploadingKind === "insurance"}
               onPick={() => insuranceInputRef.current?.click()}
@@ -674,8 +650,7 @@ export function HandymanWorkspace() {
 
           {!profile && (
             <p className="rounded-md border border-dashed border-orange/40 bg-orange/5 p-2 text-[11px] text-orange-700">
-              Finish onboarding first so credentials attach to your tradesperson profile.
-            </p>
+              <UiText source={"Finish onboarding first so credentials attach to your tradesperson profile."} /></p>
           )}
 
           <div className="flex justify-end gap-2 mt-2">
@@ -685,8 +660,7 @@ export function HandymanWorkspace() {
               className="text-xs"
               onClick={() => setGateOpen(false)}
             >
-              Close
-            </Button>
+              <UiText source={"Close"} /></Button>
             {profileComplete && pendingAction && (
               <Button
                 size="sm"
@@ -698,8 +672,7 @@ export function HandymanWorkspace() {
                   if (action.kind === "bid") handleSubmitBid(action.projectId);
                 }}
               >
-                Continue submission
-              </Button>
+                <UiText source={"Continue submission"} /></Button>
             )}
           </div>
         </DialogContent>
@@ -721,6 +694,7 @@ function CredentialUpload({
   busy: boolean;
   onPick: () => void;
 }) {
+  useUiLanguage();
   const uploaded = Boolean(doc);
   return (
     <button
@@ -744,11 +718,10 @@ function CredentialUpload({
       <p className="mt-1 text-[10px] text-slate-500">{hint}</p>
       {uploaded && doc ? (
         <p className="mt-2 truncate text-[10px] text-emerald-700">
-          {doc.name} · {(doc.size / 1024).toFixed(0)} KB
-        </p>
+          {doc.name} · {(doc.size / 1024).toFixed(0)} <UiText source={"KB"} /></p>
       ) : (
         <p className="mt-2 text-[10px] text-orange font-medium">
-          {busy ? "Uploading…" : "Click to upload"}
+          {busy ? translateUi("Uploading…") : translateUi("Click to upload")}
         </p>
       )}
     </button>

@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * IdentityStep — Step 1 of the Handyman onboarding wizard.
  * Collects first name, last name and company name with automatic lookup.
@@ -48,13 +49,14 @@ export function IdentityStep({
   setBusinessName,
   onSelectCompany,
 }: Props) {
+  useUiLanguage();
   return (
     <section id="identity" className={CARD_CLS}>
-      <h2 className={HEADER_CLS}>Identity</h2>
+      <h2 className={HEADER_CLS}><UiText source={"Identity"} /></h2>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <Label htmlFor="firstName" className="text-white">
-            First name <span className="text-orange">*</span>
+            <UiText source={"First name"} /><span className="text-orange">*</span>
           </Label>
           <Input
             id="firstName"
@@ -77,7 +79,7 @@ export function IdentityStep({
         </div>
         <div>
           <Label htmlFor="lastName" className="text-white">
-            Last name <span className="text-orange">*</span>
+            <UiText source={"Last name"} /><span className="text-orange">*</span>
           </Label>
           <Input
             id="lastName"
@@ -101,8 +103,7 @@ export function IdentityStep({
       </div>
       <div>
         <Label htmlFor="businessName" className="text-white">
-          Business / company name
-        </Label>
+          <UiText source={"Business / company name"} /></Label>
         <CompanyAutocomplete
           id="businessName"
           value={businessName}
@@ -110,29 +111,27 @@ export function IdentityStep({
             setBusinessName(val);
           }}
           onSelectCompany={onSelectCompany}
-          placeholder="e.g. Müller Bau GmbH"
+          placeholder={translateUi("e.g. Müller Bau GmbH")}
         />
         {selectedCompany ? (
           <p className="mt-1.5 flex items-center gap-1.5 text-xs text-emerald-400">
             <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-            <span>Address details auto-filled for Step 3 (Service area)</span>
+            <span><UiText source={"Address details auto-filled for Step 3 (Service area)"} /></span>
           </p>
         ) : (
           <p className="mt-1.5 text-[11px] text-white/40">
-            Start typing to search registered businesses or type a custom company name.
-          </p>
+            <UiText source={"Start typing to search registered businesses or type a custom company name."} /></p>
         )}
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <Label htmlFor="vatId" className="text-white">
-            VAT ID (USt-IdNr, optional)
-          </Label>
+            <UiText source={"VAT ID (USt-IdNr, optional)"} /></Label>
           <Input
             id="vatId"
             name="vatId"
             maxLength={20}
-            placeholder="DE123456789"
+            placeholder={translateUi("DE123456789")}
             value={vatId}
             onChange={(e) => setVatId(e.target.value)}
             className="intake-input mt-2"
@@ -140,13 +139,12 @@ export function IdentityStep({
         </div>
         <div>
           <Label htmlFor="registerNumber" className="text-white">
-            Commercial register no. (optional)
-          </Label>
+            <UiText source={"Commercial register no. (optional)"} /></Label>
           <Input
             id="registerNumber"
             name="registerNumber"
             maxLength={80}
-            placeholder="HRB 12345, Amtsgericht Mannheim"
+            placeholder={translateUi("HRB 12345, Amtsgericht Mannheim")}
             value={registerNumber}
             onChange={(e) => setRegisterNumber(e.target.value)}
             className="intake-input mt-2"
@@ -154,8 +152,7 @@ export function IdentityStep({
         </div>
       </div>
       <p className="text-[11px] text-white/40">
-        Used automatically on your profile imprint and your invoices. You can change it later.
-      </p>
+        <UiText source={"Used automatically on your profile imprint and your invoices. You can change it later."} /></p>
     </section>
   );
 }

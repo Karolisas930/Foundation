@@ -1,3 +1,4 @@
+import { translateUi } from "@/i18n/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import { TopBar } from "@/components/shared/TopBar";
 import { BottomBar } from "@/components/shared/BottomBar";
@@ -6,7 +7,7 @@ import { DailyLog } from "@/features/contractor/team/components/DailyLog";
 export const Route = createFileRoute("/_dashboard/contractor/daily-log")({
   head: () => ({
     meta: [
-      { title: "Daily Log — HANDWERK" },
+      { title: translateUi("Daily Log — HANDWERK") },
       { property: "og:title", content: "Daily Log — HANDWERK" },
       { property: "og:description", content: "Working hours and private staff receipts with offline syncing for your HANDWERK crew." },
       { property: "og:type", content: "website" },

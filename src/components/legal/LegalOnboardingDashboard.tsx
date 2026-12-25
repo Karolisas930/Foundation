@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * LegalOnboardingDashboard — local Phase 10 upload/verification screen
  * shown whenever the user's legal gate status is not
@@ -17,33 +18,34 @@ const STATUS_META: Record<
   { label: string; tone: "default" | "secondary" | "destructive"; icon: typeof Clock }
 > = {
   [UserOnboardingVerificationStatus.PENDING_DOCUMENTATION]: {
-    label: "Documents required",
+    get label() { return translateUi("Documents required"); },
     tone: "secondary",
     icon: FileText,
   },
   [UserOnboardingVerificationStatus.UNDER_REVIEW]: {
-    label: "Under review",
+    get label() { return translateUi("Under review"); },
     tone: "default",
     icon: Clock,
   },
   [UserOnboardingVerificationStatus.APPROVED_REAL_DB_RECORD]: {
-    label: "Approved",
+    get label() { return translateUi("Approved"); },
     tone: "default",
     icon: ShieldCheck,
   },
   [UserOnboardingVerificationStatus.REJECTED]: {
-    label: "Rejected",
+    get label() { return translateUi("Rejected"); },
     tone: "destructive",
     icon: XCircle,
   },
   [UserOnboardingVerificationStatus.EXPIRED]: {
-    label: "Expired",
+    get label() { return translateUi("Expired"); },
     tone: "destructive",
     icon: AlertTriangle,
   },
 };
 
 export function LegalOnboardingDashboard() {
+  useUiLanguage();
   const { status, setStatus, approve } = useLegalGate();
   const [fileName, setFileName] = useState<string | null>(null);
   const meta = STATUS_META[status];
@@ -54,10 +56,9 @@ export function LegalOnboardingDashboard() {
       <div className="mx-auto max-w-2xl">
         <div className="mb-6 flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Verify your account</h1>
+            <h1 className="text-2xl font-semibold tracking-tight"><UiText source={"Verify your account"} /></h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Complete legal registration to unlock the full workspace.
-            </p>
+              <UiText source={"Complete legal registration to unlock the full workspace."} /></p>
           </div>
           <Badge variant={meta.tone} className="gap-1">
             <Icon className="h-3.5 w-3.5" />
@@ -69,8 +70,7 @@ export function LegalOnboardingDashboard() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <UploadCloud className="h-4 w-4" />
-              Upload registration documents
-            </CardTitle>
+              <UiText source={"Upload registration documents"} /></CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <label
@@ -82,8 +82,7 @@ export function LegalOnboardingDashboard() {
                 {fileName ?? "Drop a PDF or image, or click to browse"}
               </span>
               <span className="mt-1 text-xs text-muted-foreground">
-                Business licence, ID, or trade certificate
-              </span>
+                <UiText source={"Business licence, ID, or trade certificate"} /></span>
               <input
                 id="legal-gate-upload"
                 type="file"
@@ -102,27 +101,22 @@ export function LegalOnboardingDashboard() {
             <div className="flex flex-wrap gap-2">
               <Button onClick={approve} className="gap-2">
                 <ShieldCheck className="h-4 w-4" />
-                Mark as approved (dev)
-              </Button>
+                <UiText source={"Mark as approved (dev)"} /></Button>
               <Button
                 variant="outline"
                 onClick={() => setStatus(UserOnboardingVerificationStatus.UNDER_REVIEW)}
               >
-                Simulate under review
-              </Button>
+                <UiText source={"Simulate under review"} /></Button>
               <Button
                 variant="ghost"
                 onClick={() => setStatus(UserOnboardingVerificationStatus.PENDING_DOCUMENTATION)}
               >
-                Reset
-              </Button>
+                <UiText source={"Reset"} /></Button>
             </div>
 
             <p className="text-xs text-muted-foreground">
-              Local mock — no data leaves your browser. Status persists in
-              <code className="mx-1 rounded bg-muted px-1 py-0.5 text-[10px]">localStorage</code>
-              until the real <code>verifications</code> table is wired up.
-            </p>
+              <UiText source={"Local mock — no data leaves your browser. Status persists in"} /><code className="mx-1 rounded bg-muted px-1 py-0.5 text-[10px]"><UiText source={"localStorage"} /></code>
+              <UiText source={"until the real"} /><code><UiText source={"verifications"} /></code> <UiText source={"table is wired up."} /></p>
           </CardContent>
         </Card>
       </div>

@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * QuotesPage — list + create/edit tradespeople quotes.
  *
@@ -31,6 +32,7 @@ import { QuoteEditorSheet } from "./quotes-page/QuoteEditorSheet";
 export const QUOTES_QUERY_KEY = ["my-bids"] as const;
 
 export function QuotesPage() {
+  useUiLanguage();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const fetchBids = useServerFn(listMyBids);
@@ -102,29 +104,25 @@ export function QuotesPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-orange-glow">
-            Sales pipeline
-          </p>
+            <UiText source={"Sales pipeline"} /></p>
           <h1 className="mt-1 flex items-center gap-2 font-display text-2xl font-extrabold text-white sm:text-3xl">
             <FileText className="h-6 w-6 text-orange-glow" aria-hidden />
-            Quotes
-          </h1>
+            <UiText source={"Quotes"} /></h1>
           <p className="mt-1 text-sm text-slate-300">
-            Every quote is a bid on a project — send it and the homeowner sees it right away.
-          </p>
+            <UiText source={"Every quote is a bid on a project — send it and the homeowner sees it right away."} /></p>
         </div>
         <Button
           onClick={() => setCreating(true)}
           className="bg-gradient-to-b from-orange-500 to-orange-600 text-white shadow hover:from-orange-500 hover:to-orange-700"
         >
-          <Plus className="mr-1.5 h-4 w-4" /> New Quote
-        </Button>
+          <Plus className="mr-1.5 h-4 w-4" /> <UiText source={"New Quote"} /></Button>
       </div>
 
       <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <StatCard label="Total" value={counts.all} />
-        <StatCard label="Sent" value={counts.sent} tone="sky" />
-        <StatCard label="Accepted" value={counts.accepted} tone="emerald" />
-        <StatCard label="Outstanding" value={eur(totals.outstanding)} tone="orange" />
+        <StatCard label={translateUi("Total")} value={counts.all} />
+        <StatCard label={translateUi("Sent")} value={counts.sent} tone="sky" />
+        <StatCard label={translateUi("Accepted")} value={counts.accepted} tone="emerald" />
+        <StatCard label={translateUi("Outstanding")} value={eur(totals.outstanding)} tone="orange" />
       </div>
 
       <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -136,7 +134,7 @@ export function QuotesPage() {
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search by client, title, or #"
+            placeholder={translateUi("Search by client, title, or #")}
             className="border-white/10 bg-white/5 pl-9 text-slate-100 placeholder:text-slate-400"
           />
         </div>
@@ -153,7 +151,7 @@ export function QuotesPage() {
                     : "border-white/10 bg-white/5 text-slate-200 hover:bg-white/10"
                 }`}
               >
-                {k === "all" ? "All" : STATUS_META[k].label}
+                {k === "all" ? translateUi("All") : STATUS_META[k].label}
                 <span className="ml-1.5 rounded-full bg-white/10 px-1.5 py-0.5 text-[10px] text-slate-100">
                   {counts[k]}
                 </span>
@@ -175,11 +173,10 @@ export function QuotesPage() {
           </ul>
         ) : bidsQuery.isError ? (
           <div className="rounded-2xl border border-rose-400/30 bg-rose-500/10 px-4 py-6 text-center text-sm text-rose-100">
-            Could not load your quotes: {(bidsQuery.error as Error).message}
+            <UiText source={"Could not load your quotes:"} />{(bidsQuery.error as Error).message}
             <div className="mt-3">
               <Button size="sm" variant="secondary" onClick={() => void bidsQuery.refetch()}>
-                Try again
-              </Button>
+                <UiText source={"Try again"} /></Button>
             </div>
           </div>
         ) : filtered.length === 0 ? (

@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * Downloads & Reports page.
  *
@@ -84,6 +85,7 @@ function centsToEuro(v: number | string | null | undefined): string {
 type Kind = "invoices-pdf" | "invoices-csv" | "receipts" | "hours" | "trips" | "gdpr";
 
 export function DownloadsReportsPage() {
+  useUiLanguage();
   const { user, isLoading: authLoading } = useAuth();
   const userId = user?.id ?? null;
 
@@ -421,10 +423,9 @@ export function DownloadsReportsPage() {
     return (
       <PageShell>
         <div className="mx-auto max-w-lg px-4 py-16 text-center text-slate-300">
-          <h2 className="text-xl font-semibold text-white">Sign in to open Downloads & Reports</h2>
+          <h2 className="text-xl font-semibold text-white"><UiText source={"Sign in to open Downloads & Reports"} /></h2>
           <p className="mt-2 text-sm">
-            Your invoices, receipts and staff data are private to your account.
-          </p>
+            <UiText source={"Your invoices, receipts and staff data are private to your account."} /></p>
         </div>
       </PageShell>
     );
@@ -448,51 +449,51 @@ export function DownloadsReportsPage() {
     {
       kind: "invoices-pdf",
       icon: FileText,
-      title: "All Invoices — PDF",
+      title: translateUi("All Invoices — PDF"),
       desc: "Printable summary of every invoice in the selected range, with net / VAT / gross totals.",
       action: exportInvoicesPdf,
-      label: "Download PDF",
+      label: translateUi("Download PDF"),
     },
     {
       kind: "invoices-csv",
       icon: FileText,
-      title: "All Invoices — CSV (DATEV)",
+      title: translateUi("All Invoices — CSV (DATEV)"),
       desc: "Spreadsheet-ready export for your accountant or DATEV.",
       action: exportInvoicesCsv,
-      label: "Download CSV",
+      label: translateUi("Download CSV"),
       premium: true,
     },
     {
       kind: "receipts",
       icon: Receipt,
-      title: "All Receipts",
+      title: translateUi("All Receipts"),
       desc: "Every scanned or manually captured receipt, with vendor, category and amount.",
       action: exportReceipts,
-      label: "Download CSV",
+      label: translateUi("Download CSV"),
     },
     {
       kind: "hours",
       icon: Users,
-      title: "Staff Hours Summary",
+      title: translateUi("Staff Hours Summary"),
       desc: "Per-worker totals plus a full breakdown of every logged shift.",
       action: exportStaffHours,
-      label: "Download CSV",
+      label: translateUi("Download CSV"),
     },
     {
       kind: "trips",
       icon: RouteIcon,
-      title: "Km / Trip Logs",
+      title: translateUi("Km / Trip Logs"),
       desc: "Kilometer tracker entries with total mileage for the range.",
       action: exportTrips,
-      label: "Download CSV",
+      label: translateUi("Download CSV"),
     },
     {
       kind: "gdpr",
       icon: ShieldCheck,
-      title: "Full Data Export (GDPR)",
+      title: translateUi("Full Data Export (GDPR)"),
       desc: "'What data do you hold about me?' — a single JSON with account, profile, settings, invoices, receipts, trips and hours.",
       action: exportGdpr,
-      label: "Download JSON",
+      label: translateUi("Download JSON"),
     },
   ];
 
@@ -504,24 +505,22 @@ export function DownloadsReportsPage() {
             <Download className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-white">Downloads & Reports</h1>
+            <h1 className="text-2xl font-bold text-white"><UiText source={"Downloads & Reports"} /></h1>
             <p className="text-xs text-slate-400">
-              Export your invoices, receipts, staff hours, trips and a full GDPR data package.
-            </p>
+              <UiText source={"Export your invoices, receipts, staff hours, trips and a full GDPR data package."} /></p>
           </div>
         </header>
 
         {/* Date range filter */}
         <section className="rounded-2xl border border-white/10 bg-navy-deep/60 p-5">
           <div className="mb-4">
-            <h2 className="text-sm font-semibold text-white">Date range</h2>
-            <p className="text-xs text-slate-400">Applied to every download below.</p>
+            <h2 className="text-sm font-semibold text-white"><UiText source={"Date range"} /></h2>
+            <p className="text-xs text-slate-400"><UiText source={"Applied to every download below."} /></p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <Label htmlFor="from" className="text-xs text-slate-300">
-                From
-              </Label>
+                <UiText source={"From"} /></Label>
               <Input
                 id="from"
                 type="date"
@@ -532,8 +531,7 @@ export function DownloadsReportsPage() {
             </div>
             <div>
               <Label htmlFor="to" className="text-xs text-slate-300">
-                To
-              </Label>
+                <UiText source={"To"} /></Label>
               <Input
                 id="to"
                 type="date"
@@ -564,8 +562,7 @@ export function DownloadsReportsPage() {
                     <h3 className="text-sm font-semibold text-white">{c.title}</h3>
                     {locked && (
                       <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-orange/15 px-2 py-0.5 text-[10px] font-semibold text-orange">
-                        <Lock className="h-3 w-3" /> Premium
-                      </span>
+                        <Lock className="h-3 w-3" /> <UiText source={"Premium"} /></span>
                     )}
                   </div>
                   <p className="text-xs leading-relaxed text-slate-400">{c.desc}</p>
@@ -584,7 +581,7 @@ export function DownloadsReportsPage() {
                     ) : (
                       <Download className="h-4 w-4" />
                     )}
-                    {locked ? "Upgrade to unlock" : isBusy ? "Preparing…" : c.label}
+                    {locked ? translateUi("Upgrade to unlock") : isBusy ? "Preparing…" : c.label}
                   </Button>
                 </div>
               </div>
@@ -593,9 +590,7 @@ export function DownloadsReportsPage() {
         </section>
 
         <p className="text-center text-[11px] text-slate-500">
-          All exports are generated in your browser and never leave your device except when you save
-          them.
-        </p>
+          <UiText source={"All exports are generated in your browser and never leave your device except when you save them."} /></p>
       </div>
     </PageShell>
   );

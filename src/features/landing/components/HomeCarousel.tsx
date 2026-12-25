@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import {
@@ -30,11 +31,11 @@ export const PARTNERS = [
 ];
 
 export function PartnerStrip() {
+  useUiLanguage();
   return (
     <div className="overflow-hidden marquee-mask">
       <div className="text-center text-xs uppercase tracking-[0.3em] text-muted-foreground">
-        Active Recruitment Regions
-      </div>
+        <UiText source={"Active Recruitment Regions"} /></div>
       <div className="mt-4 flex marquee-track gap-12 whitespace-nowrap">
         {[...PARTNERS, ...PARTNERS].map((p, i) => (
           <span
@@ -50,16 +51,15 @@ export function PartnerStrip() {
 }
 
 function JobsSlide({ liveJobs }: { liveJobs: LandingJob[] }) {
+  useUiLanguage();
   return (
     <div className="flex h-full min-w-0 flex-col">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="inline-flex items-center gap-2 rounded-full chip-glow px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-orange-glow">
-            <Radio className="size-3.5" /> Live now
-          </div>
+            <Radio className="size-3.5" /> <UiText source={"Live now"} /></div>
           <h2 className="mt-3 font-display text-2xl font-extrabold leading-tight tracking-tight text-foreground sm:text-3xl">
-            Live BW job feed
-          </h2>
+            <UiText source={"Live BW job feed"} /></h2>
         </div>
         <span className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-orange/40 bg-orange/10 px-2.5 py-0.5 text-[11px] font-semibold text-orange-glow">
           <span className="live-dot" /> {liveJobs.length}
@@ -91,14 +91,13 @@ function JobsSlide({ liveJobs }: { liveJobs: LandingJob[] }) {
             </div>
             <div className="mt-1 font-mono text-[11px] font-semibold text-orange-glow">
               € {p.budget.toLocaleString("de-DE")}{" "}
-              <span className="text-muted-foreground">budget</span>
+              <span className="text-muted-foreground"><UiText source={"budget"} /></span>
             </div>
           </li>
         ))}
         {liveJobs.length === 0 && (
           <li className="rounded-xl border border-dashed border-border bg-card/90 p-6 text-center text-xs text-muted-foreground">
-            No live jobs yet — be the first to post.
-          </li>
+            <UiText source={"No live jobs yet — be the first to post."} /></li>
         )}
       </ul>
     </div>
@@ -106,21 +105,19 @@ function JobsSlide({ liveJobs }: { liveJobs: LandingJob[] }) {
 }
 
 function TradesSlide({ pros }: { pros: LandingPro[] }) {
+  useUiLanguage();
   return (
     <div className="flex h-full min-w-0 flex-col">
       <div>
         <div className="inline-flex items-center gap-2 rounded-full chip-glow px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-orange-glow">
-          <Sparkles className="size-3.5" /> Featured trades
-        </div>
+          <Sparkles className="size-3.5" /> <UiText source={"Featured trades"} /></div>
         <h2 className="mt-3 font-display text-2xl font-extrabold leading-tight tracking-tight text-foreground sm:text-3xl">
-          Master-Badge pros, ready to quote
-        </h2>
+          <UiText source={"Master-Badge pros, ready to quote"} /></h2>
       </div>
       <div className="mt-5 grid flex-1 grid-cols-1 gap-3 overflow-y-auto pr-1 sm:grid-cols-2">
         {pros.length === 0 && (
           <div className="col-span-full rounded-xl border border-dashed border-border bg-card/90 p-6 text-center text-xs text-muted-foreground">
-            No verified pros listed yet — tradespeople, register to be featured here.
-          </div>
+            <UiText source={"No verified pros listed yet — tradespeople, register to be featured here."} /></div>
         )}
         {pros.map((t) => (
           <Link
@@ -156,12 +153,13 @@ function TradesSlide({ pros }: { pros: LandingPro[] }) {
 }
 
 export function HomeCarousel({ liveJobs, pros, cityFilter, onCityChange }: Props) {
+  useUiLanguage();
   const trackRef = useRef<HTMLDivElement | null>(null);
   const [index, setIndex] = useState(0);
 
   const slides: { label: string; node: ReactNode }[] = [
-    { label: "Live BW job feed", node: <JobsSlide liveJobs={liveJobs} /> },
-    { label: "Master-Badge pros, ready to quote", node: <TradesSlide pros={pros} /> },
+    { label: translateUi("Live BW job feed"), node: <JobsSlide liveJobs={liveJobs} /> },
+    { label: translateUi("Master-Badge pros, ready to quote"), node: <TradesSlide pros={pros} /> },
   ];
 
   // Suppress unused warnings (city filter reserved for future in-slide control)
@@ -222,7 +220,7 @@ export function HomeCarousel({ liveJobs, pros, cityFilter, onCityChange }: Props
         type="button"
         onClick={() => scrollTo(index - 1)}
         disabled={index === 0}
-        aria-label="Previous"
+        aria-label={translateUi("Previous")}
         className="absolute -left-4 top-1/2 hidden -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/90 p-2.5 text-foreground/80 backdrop-blur transition hover:border-orange hover:text-orange-glow disabled:opacity-30 md:inline-flex"
       >
         <ChevronLeft className="h-5 w-5" />
@@ -231,7 +229,7 @@ export function HomeCarousel({ liveJobs, pros, cityFilter, onCityChange }: Props
         type="button"
         onClick={() => scrollTo(index + 1)}
         disabled={index === slides.length - 1}
-        aria-label="Next"
+        aria-label={translateUi("Next")}
         className="absolute -right-4 top-1/2 hidden -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/90 p-2.5 text-foreground/80 backdrop-blur transition hover:border-orange hover:text-orange-glow disabled:opacity-30 md:inline-flex"
       >
         <ChevronRight className="h-5 w-5" />

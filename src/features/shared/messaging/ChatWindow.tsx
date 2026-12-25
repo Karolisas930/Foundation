@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -56,6 +57,7 @@ function fmtTime(iso: string) {
 }
 
 export function ChatWindow({ peer, onClose }: { peer: ChatPeer; onClose: () => void }) {
+  useUiLanguage();
   const qc = useQueryClient();
   const getThread = useServerFn(getClientThread);
   const sendMsg = useServerFn(sendClientMessage);
@@ -175,7 +177,7 @@ export function ChatWindow({ peer, onClose }: { peer: ChatPeer; onClose: () => v
 
   const shareLocation = () => {
     if (!navigator.geolocation) {
-      pushLocal({ kind: "location", label: "Ludwigsburg, DE" });
+      pushLocal({ kind: "location", label: translateUi("Ludwigsburg, DE") });
       return;
     }
     navigator.geolocation.getCurrentPosition(
@@ -184,7 +186,7 @@ export function ChatWindow({ peer, onClose }: { peer: ChatPeer; onClose: () => v
           kind: "location",
           label: `📍 ${pos.coords.latitude.toFixed(3)}, ${pos.coords.longitude.toFixed(3)}`,
         }),
-      () => pushLocal({ kind: "location", label: "📍 Standort geteilt" }),
+      () => pushLocal({ kind: "location", label: translateUi("📍 Standort geteilt") }),
       { timeout: 4000 },
     );
   };
@@ -196,7 +198,7 @@ export function ChatWindow({ peer, onClose }: { peer: ChatPeer; onClose: () => v
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close chat"
+          aria-label={translateUi("Close chat")}
           className="-ml-1 rounded-full p-2 text-slate-200 hover:bg-white/10 active:scale-95"
         >
           <X className="h-5 w-5" />
@@ -217,14 +219,13 @@ export function ChatWindow({ peer, onClose }: { peer: ChatPeer; onClose: () => v
             {peer.online ? (
               <>
                 <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-emerald-400 align-middle" />{" "}
-                Online now
-              </>
+                <UiText source={"Online now"} /></>
             ) : (
               (peer.subtitle ?? "Tap for info")
             )}
           </p>
         </div>
-        <button className="rounded-full p-2 text-slate-300 hover:bg-white/5" aria-label="More">
+        <button className="rounded-full p-2 text-slate-300 hover:bg-white/5" aria-label={translateUi("More")}>
           <MoreVertical className="h-5 w-5" />
         </button>
       </header>
@@ -282,18 +283,17 @@ export function ChatWindow({ peer, onClose }: { peer: ChatPeer; onClose: () => v
         {recording ? (
           <div className="flex items-center gap-3 rounded-2xl bg-red-500/10 px-4 py-3 ring-1 ring-red-500/40">
             <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-red-500" />
-            <span className="flex-1 text-sm font-medium text-red-200">Recording voice note…</span>
+            <span className="flex-1 text-sm font-medium text-red-200"><UiText source={"Recording voice note…"} /></span>
             <button
               onClick={toggleVoice}
               className="flex items-center gap-1.5 rounded-full bg-red-500 px-3 py-1.5 text-xs font-bold text-white"
             >
-              <Square className="h-3 w-3 fill-white" /> Stop &amp; send
-            </button>
+              <Square className="h-3 w-3 fill-white" /> <UiText source={"Stop &amp; send"} /></button>
           </div>
         ) : (
           <div className="flex items-end gap-1.5">
             <div className="flex flex-1 items-end gap-1 rounded-3xl bg-slate-800/80 px-2 py-1.5 ring-1 ring-white/5 focus-within:ring-orange-glow/50">
-              <ComposerBtn label="Emoji" onClick={() => setShowEmoji((s) => !s)}>
+              <ComposerBtn label={translateUi("Emoji")} onClick={() => setShowEmoji((s) => !s)}>
                 <Smile className="h-5 w-5" />
               </ComposerBtn>
               <textarea
@@ -308,16 +308,16 @@ export function ChatWindow({ peer, onClose }: { peer: ChatPeer; onClose: () => v
                   }
                 }}
                 rows={1}
-                placeholder="Nachricht schreiben…"
+                placeholder={translateUi("Nachricht schreiben…")}
                 className="max-h-32 min-h-[24px] flex-1 resize-none bg-transparent py-1.5 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none"
               />
-              <ComposerBtn label="Send image" onClick={() => imgRef.current?.click()}>
+              <ComposerBtn label={translateUi("Send image")} onClick={() => imgRef.current?.click()}>
                 <ImageIcon className="h-5 w-5" />
               </ComposerBtn>
-              <ComposerBtn label="Attach file" onClick={() => fileRef.current?.click()}>
+              <ComposerBtn label={translateUi("Attach file")} onClick={() => fileRef.current?.click()}>
                 <Paperclip className="h-5 w-5" />
               </ComposerBtn>
-              <ComposerBtn label="Share location" onClick={shareLocation}>
+              <ComposerBtn label={translateUi("Share location")} onClick={shareLocation}>
                 <MapPin className="h-5 w-5" />
               </ComposerBtn>
             </div>
@@ -325,7 +325,7 @@ export function ChatWindow({ peer, onClose }: { peer: ChatPeer; onClose: () => v
             {draft.trim() ? (
               <button
                 onClick={sendText}
-                aria-label="Send"
+                aria-label={translateUi("Send")}
                 className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-orange-glow to-orange-500 text-white shadow-[0_8px_24px_-8px_rgba(255,140,40,0.7)] active:scale-95"
               >
                 <Send className="h-4 w-4" />
@@ -333,7 +333,7 @@ export function ChatWindow({ peer, onClose }: { peer: ChatPeer; onClose: () => v
             ) : (
               <button
                 onClick={toggleVoice}
-                aria-label="Record voice"
+                aria-label={translateUi("Record voice")}
                 className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-orange-glow to-orange-500 text-white shadow-[0_8px_24px_-8px_rgba(255,140,40,0.7)] active:scale-95"
               >
                 <Mic className="h-5 w-5" />
@@ -397,6 +397,7 @@ function ComposerBtn({
 }
 
 function MessageBubble({ m }: { m: Msg }) {
+  useUiLanguage();
   const align = m.mine ? "justify-end" : "justify-start";
   const bubble = m.mine
     ? "bg-gradient-to-br from-orange-glow to-orange-500 text-white rounded-br-md"
@@ -406,7 +407,7 @@ function MessageBubble({ m }: { m: Msg }) {
       <div className={cn("max-w-[78%] rounded-2xl px-3 py-2 shadow-sm", bubble)}>
         {m.kind === "text" && <p className="whitespace-pre-wrap break-words text-sm">{m.body}</p>}
         {m.kind === "image" && (
-          <img src={m.url} alt="attachment" className="max-h-64 rounded-lg object-cover" />
+          <img src={m.url} alt={translateUi("attachment")} className="max-h-64 rounded-lg object-cover" />
         )}
         {m.kind === "file" && (
           <div className="flex items-center gap-2 py-1">

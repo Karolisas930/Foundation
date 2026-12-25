@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
@@ -6,13 +7,14 @@ import { Button } from "@/components/ui/button";
 import { resetTestData, seedTestData } from "@/lib/dev-seeder.functions";
 
 export const Route = createFileRoute("/_dashboard/dev")({
-  head: () => ({ meta: [{ title: "Dev Tools — HANDWERK" }] }),
+  head: () => ({ meta: [{ title: translateUi("Dev Tools — HANDWERK") }] }),
   component: DevPage,
 });
 
 type SeedResult = Awaited<ReturnType<typeof seedTestData>>;
 
 function DevPage() {
+  useUiLanguage();
   const reset = useServerFn(resetTestData);
   const seed = useServerFn(seedTestData);
   const [busy, setBusy] = useState(false);
@@ -55,25 +57,21 @@ function DevPage() {
   return (
     <div className="min-h-screen bg-[#0f172a] text-slate-50">
       <div className="mx-auto max-w-2xl px-5 py-10">
-        <h1 className="text-2xl font-semibold">Developer tools</h1>
+        <h1 className="text-2xl font-semibold"><UiText source={"Developer tools"} /></h1>
         <p className="mt-2 text-sm text-slate-300">
-          Seed and reset the end-to-end test dataset (users → services → jobs → match → booking →
-          messages → 5-star review). Only admins can use this.
-        </p>
+          <UiText source={"Seed and reset the end-to-end test dataset (users → services → jobs → match → booking → messages → 5-star review). Only admins can use this."} /></p>
 
         <div className="mt-6 rounded-2xl border border-slate-700/60 bg-slate-900/60 p-5">
-          <h2 className="text-lg font-medium">Clean test data</h2>
+          <h2 className="text-lg font-medium"><UiText source={"Clean test data"} /></h2>
           <p className="mt-1 text-sm text-slate-400">
-            Wipes any existing <code className="text-xs">@handwerk-test.local</code> users and their
-            related rows, then re-runs the full seed workflow.
-          </p>
+            <UiText source={"Wipes any existing"} /><code className="text-xs">@handwerk-test.local</code> <UiText source={"users and their related rows, then re-runs the full seed workflow."} /></p>
           <div className="mt-4 flex flex-wrap gap-3">
             <Button
               onClick={handleResetAndSeed}
               disabled={busy}
               className="bg-emerald-500 text-emerald-950 hover:bg-emerald-400"
             >
-              {busy ? "Working…" : "Reset & Generate Clean Test Data"}
+              {busy ? translateUi("Working…") : translateUi("Reset & Generate Clean Test Data")}
             </Button>
             <Button
               variant="outline"
@@ -81,8 +79,7 @@ function DevPage() {
               disabled={busy}
               className="border-slate-600 text-slate-100 hover:bg-slate-800"
             >
-              Reset only
-            </Button>
+              <UiText source={"Reset only"} /></Button>
           </div>
 
           {error && (
@@ -94,20 +91,20 @@ function DevPage() {
           {result && (
             <div className="mt-5 space-y-3 text-sm">
               <p className="text-slate-300">
-                Password for all test users:{" "}
+                <UiText source={"Password for all test users:"} />{" "}
                 <code className="rounded bg-slate-800 px-2 py-0.5 text-emerald-300">
                   {result.password}
                 </code>
               </p>
               <ul className="space-y-1 text-slate-300">
                 <li>
-                  Client: <code>{result.users.client.email}</code>
+                  <UiText source={"Client:"} /><code>{result.users.client.email}</code>
                 </li>
                 <li>
-                  Tradesperson: <code>{result.users.tradesperson.email}</code>
+                  <UiText source={"Tradesperson:"} /><code>{result.users.tradesperson.email}</code>
                 </li>
                 <li>
-                  Business: <code>{result.users.business.email}</code>
+                  <UiText source={"Business:"} /><code>{result.users.business.email}</code>
                 </li>
               </ul>
               <div className="grid grid-cols-3 gap-2 pt-2">

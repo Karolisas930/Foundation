@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * ContactStep — Step 4. Business email + mobile phone.
  */
@@ -28,13 +29,14 @@ export function ContactStep({
   setBusinessEmail,
   setMobilePhone,
 }: Props) {
+  useUiLanguage();
   return (
     <section id="contact" className={CARD_CLS}>
-      <h2 className={HEADER_CLS}>Contact</h2>
+      <h2 className={HEADER_CLS}><UiText source={"Contact"} /></h2>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <Label htmlFor="businessEmail" className="text-white">
-            Business email <span className="text-orange">*</span>
+            <UiText source={"Business email"} /><span className="text-orange">*</span>
           </Label>
           <Input
             id="businessEmail"
@@ -58,14 +60,14 @@ export function ContactStep({
         </div>
         <div>
           <Label htmlFor="mobilePhone" className="text-white">
-            Mobile phone <span className="text-orange">*</span>
+            <UiText source={"Mobile phone"} /><span className="text-orange">*</span>
           </Label>
           <Input
             id="mobilePhone"
             type="tel"
             required
             maxLength={30}
-            placeholder="017X XXX XXXX"
+            placeholder={translateUi("017X XXX XXXX")}
             value={mobilePhone}
             onChange={(e) => setMobilePhone(e.target.value)}
             onBlur={() => onTouch("mobilePhone")}

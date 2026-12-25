@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * PostHelpRequestSheet — full-screen form for tradespeople to request
  * collaboration from other self-employed trades (backup, partner,
@@ -34,7 +35,7 @@ const schema = z.object({
     .optional()
     .transform((v) => (v && v.trim() ? Number(v) : undefined))
     .refine((v) => v === undefined || (Number.isFinite(v) && v > 0 && v < 366), {
-      message: "1–365 days",
+      get message() { return translateUi("1–365 days"); },
     }),
   description: z.string().trim().min(10, "A little more detail helps").max(1000),
   contactName: z.string().trim().min(2, "Your name").max(80),
@@ -56,6 +57,7 @@ const inputCls =
 const labelCls = "text-[11px] font-semibold uppercase tracking-widest text-white/60";
 
 export function PostHelpRequestSheet({ open, onOpenChange }: Props) {
+  useUiLanguage();
   const profile = getActiveHandymanProfile();
   const [kind, setKind] = useState<HelpRequestKind>("backup");
   const [submitting, setSubmitting] = useState(false);
@@ -88,7 +90,7 @@ export function PostHelpRequestSheet({ open, onOpenChange }: Props) {
     }
     setSubmitting(false);
     toast.success("Help request posted", {
-      description: "Nearby trades will see it in Job Radar.",
+      description: translateUi("Nearby trades will see it in Job Radar."),
     });
     onOpenChange(false);
   }
@@ -96,10 +98,9 @@ export function PostHelpRequestSheet({ open, onOpenChange }: Props) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex h-[100dvh] w-screen max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none border-0 bg-[#0f172a] p-0 text-slate-50 left-0 top-0 [&>button]:hidden sm:h-[92vh] sm:w-[92vw] sm:max-w-3xl sm:rounded-2xl sm:border sm:border-white/10 sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2">
-        <DialogTitle className="sr-only">Post Help Request</DialogTitle>
+        <DialogTitle className="sr-only"><UiText source={"Post Help Request"} /></DialogTitle>
         <DialogDescription className="sr-only">
-          Ask other self-employed trades for backup, a partner, or equipment.
-        </DialogDescription>
+          <UiText source={"Ask other self-employed trades for backup, a partner, or equipment."} /></DialogDescription>
 
         {/* Header */}
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-white/10 px-5 py-4 sm:px-8 sm:py-5">
@@ -109,14 +110,13 @@ export function PostHelpRequestSheet({ open, onOpenChange }: Props) {
             </div>
             <div className="min-w-0">
               <p className="truncate text-base font-bold leading-tight text-white sm:text-lg">
-                Post Help Request
-              </p>
-              <p className="truncate text-xs text-white/55">Reach nearby self-employed trades</p>
+                <UiText source={"Post Help Request"} /></p>
+              <p className="truncate text-xs text-white/55"><UiText source={"Reach nearby self-employed trades"} /></p>
             </div>
           </div>
           <button
             type="button"
-            aria-label="Close"
+            aria-label={translateUi("Close")}
             onClick={() => onOpenChange(false)}
             className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white/70 hover:bg-white/10 hover:text-white"
           >
@@ -131,12 +131,11 @@ export function PostHelpRequestSheet({ open, onOpenChange }: Props) {
               {/* Title */}
               <div>
                 <Label htmlFor="hr-title" className={labelCls}>
-                  Title
-                </Label>
+                  <UiText source={"Title"} /></Label>
                 <Input
                   id="hr-title"
                   name="title"
-                  placeholder="e.g. Second pair of hands for bathroom install"
+                  placeholder={translateUi("e.g. Second pair of hands for bathroom install")}
                   maxLength={120}
                   required
                   className={inputCls}
@@ -145,7 +144,7 @@ export function PostHelpRequestSheet({ open, onOpenChange }: Props) {
 
               {/* Type of help */}
               <div>
-                <Label className={labelCls}>Type of help</Label>
+                <Label className={labelCls}><UiText source={"Type of help"} /></Label>
                 <div className="mt-2 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                   {HELP_REQUEST_KINDS.map((k) => {
                     const active = kind === k.value;
@@ -171,13 +170,12 @@ export function PostHelpRequestSheet({ open, onOpenChange }: Props) {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <Label htmlFor="hr-trade" className={labelCls}>
-                    Trade
-                  </Label>
+                    <UiText source={"Trade"} /></Label>
                   <Input
                     id="hr-trade"
                     name="trade"
                     defaultValue={profile?.trades?.[0] ?? ""}
-                    placeholder="Electrician"
+                    placeholder={translateUi("Electrician")}
                     maxLength={60}
                     required
                     className={inputCls}
@@ -185,13 +183,12 @@ export function PostHelpRequestSheet({ open, onOpenChange }: Props) {
                 </div>
                 <div>
                   <Label htmlFor="hr-city" className={labelCls}>
-                    City
-                  </Label>
+                    <UiText source={"City"} /></Label>
                   <Input
                     id="hr-city"
                     name="city"
                     defaultValue={profile?.city ?? ""}
-                    placeholder="Mannheim"
+                    placeholder={translateUi("Mannheim")}
                     maxLength={80}
                     required
                     className={inputCls}
@@ -203,14 +200,12 @@ export function PostHelpRequestSheet({ open, onOpenChange }: Props) {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <Label htmlFor="hr-start" className={labelCls}>
-                    Start date
-                  </Label>
+                    <UiText source={"Start date"} /></Label>
                   <Input id="hr-start" name="startDate" type="date" className={inputCls} />
                 </div>
                 <div>
                   <Label htmlFor="hr-days" className={labelCls}>
-                    Duration (days)
-                  </Label>
+                    <UiText source={"Duration (days)"} /></Label>
                   <Input
                     id="hr-days"
                     name="durationDays"
@@ -226,14 +221,13 @@ export function PostHelpRequestSheet({ open, onOpenChange }: Props) {
               {/* Details */}
               <div>
                 <Label htmlFor="hr-desc" className={labelCls}>
-                  Details
-                </Label>
+                  <UiText source={"Details"} /></Label>
                 <Textarea
                   id="hr-desc"
                   name="description"
                   rows={6}
                   maxLength={1000}
-                  placeholder="What do you need help with, when, and any requirements?"
+                  placeholder={translateUi("What do you need help with, when, and any requirements?")}
                   required
                   className="mt-1.5 min-h-[140px] resize-y bg-white/5 border-white/10 text-white placeholder:text-white/35 text-[15px]"
                 />
@@ -243,8 +237,7 @@ export function PostHelpRequestSheet({ open, onOpenChange }: Props) {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <Label htmlFor="hr-name" className={labelCls}>
-                    Contact name
-                  </Label>
+                    <UiText source={"Contact name"} /></Label>
                   <Input
                     id="hr-name"
                     name="contactName"
@@ -256,8 +249,7 @@ export function PostHelpRequestSheet({ open, onOpenChange }: Props) {
                 </div>
                 <div>
                   <Label htmlFor="hr-phone" className={labelCls}>
-                    Phone (optional)
-                  </Label>
+                    <UiText source={"Phone (optional)"} /></Label>
                   <Input
                     id="hr-phone"
                     name="contactPhone"
@@ -280,11 +272,9 @@ export function PostHelpRequestSheet({ open, onOpenChange }: Props) {
                 onClick={() => onOpenChange(false)}
                 className="h-12 border-white/15 bg-transparent text-white/80 hover:bg-white/5 sm:min-w-32"
               >
-                Cancel
-              </Button>
+                <UiText source={"Cancel"} /></Button>
               <Button type="submit" disabled={submitting} className="btn-glow h-12 sm:min-w-44">
-                Post Request
-              </Button>
+                <UiText source={"Post Request"} /></Button>
             </div>
           </div>
         </form>

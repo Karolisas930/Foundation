@@ -1,3 +1,4 @@
+import { translateUi, useUiLanguage } from "@/i18n/ui";
 export function TeamStatsGrid({
   total,
   activeThisMonth,
@@ -7,11 +8,12 @@ export function TeamStatsGrid({
   activeThisMonth: number;
   pending: number;
 }) {
+  useUiLanguage();
   return (
     <div className="mt-5 grid grid-cols-3 gap-2">
-      <StatCard label="Total staff" value={total} tone="default" />
-      <StatCard label="Active this month" value={activeThisMonth} tone="emerald" />
-      <StatCard label="Pending invites" value={pending} tone="amber" />
+      <StatCard label={translateUi("Total staff")} value={total} tone="default" />
+      <StatCard label={translateUi("Active this month")} value={activeThisMonth} tone="emerald" />
+      <StatCard label={translateUi("Pending invites")} value={pending} tone="amber" />
     </div>
   );
 }

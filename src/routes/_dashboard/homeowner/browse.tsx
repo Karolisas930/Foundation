@@ -1,3 +1,4 @@
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Search } from "lucide-react";
@@ -9,17 +10,16 @@ export const Route = createFileRoute("/_dashboard/homeowner/browse")({
 });
 
 function BrowsePage() {
+  useUiLanguage();
   const [search, setSearch] = useState("");
 
   return (
     <DashboardLayout>
       <div className="space-y-4">
         <div>
-          <h1 className="text-2xl font-bold text-white">Find a Tradesperson</h1>
+          <h1 className="text-2xl font-bold text-white"><UiText source={"Find a Tradesperson"} /></h1>
           <p className="text-slate-300">
-            Browse public profiles by trade or city. Sign in and send a message to unlock contact
-            details.
-          </p>
+            <UiText source={"Browse public profiles by trade or city. Sign in and send a message to unlock contact details."} /></p>
         </div>
 
         <div className="relative">
@@ -28,7 +28,7 @@ function BrowsePage() {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by trade or city (e.g. plumber, Berlin)"
+            placeholder={translateUi("Search by trade or city (e.g. plumber, Berlin)")}
             className="w-full rounded-xl border border-slate-700 bg-slate-900/60 py-2.5 pl-10 pr-3 text-white placeholder:text-slate-500 focus:border-orange-glow focus:outline-none"
           />
         </div>

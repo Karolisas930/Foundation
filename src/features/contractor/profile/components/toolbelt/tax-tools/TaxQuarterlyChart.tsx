@@ -1,3 +1,4 @@
+import { UiText, useUiLanguage } from "@/i18n/ui";
 /**
  * Monthly revenue vs expenses bar chart for the selected quarter.
  */
@@ -20,10 +21,11 @@ interface Props {
 }
 
 export function TaxQuarterlyChart({ chartData, periodLabel }: Props) {
+  useUiLanguage();
   const empty = chartData.every((d) => d.Umsatz === 0 && d.Ausgaben === 0);
   return (
     <section className="px-6 pt-5">
-      <SectionHeading icon={TrendingUp}>Revenue vs expenses — {periodLabel}</SectionHeading>
+      <SectionHeading icon={TrendingUp}><UiText source={"Revenue vs expenses —"} /> {periodLabel}</SectionHeading>
       <div className="mt-2 rounded-xl border border-white/10 bg-white/[0.03] p-3">
         {empty ? (
           <EmptyChart />

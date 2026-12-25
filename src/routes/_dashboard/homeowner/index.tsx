@@ -1,3 +1,4 @@
+import { translateUi } from "@/i18n/ui";
 /**
  * /homeowner — the single homeowner dashboard route.
  *
@@ -18,7 +19,7 @@ import { DashboardShell } from "@/features/shared/dashboard/components/Dashboard
 export const Route = createFileRoute("/_dashboard/homeowner/")({
   head: () => ({
     meta: [
-      { title: "Your project dashboard — HANDWERK" },
+      { title: translateUi("Your project dashboard — HANDWERK") },
       {
         name: "description",
         content:
