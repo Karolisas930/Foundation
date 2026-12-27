@@ -17,7 +17,7 @@ export type SupportedLang = {
 };
 
 // Keep pending languages visible without pretending they have translations.
-export const availableLanguageCodes = ["en", "de", "lt", "fr", "bg", "hr", "cs", "da", "nl", "et"];
+export const availableLanguageCodes = ["en", "de", "lt", "fr", "bg", "hr", "cs", "da", "nl", "et", "fi"];
 
 // 24 official EU languages + Swiss German (gsw), Russian, Ukrainian, Norwegian.
 // Each language loads its own static interface dictionary on demand.
