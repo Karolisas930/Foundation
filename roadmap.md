@@ -47,9 +47,9 @@
 ## GitHub synchronization — December 16
 - [x] Import GitHub country-selection commit 6468b09 without losing workshop tax, worker-menu or security updates.
 - [x] Verify the combined code and tests: all 50 tests pass.
-- [ ] Push only workshop changes on top of the latest GitHub commit and verify matching source files.
+- [x] Push workshop updates on top of GitHub main, preserving newer translations; verified in feb5948.
 
 ## GitHub synchronization — January 1
 - [x] Download GitHub main d4cfee4 and combine translations with workshop worker, security, country and regional-tax updates without replacing connection settings.
 - [x] Verify combined tests (50 pass), clean code checks, Finnish/German/Lithuanian switching, refresh persistence and the mobile picker.
-- [ ] Push the combined changes on top of the latest GitHub main without overwriting newer edits, then verify matching files.
+- [x] Push the combined version to GitHub main (feb5948): all 28 uploaded files and 596 application source files match; 759 unrelated GitHub files preserved.
