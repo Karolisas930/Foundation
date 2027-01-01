@@ -206,7 +206,8 @@ export function HandymanOnboarding() {
     if (firstName.trim().length < 2) e.firstName = "Enter your first name";
     if (lastName.trim().length < 2) e.lastName = "Enter your last name";
     if (trades.length === 0) e.trades = "Pick at least one trade";
-    if (!isServicePostalCode(postalCode, country)) e.postalCode = country === "DE" ? "5-digit German postcode" : "Enter a valid postal code";
+    if (!isServicePostalCode(postalCode, country))
+      e.postalCode = country === "DE" ? "5-digit German postcode" : "Enter a valid postal code";
     if (!city.trim()) e.city = "City is required";
     if (!streetAddress.trim()) e.streetAddress = "Street name required";
     if (!houseNumber.trim()) e.houseNumber = "House number required";
@@ -417,7 +418,10 @@ export function HandymanOnboarding() {
           data: { vatId, register: registerNumber, excludeUserId: u?.user?.id ?? null },
         });
         if (res.taken) {
-          toast.error("This company is already registered on HANDWERK. If you work there, ask your company administrator to invite you.", { duration: 10000 });
+          toast.error(
+            "This company is already registered on HANDWERK. If you work there, ask your company administrator to invite you.",
+            { duration: 10000 },
+          );
           return;
         }
       } catch {
@@ -496,7 +500,9 @@ export function HandymanOnboarding() {
     <FormShell
       eyebrow="Profile · Trade Professional"
       title={translateUi("Set up your professional profile")}
-      subtitle={translateUi("Tell clients who you are, what you do, where you work and how to reach you.")}
+      subtitle={translateUi(
+        "Tell clients who you are, what you do, where you work and how to reach you.",
+      )}
     >
       <StepTracker
         currentStep={currentStep}

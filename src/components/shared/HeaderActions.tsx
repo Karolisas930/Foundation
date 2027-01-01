@@ -28,6 +28,7 @@ import { LanguageSelector } from "@/components/shared/LanguageSelector";
 import { ThemeCycleButton } from "@/components/shared/ThemeCycleButton";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { isContractorType } from "@/lib/account-role";
+import { useTeamPermissions } from "@/features/contractor/team/hooks/useTeamPermissions";
 
 interface HeaderActionsProps {
   showSignIn?: boolean;
@@ -65,6 +66,7 @@ export function HeaderActions({
   // homeowner ended up inside a tradesperson profile from the top-right
   // avatar. Branch on the real account role instead.
   const isContractor = isContractorType(profile?.account_type);
+  const isWorker = useTeamPermissions().isRestrictedStaff;
 
   const displayName =
     (user?.user_metadata?.full_name as string) ||
@@ -121,20 +123,30 @@ export function HeaderActions({
               )}
             </DropdownMenuLabel>
             <DropdownMenuSeparator className="bg-white/10" />
-            {isContractor ? (
+            {isWorker ? (
+              <DropdownMenuItem
+                onSelect={() => void navigate({ to: "/contractor/daily-log" })}
+                className="gap-2 focus:bg-white/10 focus:text-white"
+              >
+                <Wrench className="h-4 w-4" strokeWidth={1.5} />
+                My work
+              </DropdownMenuItem>
+            ) : isContractor ? (
               <>
                 <DropdownMenuItem
                   onSelect={() => void navigate({ to: "/contractor/profile" })}
                   className="gap-2 focus:bg-white/10 focus:text-white"
                 >
                   <User className="h-4 w-4" strokeWidth={1.5} />
-                  <UiText source={"Profile"} /></DropdownMenuItem>
+                  <UiText source={"Profile"} />
+                </DropdownMenuItem>
                 <DropdownMenuItem
                   onSelect={() => void navigate({ to: "/contractor/performance" })}
                   className="gap-2 focus:bg-white/10 focus:text-white"
                 >
                   <BarChart3 className="h-4 w-4" strokeWidth={1.5} />
-                  <UiText source={"Performance"} /></DropdownMenuItem>
+                  <UiText source={"Performance"} />
+                </DropdownMenuItem>
               </>
             ) : (
               <>
@@ -143,40 +155,53 @@ export function HeaderActions({
                   className="gap-2 focus:bg-white/10 focus:text-white"
                 >
                   <LayoutDashboard className="h-4 w-4" strokeWidth={1.5} />
-                  <UiText source={"My projects"} /></DropdownMenuItem>
+                  <UiText source={"My projects"} />
+                </DropdownMenuItem>
                 <DropdownMenuItem
                   onSelect={() => void navigate({ to: "/homeowner/properties" })}
                   className="gap-2 focus:bg-white/10 focus:text-white"
                 >
                   <Building2 className="h-4 w-4" strokeWidth={1.5} />
-                  <UiText source={"My properties"} /></DropdownMenuItem>
+                  <UiText source={"My properties"} />
+                </DropdownMenuItem>
               </>
             )}
-            <DropdownMenuItem
-              onSelect={() => void navigate({ to: "/notifications" })}
-              className="gap-2 focus:bg-white/10 focus:text-white"
-            >
-              <Bell className="h-4 w-4" strokeWidth={1.5} />
-              <UiText source={"Notifications"} /></DropdownMenuItem>
+            {!isWorker && (
+              <DropdownMenuItem
+                onSelect={() => void navigate({ to: "/notifications" })}
+                className="gap-2 focus:bg-white/10 focus:text-white"
+              >
+                <Bell className="h-4 w-4" strokeWidth={1.5} />
+                <UiText source={"Notifications"} />
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem
               onSelect={() => void navigate({ to: "/settings" })}
               className="gap-2 focus:bg-white/10 focus:text-white"
             >
               <Settings className="h-4 w-4" strokeWidth={1.5} />
-              <UiText source={"Settings"} /></DropdownMenuItem>
+              <UiText source={"Settings"} />
+            </DropdownMenuItem>
             <DropdownMenuSeparator className="bg-white/10" />
             <DropdownMenuItem
               onSelect={handleSignOut}
               className="gap-2 text-red-300 focus:bg-red-500/15 focus:text-red-200"
             >
               <LogOut className="h-4 w-4" strokeWidth={1.5} />
-              <UiText source={"Sign out"} /></DropdownMenuItem>
+              <UiText source={"Sign out"} />
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       ) : (
         showSignIn && (
-          <Button asChild size="sm" className="btn-glow btn-glow-hover hidden h-10 px-3 text-sm sm:inline-flex sm:px-5">
-            <Link to={signInTo as "/login"}>{translateUi(signInLabel === "Sign In" ? "Sign in" : signInLabel)}</Link>
+          <Button
+            asChild
+            size="sm"
+            className="btn-glow btn-glow-hover hidden h-10 px-3 text-sm sm:inline-flex sm:px-5"
+          >
+            <Link to={signInTo as "/login"}>
+              {translateUi(signInLabel === "Sign In" ? "Sign in" : signInLabel)}
+            </Link>
           </Button>
         )
       )}

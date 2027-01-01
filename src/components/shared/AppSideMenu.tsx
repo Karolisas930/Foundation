@@ -36,6 +36,7 @@ import { isContractorType } from "@/lib/account-role";
 
 import { filterSectionsForRole, type RouteTarget } from "./side-menu/menu-types";
 import { useMenuSections } from "./side-menu/useMenuSections";
+import { getWorkerSections } from "./side-menu/worker-sections";
 import { SideMenuProfileHeader, SideMenuStatusToggle } from "./side-menu/SideMenuProfileHeader";
 import { SideMenuNav } from "./side-menu/SideMenuNav";
 import { SideMenuFooter } from "./side-menu/SideMenuFooter";
@@ -174,7 +175,7 @@ export function AppSideMenu() {
     }
   }
 
-  const sections = useMenuSections({
+  const managerSections = useMenuSections({
     setOpen,
     setJobRadarOpen,
     setKmOpen,
@@ -186,6 +187,18 @@ export function AppSideMenu() {
     setHelpRequestOpen,
     setBsModal,
   });
+  // Invited workers get a dedicated reporting tool, not the owner's management menus.
+  const isWorker = teamPerms.isRestrictedStaff;
+  const sections = isWorker
+    ? getWorkerSections({
+        navigate,
+        close: () => setOpen(false),
+        openSiteDiary: () => setSiteDiaryOpen(true),
+        canLogTime: teamPerms.permissions.canLogTime,
+        canUploadReceipts: teamPerms.permissions.canUploadReceipts,
+        canUploadPhotos: teamPerms.permissions.canUploadPhotos,
+      })
+    : filterSectionsForRole(managerSections, teamPerms);
 
   return (
     <>
@@ -204,9 +217,14 @@ export function AppSideMenu() {
           hideClose
           className="flex h-full w-[88%] max-w-sm flex-col gap-0 border-r border-white/10 bg-[#0f172a] p-0 text-slate-50"
         >
-          <SheetTitle className="sr-only"><UiText source={"Main menu"} /></SheetTitle>
+          <SheetTitle className="sr-only">
+            <UiText source={"Main menu"} />
+          </SheetTitle>
           <SheetDescription className="sr-only">
-            <UiText source={"Navigate to profile, tools, quick actions, business settings, and log out."} /></SheetDescription>
+            <UiText
+              source={"Navigate to profile, tools, quick actions, business settings, and log out."}
+            />
+          </SheetDescription>
 
           <SideMenuProfileHeader
             displayName={displayName}
@@ -219,7 +237,7 @@ export function AppSideMenu() {
           <div className="h-px bg-white/10" />
 
           {/* Match-rotation availability is a tradesperson concept only. */}
-          {isContractor && (
+          {isContractor && !isWorker && (
             <>
               <SideMenuStatusToggle active={activeStatus} onChange={toggleActiveStatus} />
               <div className="h-px bg-white/10" />
@@ -227,7 +245,7 @@ export function AppSideMenu() {
           )}
 
           <nav className="flex flex-1 flex-col overflow-y-auto py-2">
-            <SideMenuNav sections={filterSectionsForRole(sections, teamPerms)} onRoute={go} />
+            <SideMenuNav sections={sections} onRoute={go} />
             <SideMenuFooter
               signedIn={signedIn}
               onSignOut={handleSignOut}

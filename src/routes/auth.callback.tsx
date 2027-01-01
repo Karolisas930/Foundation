@@ -5,7 +5,7 @@ import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
  * into an actual session; landing straight on a protected route (e.g.
  * /homeowner) races that process and the dashboard guard bounces the user
  * before the session exists. This page waits for the session, claims any
- * project the person posted as a guest before they had an account, then 
+ * project the person posted as a guest before they had an account, then
  * routes to the right dashboard - no race, no flash-and-crash.
  *
  * Deliberately self-contained - no AuthLayout/TopBar here. TopBar renders
@@ -18,7 +18,11 @@ import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
-import { stampAccountTypeIfMissing, applyPendingProfileFieldsIfAny, syncContractorMetadataToProfile } from "@/lib/account-type";
+import {
+  stampAccountTypeIfMissing,
+  applyPendingProfileFieldsIfAny,
+  syncContractorMetadataToProfile,
+} from "@/lib/account-type";
 import { claimPendingProjects } from "@/lib/pending-projects.functions";
 import { acceptStaffInvite } from "@/lib/team-members.functions";
 import { dashboardPathFor, readProfileRole } from "@/lib/account-role";
@@ -26,7 +30,6 @@ import { ResendConfirmationForm } from "@/features/auth/components/ResendConfirm
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-
 
 export const Route = createFileRoute("/auth/callback")({
   component: AuthCallbackPage,
@@ -67,11 +70,7 @@ function AuthCallbackPage() {
     let cancelled = false;
     const params = new URL(window.location.href).searchParams;
     const sectorParam = params.get("sector") as
-      | "homeowner"
-      | "handyman"
-      | "business"
-      | "architect"
-      | null;
+      "homeowner" | "handyman" | "business" | "architect" | null;
     // `pw=1` means the person already chose a password when they signed up (or
     // came in through a social provider) — no reason to ask again.
     const alreadyHasPassword = params.get("pw") === "1";
@@ -100,12 +99,14 @@ function AuthCallbackPage() {
         if (isStaffInvite) {
           try {
             await acceptStaffInvite({ data: { ownerId: inviteOwner } });
-            dashboard = "/contractor";
+            dashboard = "/contractor/daily-log";
             toast.success("You've joined the team.");
           } catch (inviteErr) {
             console.error("[auth-callback] staff invite link failed", inviteErr);
             toast.error(
-              inviteErr instanceof Error ? inviteErr.message : "We couldn't connect you to the team.",
+              inviteErr instanceof Error
+                ? inviteErr.message
+                : "We couldn't connect you to the team.",
             );
           }
           if (cancelled) return;
@@ -160,13 +161,15 @@ function AuthCallbackPage() {
     async function waitForSession() {
       const startedAt = Date.now();
 
-      const { data: sub } = supabase.auth.onAuthStateChange((_event: string, session: { user?: unknown } | null) => {
-        if (cancelled) return;
-        if (session?.user) {
-          sub.subscription.unsubscribe();
-          void routeToDashboard();
-        }
-      });
+      const { data: sub } = supabase.auth.onAuthStateChange(
+        (_event: string, session: { user?: unknown } | null) => {
+          if (cancelled) return;
+          if (session?.user) {
+            sub.subscription.unsubscribe();
+            void routeToDashboard();
+          }
+        },
+      );
 
       while (!cancelled && Date.now() - startedAt < MAX_WAIT_MS) {
         const { data } = await supabase.auth.getSession();
@@ -210,11 +213,16 @@ function AuthCallbackPage() {
         {state === "expired" ? (
           <>
             <h1 className="font-display text-2xl font-extrabold tracking-tight text-white">
-              <UiText source={"This link has expired"} /></h1>
+              <UiText source={"This link has expired"} />
+            </h1>
             <p className="mt-2 text-sm text-slate-300">
               {linkError
-                ? translateUi("That confirmation link is no longer valid — they only last a short while.")
-                : translateUi("We couldn't confirm your account with this link. It may have already been used or it timed out.")}
+                ? translateUi(
+                    "That confirmation link is no longer valid — they only last a short while.",
+                  )
+                : translateUi(
+                    "We couldn't confirm your account with this link. It may have already been used or it timed out.",
+                  )}
             </p>
             <ResendConfirmationForm
               redirectTo={
@@ -226,7 +234,8 @@ function AuthCallbackPage() {
             <p className="mt-4 text-xs text-slate-400">
               <UiText source={"Already confirmed?"} />{" "}
               <Link to="/login" className="font-semibold text-orange-glow hover:underline">
-                <UiText source={"Sign in instead"} /></Link>
+                <UiText source={"Sign in instead"} />
+              </Link>
             </p>
           </>
         ) : state === "password" ? (
@@ -250,9 +259,15 @@ function AuthCallbackPage() {
             }}
           >
             <h1 className="text-center font-display text-2xl font-extrabold tracking-tight text-white">
-              <UiText source={"Welcome!"} /></h1>
+              <UiText source={"Welcome!"} />
+            </h1>
             <p className="mt-2 text-center text-sm text-slate-300">
-              <UiText source={"Choose a password so you can sign in any time — optional, you can skip it."} /></p>
+              <UiText
+                source={
+                  "Choose a password so you can sign in any time — optional, you can skip it."
+                }
+              />
+            </p>
             <Input
               type="password"
               autoComplete="new-password"
@@ -275,13 +290,17 @@ function AuthCallbackPage() {
               onClick={() => void navigate({ to: target })}
               className="mt-1 h-11 w-full rounded-xl font-semibold text-slate-300 hover:bg-white/10 hover:text-white"
             >
-              <UiText source={"Skip for now"} /></Button>
+              <UiText source={"Skip for now"} />
+            </Button>
           </form>
         ) : (
           <>
             <h1 className="font-display text-2xl font-extrabold tracking-tight text-white">
-              <UiText source={"Confirming your account"} /></h1>
-            <p className="mt-2 text-sm text-slate-300"><UiText source={"Just a moment..."} /></p>
+              <UiText source={"Confirming your account"} />
+            </h1>
+            <p className="mt-2 text-sm text-slate-300">
+              <UiText source={"Just a moment..."} />
+            </p>
             <div className="mt-6 flex justify-center">
               <div className="h-8 w-8 animate-spin rounded-full border-2 border-orange-glow border-t-transparent" />
             </div>
@@ -291,4 +310,3 @@ function AuthCallbackPage() {
     </div>
   );
 }
-

@@ -54,5 +54,5 @@ export function useMenuSections(handlers: SectionHandlers): Section[] {
     return getHomeownerSections(navigate, soon);
   }
 
-  return getContractorSections(navigate, soon, bsStatus, handlers);
+  return getContractorSections(navigate, soon, bsStatus, handlers, profile?.country);
 }

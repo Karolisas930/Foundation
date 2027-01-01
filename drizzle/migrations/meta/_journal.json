@@ -169,6 +169,13 @@
       "when": 1794918490324,
       "tag": "0023_verification_kinds_business_docs",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797374305943,
+      "tag": "0024_restrict_help_contacts_and_pending_project_inserts",
+      "breakpoints": true
     }
   ]
 }

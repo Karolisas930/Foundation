@@ -1,4 +1,4 @@
-import { UiText, useUiLanguage } from "@/i18n/ui";
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * FinancialToolsPage — Finanzamt Reserve dashboard + Receipts + Trips.
  *
@@ -8,6 +8,7 @@ import { UiText, useUiLanguage } from "@/i18n/ui";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Loader2, Percent, Wallet } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { isUkCountry } from "@/lib/regional-tax";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { TopBar } from "@/components/shared/TopBar";
 import { BottomBar } from "@/components/shared/BottomBar";
@@ -45,7 +46,7 @@ export function FinancialToolsPage({
   scanOnOpen?: boolean;
 } = {}) {
   useUiLanguage();
-  const { user, isLoading: authLoading } = useAuth();
+  const { user, profile, isLoading: authLoading } = useAuth();
   const userId = user?.id ?? null;
 
   const [loading, setLoading] = useState(true);
@@ -197,7 +198,8 @@ export function FinancialToolsPage({
     return (
       <PageShell>
         <div className="flex items-center justify-center py-24 text-slate-400">
-          <Loader2 className="mr-2 h-5 w-5 animate-spin" /> <UiText source={"Loading…"} /></div>
+          <Loader2 className="mr-2 h-5 w-5 animate-spin" /> <UiText source={"Loading…"} />
+        </div>
       </PageShell>
     );
   }
@@ -206,9 +208,14 @@ export function FinancialToolsPage({
     return (
       <PageShell>
         <div className="mx-auto max-w-lg px-4 py-16 text-center text-slate-300">
-          <h2 className="text-xl font-semibold text-white"><UiText source={"Sign in to open Finanz"} /></h2>
+          <h2 className="text-xl font-semibold text-white">
+            <UiText source={"Sign in to open Finanz"} />
+          </h2>
           <p className="mt-2 text-sm">
-            <UiText source={"Your receipts, trips and Finanzamt reserve are private to your account."} /></p>
+            <UiText
+              source={"Your receipts, trips and Finanzamt reserve are private to your account."}
+            />
+          </p>
         </div>
       </PageShell>
     );
@@ -222,54 +229,69 @@ export function FinancialToolsPage({
             <Wallet className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-white"><UiText source={"Financial Tools"} /></h1>
+            <h1 className="text-2xl font-bold text-white">
+              <UiText source={"Financial Tools"} />
+            </h1>
             <p className="text-xs text-slate-400">
-              <UiText source={"Finanzamt reserve, receipts & km — all in one place."} /></p>
+              {isUkCountry(profile?.country)
+                ? "Receipts and business miles — for your UK accountant."
+                : translateUi("Finanzamt reserve, receipts & km — all in one place.")}
+            </p>
           </div>
         </header>
 
         {/* Reserve dashboard */}
-        <section className="rounded-2xl border border-white/10 bg-navy-deep/60 p-5">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-white"><UiText source={"Finanzamt reserve"} /></h2>
-            <div className="flex items-center gap-2">
-              <Label htmlFor="pct" className="text-xs text-slate-300">
-                <UiText source={"Reserve %"} /></Label>
-              <div className="relative">
-                <Input
-                  id="pct"
-                  type="number"
-                  min={0}
-                  max={60}
-                  step={1}
-                  value={settings.reserve_percent}
-                  onChange={(e) => updateReservePercent(Number(e.target.value))}
-                  className="h-8 w-20 border-white/15 bg-white/5 pr-6 text-right text-white"
-                />
-                <Percent className="pointer-events-none absolute right-2 top-1/2 h-3 w-3 -translate-y-1/2 text-slate-400" />
+        {!isUkCountry(profile?.country) && (
+          <section className="rounded-2xl border border-white/10 bg-navy-deep/60 p-5">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="text-lg font-semibold text-white">
+                <UiText source={"Finanzamt reserve"} />
+              </h2>
+              <div className="flex items-center gap-2">
+                <Label htmlFor="pct" className="text-xs text-slate-300">
+                  <UiText source={"Reserve %"} />
+                </Label>
+                <div className="relative">
+                  <Input
+                    id="pct"
+                    type="number"
+                    min={0}
+                    max={60}
+                    step={1}
+                    value={settings.reserve_percent}
+                    onChange={(e) => updateReservePercent(Number(e.target.value))}
+                    className="h-8 w-20 border-white/15 bg-white/5 pr-6 text-right text-white"
+                  />
+                  <Percent className="pointer-events-none absolute right-2 top-1/2 h-3 w-3 -translate-y-1/2 text-slate-400" />
+                </div>
               </div>
             </div>
-          </div>
-          <div className="grid gap-6 md:grid-cols-2">
-            <FinanzReserveGauge
-              reservePercent={settings.reserve_percent}
-              netRevenueMonthEUR={netRevenueMonth}
-              reserveOnHandEUR={reserveOnHand}
-            />
-            <ReserveChart data={monthlyChart} />
-          </div>
-        </section>
+            <div className="grid gap-6 md:grid-cols-2">
+              <FinanzReserveGauge
+                reservePercent={settings.reserve_percent}
+                netRevenueMonthEUR={netRevenueMonth}
+                reserveOnHandEUR={reserveOnHand}
+              />
+              <ReserveChart data={monthlyChart} />
+            </div>
+          </section>
+        )}
 
         {loading && (
           <div className="flex items-center gap-2 text-xs text-slate-500">
-            <Loader2 className="h-3 w-3 animate-spin" /> <UiText source={"Loading data…"} /></div>
+            <Loader2 className="h-3 w-3 animate-spin" /> <UiText source={"Loading data…"} />
+          </div>
         )}
 
         {/* Receipts + Trips */}
         <Tabs defaultValue={initialTab ?? "receipts"} className="w-full">
           <TabsList className="grid w-full grid-cols-2 bg-navy-deep/60">
-            <TabsTrigger value="receipts"><UiText source={"Receipts"} /></TabsTrigger>
-            <TabsTrigger value="trips"><UiText source={"Km / Trips"} /></TabsTrigger>
+            <TabsTrigger value="receipts">
+              <UiText source={"Receipts"} />
+            </TabsTrigger>
+            <TabsTrigger value="trips">
+              {isUkCountry(profile?.country) ? "Miles / Trips" : translateUi("Km / Trips")}
+            </TabsTrigger>
           </TabsList>
           <TabsContent value="receipts" className="mt-4">
             <ReceiptsPanel

@@ -73,6 +73,14 @@ import {
 } from "@/features/contractor/profile/components/toolbelt/marketplace-clients";
 import { ToolbeltStyles } from "./ToolbeltStyles";
 import { useLedgerTotal } from "./SmartReceiptsSheet";
+import { useAuth } from "@/features/auth/hooks/useAuth";
+import {
+  isUkCountry,
+  toMiles,
+  toKilometers,
+  ukTripAllowances,
+  formatGBP,
+} from "@/lib/regional-tax";
 
 /* ---------- 2. KM Tracker — German Tax Mileage Engine --------------- */
 
@@ -144,17 +152,25 @@ async function currentUserId(): Promise<string | null> {
 /** Loads the signed-in user's trips from the database (shared with Finance page). */
 export async function loadTrips() {
   tripLedger.loaded = true;
+  tripLedger.entries = [];
+  notifyTrips();
   const uid = await currentUserId();
   if (!uid) return;
   try {
-    const { data, error } = await supabase
-      .from("trips")
-      .select("*")
-      .eq("owner_id", uid)
-      .order("created_at", { ascending: false })
-      .limit(500);
-    if (error) throw error;
-    tripLedger.entries = ((data ?? []) as unknown as TripRow[]).map(rowToEntry);
+    const rows: TripRow[] = [];
+    for (;;) {
+      const { data, error } = await supabase
+        .from("trips")
+        .select("*")
+        .eq("owner_id", uid)
+        .order("created_at", { ascending: false })
+        .order("id")
+        .range(rows.length, rows.length + 499);
+      if (error) throw error;
+      if (!data?.length) break;
+      rows.push(...(data as unknown as TripRow[]));
+    }
+    tripLedger.entries = rows.map(rowToEntry);
     notifyTrips();
   } catch (err) {
     console.warn("[km] could not load trips", err);
@@ -250,31 +266,41 @@ type DestOption = { label: string; value: string; km: number; icon: string };
 const STUTTGART_DESTINATIONS: DestOption[] = [
   {
     icon: "📍",
-    get label() { return translateUi("Königstraße 2, 70173 Stuttgart (Zentrum)"); },
+    get label() {
+      return translateUi("Königstraße 2, 70173 Stuttgart (Zentrum)");
+    },
     value: "Königstraße 2, 70173 Stuttgart",
     km: 3,
   },
   {
     icon: "📍",
-    get label() { return translateUi("Theodor-Heuss-Straße 12, 70174 Stuttgart"); },
+    get label() {
+      return translateUi("Theodor-Heuss-Straße 12, 70174 Stuttgart");
+    },
     value: "Theodor-Heuss-Straße 12, 70174 Stuttgart",
     km: 2,
   },
   {
     icon: "📍",
-    get label() { return translateUi("Schlossstraße 45, 70176 Stuttgart"); },
+    get label() {
+      return translateUi("Schlossstraße 45, 70176 Stuttgart");
+    },
     value: "Schlossstraße 45, 70176 Stuttgart",
     km: 1,
   },
   {
     icon: "📍",
-    get label() { return translateUi("Boschstraße 8, 70469 Stuttgart (Feuerbach)"); },
+    get label() {
+      return translateUi("Boschstraße 8, 70469 Stuttgart (Feuerbach)");
+    },
     value: "Boschstraße 8, 70469 Stuttgart",
     km: 7,
   },
   {
     icon: "🛠️",
-    get label() { return translateUi("Active Project: Müller Bathroom — Stuttgart"); },
+    get label() {
+      return translateUi("Active Project: Müller Bathroom — Stuttgart");
+    },
     value: "Müller Bathroom, Alexanderstraße 9, 70184 Stuttgart",
     km: 5,
   },
@@ -290,56 +316,67 @@ export function KmTrackerSheet({
   onOpenChange: (o: boolean) => void;
 }) {
   useUiLanguage();
+  const { profile: accountProfile, user } = useAuth();
+  const isUK = isUkCountry(accountProfile?.country);
+  const unit = isUK ? "miles" : translateUi("km");
+  const displayDistance = (km: number) => Number((isUK ? toMiles(km) : km).toFixed(1));
+  useEffect(() => {
+    if (open && user?.id) void loadTrips();
+  }, [open, user?.id]);
   const profile = getActiveHandymanProfile();
   const registrationAddr = (() => {
     const street = profile?.streetAddress?.trim();
     const line = [profile?.postalCode, profile?.city].filter(Boolean).join(" ").trim();
     if (street && line) return `${street}, ${line}`;
-    return line || DEFAULT_BASE_ADDRESS;
+    return line || (isUK ? "" : DEFAULT_BASE_ADDRESS);
   })();
 
-  const [baseAddress, setBaseAddress] = useState<string>(() => {
-    if (typeof window === "undefined") return registrationAddr;
-    const saved = window.localStorage.getItem("km.basePostcode");
-    if (saved) return saved;
-    return registrationAddr;
-  });
+  const [baseAddress, setBaseAddress] = useState(registrationAddr);
   useEffect(() => {
-    if (typeof window !== "undefined") window.localStorage.setItem("km.basePostcode", baseAddress);
-  }, [baseAddress]);
+    if (open) setBaseAddress(registrationAddr);
+  }, [open, registrationAddr]);
 
   const [purpose, setPurpose] = useState<TripPurpose>("client");
   const [destAddress, setDestAddress] = useState("");
   const [destOpen, setDestOpen] = useState(false);
   const [manualOneWayKm, setManualOneWayKm] = useState<string>("");
   const [tripDate, setTripDate] = useState<string>(() => new Date().toISOString().slice(0, 10));
-  const [datev, setDatev] = useState(true);
 
   const trips = useAllTrips();
   const receiptsTotal = useLedgerTotal();
 
   const filteredDestinations = useMemo(() => {
     const q = destAddress.trim().toLowerCase();
+    if (isUK) return [];
     if (!q) return STUTTGART_DESTINATIONS;
     const hits = STUTTGART_DESTINATIONS.filter(
       (d) => d.label.toLowerCase().includes(q) || d.value.toLowerCase().includes(q),
     );
     return hits.length ? hits : STUTTGART_DESTINATIONS;
-  }, [destAddress]);
+  }, [destAddress, isUK]);
 
   const estimatedOneWay = useMemo(() => {
     const manual = Number(manualOneWayKm);
-    if (manual > 0) return manual;
+    if (manual > 0) return isUK ? toKilometers(manual) : manual;
+    if (isUK) return 0;
     return estimateOneWayKm(baseAddress, destAddress);
-  }, [baseAddress, destAddress, manualOneWayKm]);
+  }, [baseAddress, destAddress, manualOneWayKm, isUK]);
 
-  const draftCalc = useMemo(
-    () => calcTripDeduction(purpose, estimatedOneWay),
-    [purpose, estimatedOneWay],
+  const ukTrips = trips.map((t) => ({ ...t, km: t.effectiveKm, trip_date: t.date }));
+  const allowances = ukTripAllowances(ukTrips);
+  const effectiveKm = purpose === "client" ? estimatedOneWay * 2 : estimatedOneWay;
+  const draftAllowances = ukTripAllowances([
+    ...ukTrips,
+    { id: "~draft", km: effectiveKm, purpose, trip_date: tripDate },
+  ]);
+  const draftCalc = isUK
+    ? { effectiveKm, deduction: draftAllowances.get("~draft") ?? 0 }
+    : calcTripDeduction(purpose, estimatedOneWay);
+  const totalKm = trips.reduce((s, t) => s + t.effectiveKm, 0);
+  const mileageDeduction = trips.reduce(
+    (s, t) => s + (isUK ? (allowances.get(t.id) ?? 0) : t.deduction),
+    0,
   );
-
-  const totalKm = useMemo(() => trips.reduce((s, t) => s + t.effectiveKm, 0), [trips]);
-  const mileageDeduction = useMemo(() => trips.reduce((s, t) => s + t.deduction, 0), [trips]);
 
   const grossIncome = receiptsTotal;
   const mwstOut = grossIncome * (0.19 / 1.19);
@@ -348,7 +385,9 @@ export function KmTrackerSheet({
   const finanzReserve = netTaxReserve + Math.max(0, mwstOut);
 
   const fmt = (n: number) =>
-    `€ ${n.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    isUK
+      ? formatGBP(n)
+      : `€ ${n.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
   async function logTrip() {
     if (!baseAddress.trim()) {
@@ -360,7 +399,7 @@ export function KmTrackerSheet({
       return;
     }
     if (estimatedOneWay <= 0) {
-      toast.error("Enter one-way kilometers — could not auto-estimate.");
+      toast.error(`Enter one-way ${unit} — could not auto-estimate.`);
       return;
     }
     const ok = await pushTripEntry({
@@ -375,7 +414,9 @@ export function KmTrackerSheet({
     if (!ok) return;
     setDestAddress("");
     setManualOneWayKm("");
-    toast.success(`Logged ${draftCalc.effectiveKm} km · ${fmt(draftCalc.deduction)} deductible.`);
+    toast.success(
+      `Logged ${displayDistance(draftCalc.effectiveKm)} ${unit} · ${fmt(draftCalc.deduction)} deductible.`,
+    );
   }
 
   return (
@@ -387,31 +428,39 @@ export function KmTrackerSheet({
         <ToolbeltStyles />
         <SheetHeader className="px-6 pt-6">
           <SheetTitle className="text-white flex items-center gap-2">
-            <Truck className="size-5 text-orange" strokeWidth={1.5} /> <UiText source={"KM Tracker"} /></SheetTitle>
+            <Truck className="size-5 text-orange" strokeWidth={1.5} />{" "}
+            {isUK ? "Miles Tracker" : translateUi("KM Tracker")}
+          </SheetTitle>
           <SheetDescription>
-            <UiText source={"Audit-safe German Tax Mileage Engine — every trip feeds directly into your Finanzamt reserve."} /></SheetDescription>
+            {isUK
+              ? "Record business miles for your UK accountant. Cars and vans only; ordinary commuting is not deductible."
+              : "German mileage estimates for your accountant."}
+          </SheetDescription>
         </SheetHeader>
 
         <div className="px-6 pb-10 pt-4 space-y-5">
-          {/* DATEV banner */}
-          <div className="flex items-center justify-between rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3">
-            <div>
-              <p className="text-sm font-semibold text-emerald-300"><UiText source={"DATEV Enterprise sync"} /></p>
-              <p className="text-[11px] text-emerald-300/70">
-                <UiText source={"Post approved entries directly into DATEV Unternehmen online."} /></p>
-            </div>
-            <Switch checked={datev} onCheckedChange={setDatev} />
+          <div className="rounded-xl border border-border bg-card/60 px-4 py-3">
+            <p className="text-sm font-semibold text-foreground">
+              {isUK ? "HMRC mileage estimate" : "DATEV export"}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {isUK
+                ? "Cars/vans: 55p per mile for the first 10,000 business miles from 6 April 2026 (45p before), then 25p. One vehicle ledger; check eligibility with your accountant. No HMRC connection."
+                : "Export your trips through DATEV & Tax Export. Direct sync is not connected."}
+            </p>
           </div>
 
           {/* Log a trip */}
           <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5 space-y-4">
             <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-orange-glow">
-              <UiText source={"Log a trip"} /></p>
+              <UiText source={"Log a trip"} />
+            </p>
 
             {/* Trip Purpose Selector — required BEFORE destination */}
             <div>
               <Label className="text-[10px] uppercase tracking-[0.2em] text-slate-400">
-                <UiText source={"Trip purpose"} /></Label>
+                <UiText source={"Trip purpose"} />
+              </Label>
               <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <button
                   type="button"
@@ -423,8 +472,12 @@ export function KmTrackerSheet({
                       : "border-white/10 bg-white/[0.03] text-slate-200 hover:border-orange/40",
                   )}
                 >
-                  <span className="text-sm font-semibold"><UiText source={"🛠️ Client Site / Round-Trip"} /></span>
-                  <span className="text-[10px] font-mono text-slate-400"><UiText source={"€0,30/km · both ways"} /></span>
+                  <span className="text-sm font-semibold">
+                    <UiText source={"🛠️ Client Site / Round-Trip"} />
+                  </span>
+                  <span className="text-[10px] font-mono text-slate-400">
+                    {isUK ? "HMRC rate · both ways" : translateUi("€0,30/km · both ways")}
+                  </span>
                 </button>
                 <button
                   type="button"
@@ -436,9 +489,14 @@ export function KmTrackerSheet({
                       : "border-white/10 bg-white/[0.03] text-slate-200 hover:border-orange/40",
                   )}
                 >
-                  <span className="text-sm font-semibold"><UiText source={"🏢 Daily Commute / One-Way"} /></span>
+                  <span className="text-sm font-semibold">
+                    <UiText source={"🏢 Daily Commute / One-Way"} />
+                  </span>
                   <span className="text-[10px] font-mono text-slate-400">
-                    <UiText source={"€0,30 → €0,38 from km 21"} /></span>
+                    {isUK
+                      ? "Ordinary commuting: no deduction"
+                      : translateUi("€0,30 → €0,38 from km 21")}
+                  </span>
                 </button>
               </div>
             </div>
@@ -447,19 +505,30 @@ export function KmTrackerSheet({
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <Label className="text-[10px] uppercase tracking-[0.2em] text-slate-400 flex items-center gap-2">
-                  <MapPin className="size-3.5 text-orange" strokeWidth={1.5} /> <UiText source={"Base address"} /></Label>
+                  <MapPin className="size-3.5 text-orange" strokeWidth={1.5} />{" "}
+                  <UiText source={"Base address"} />
+                </Label>
                 <Input
                   value={baseAddress}
                   onChange={(e) => setBaseAddress(e.target.value)}
-                  placeholder={registrationAddr || "e.g. 68159 Mannheim"}
+                  placeholder={
+                    registrationAddr || (isUK ? "Street and UK postcode" : "e.g. 68159 Mannheim")
+                  }
                   className="intake-input mt-2 h-10"
                 />
                 <p className="mt-1 text-[10px] text-slate-500">
-                  <UiText source={"Pre-filled from your registration postcode — accepts full street address."} /></p>
+                  <UiText
+                    source={
+                      "Pre-filled from your registration postcode — accepts full street address."
+                    }
+                  />
+                </p>
               </div>
               <div className="relative">
                 <Label className="text-[10px] uppercase tracking-[0.2em] text-slate-400 flex items-center gap-2">
-                  <MapPin className="size-3.5 text-orange" strokeWidth={1.5} /> <UiText source={"Destination"} /></Label>
+                  <MapPin className="size-3.5 text-orange" strokeWidth={1.5} />{" "}
+                  <UiText source={"Destination"} />
+                </Label>
                 <Input
                   value={destAddress}
                   onChange={(e) => {
@@ -491,21 +560,26 @@ export function KmTrackerSheet({
                             {d.label}
                           </span>
                           <span className="shrink-0 font-mono text-[10px] text-slate-500">
-                            ≈ {d.km} <UiText source={"km"} /></span>
+                            ≈ {d.km} <UiText source={"km"} />
+                          </span>
                         </button>
                       </li>
                     ))}
                   </ul>
                 )}
                 <p className="mt-1 text-[10px] text-slate-500">
-                  <UiText source={"Local suggestions — no external API calls."} /></p>
+                  {isUK
+                    ? "Enter the actual measured miles manually."
+                    : translateUi("Local suggestions — no external API calls.")}
+                </p>
               </div>
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <Label className="text-[10px] uppercase tracking-[0.2em] text-slate-400">
-                  <UiText source={"Trip date"} /></Label>
+                  <UiText source={"Trip date"} />
+                </Label>
                 <Input
                   type="date"
                   value={tripDate}
@@ -515,20 +589,22 @@ export function KmTrackerSheet({
               </div>
               <div>
                 <Label className="text-[10px] uppercase tracking-[0.2em] text-slate-400">
-                  <UiText source={"One-way km"} />{" "}
+                  One-way {unit}{" "}
                   {estimatedOneWay > 0 && !manualOneWayKm && (
                     <span className="ml-2 text-[10px] font-mono text-orange-glow">
-                      <UiText source={"auto ≈"} />{estimatedOneWay}
+                      <UiText source={"auto ≈"} />
+                      {estimatedOneWay}
                     </span>
                   )}
                 </Label>
                 <Input
                   type="number"
-                  inputMode="numeric"
+                  inputMode="decimal"
+                  step="0.1"
                   min={0}
                   value={manualOneWayKm}
                   onChange={(e) => setManualOneWayKm(e.target.value)}
-                  placeholder={estimatedOneWay > 0 ? String(estimatedOneWay) : translateUi("km")}
+                  placeholder={estimatedOneWay > 0 ? String(estimatedOneWay) : unit}
                   className="intake-input mt-2 h-10 font-mono"
                 />
               </div>
@@ -537,11 +613,15 @@ export function KmTrackerSheet({
             {/* Live draft preview — recalculates instantly with purpose + km */}
             <div className="rounded-xl border border-orange/25 bg-orange/5 px-4 py-3 text-sm text-slate-200 flex items-center justify-between">
               <span>
-                {purpose === "client" ? translateUi("Round-trip") : translateUi("One-way commute")} ·{" "}
-                <span className="font-mono text-white">{draftCalc.effectiveKm}  <UiText source={"km"} /></span>
+                {purpose === "client" ? translateUi("Round-trip") : translateUi("One-way commute")}{" "}
+                ·{" "}
+                <span className="font-mono text-white">
+                  {displayDistance(draftCalc.effectiveKm)} {unit}
+                </span>
               </span>
               <span className="font-mono font-semibold text-orange">
-                {fmt(draftCalc.deduction)} <UiText source={"deductible"} /></span>
+                {fmt(draftCalc.deduction)} <UiText source={"deductible"} />
+              </span>
             </div>
 
             <Button
@@ -549,51 +629,72 @@ export function KmTrackerSheet({
               onClick={logTrip}
               className="btn-glow btn-glow-hover w-full h-11 rounded-full font-semibold"
             >
-              <UiText source={"Log trip"} /></Button>
+              <UiText source={"Log trip"} />
+            </Button>
           </div>
 
           {/* Live totalizer metrics */}
           <div className="grid grid-cols-2 gap-3">
             <div className="rounded-xl border border-white/10 bg-white/[0.04] p-4">
               <Label className="text-[10px] uppercase tracking-[0.2em] text-slate-400">
-                <UiText source={"Total mileage"} /></Label>
+                <UiText source={"Total mileage"} />
+              </Label>
               <p className="mt-2 font-display text-3xl font-bold text-white">
-                {totalKm.toLocaleString("de-DE")}{" "}
-                <span className="text-sm text-slate-400 font-normal"><UiText source={"km"} /></span>
+                {displayDistance(totalKm).toLocaleString(isUK ? "en-GB" : "de-DE")}{" "}
+                <span className="text-sm text-slate-400 font-normal">{unit}</span>
               </p>
-              <p className="mt-2 text-[11px] text-slate-500"><UiText source={"Deductible total"} /></p>
+              <p className="mt-2 text-[11px] text-slate-500">
+                <UiText source={"Deductible total"} />
+              </p>
               <p className="text-sm font-semibold text-white">{fmt(mileageDeduction)}</p>
             </div>
 
-            <div className="rounded-xl border border-white/10 bg-white/[0.04] p-4">
-              <Label className="text-[10px] uppercase tracking-[0.2em] text-slate-400">
-                <UiText source={"Receipts logged"} /></Label>
-              <p className="mt-2 font-display text-3xl font-bold text-white">{fmt(grossIncome)}</p>
-              <p className="mt-2 text-[11px] text-slate-500"><UiText source={"MwSt (19%) out"} /></p>
-              <p className="text-sm font-semibold text-white">{fmt(mwstOut)}</p>
-            </div>
+            {!isUK && (
+              <div className="rounded-xl border border-white/10 bg-white/[0.04] p-4">
+                <Label className="text-[10px] uppercase tracking-[0.2em] text-slate-400">
+                  <UiText source={"Receipts logged"} />
+                </Label>
+                <p className="mt-2 font-display text-3xl font-bold text-white">
+                  {fmt(grossIncome)}
+                </p>
+                <p className="mt-2 text-[11px] text-slate-500">
+                  <UiText source={"MwSt (19%) out"} />
+                </p>
+                <p className="text-sm font-semibold text-white">{fmt(mwstOut)}</p>
+              </div>
+            )}
           </div>
 
-          <div className="rounded-2xl border border-orange/30 bg-gradient-to-br from-orange/10 to-orange/5 p-5">
-            <div className="flex items-center justify-between">
-              <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-orange-glow">
-                <UiText source={"Finanzamt reserve"} /></p>
-              <span className="rounded-full bg-orange/20 px-2 py-0.5 text-[10px] font-semibold text-orange-glow">
-                <UiText source={"27.5% net + MwSt"} /></span>
+          {!isUK && (
+            <div className="rounded-2xl border border-orange/30 bg-gradient-to-br from-orange/10 to-orange/5 p-5">
+              <div className="flex items-center justify-between">
+                <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-orange-glow">
+                  <UiText source={"Finanzamt reserve"} />
+                </p>
+                <span className="rounded-full bg-orange/20 px-2 py-0.5 text-[10px] font-semibold text-orange-glow">
+                  <UiText source={"27.5% net + MwSt"} />
+                </span>
+              </div>
+              <p className="mt-2 font-display text-4xl font-bold text-white">
+                {fmt(finanzReserve)}
+              </p>
+              <p className="mt-1 text-[11px] text-slate-300">
+                <UiText source={"Auto-recalculated from"} /> {fmt(Math.max(0, net))}{" "}
+                <UiText source={"net (income − MwSt − mileage) plus outstanding MwSt liability."} />
+              </p>
             </div>
-            <p className="mt-2 font-display text-4xl font-bold text-white">{fmt(finanzReserve)}</p>
-            <p className="mt-1 text-[11px] text-slate-300">
-              <UiText source={"Auto-recalculated from"} />{fmt(Math.max(0, net))} <UiText source={"net (income − MwSt − mileage) plus outstanding MwSt liability."} /></p>
-          </div>
+          )}
 
           {/* Immutable trip log */}
           {trips.length > 0 && (
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-slate-400">
-                  <UiText source={"Recent trips · immutable ledger"} /></p>
+                  <UiText source={"Recent trips · immutable ledger"} />
+                </p>
                 <span className="text-[9px] uppercase tracking-widest text-emerald-300/80">
-                  <UiText source={"🔒 GoBD locked"} /></span>
+                  {isUK ? "Recorded trips" : translateUi("🔒 GoBD locked")}
+                </span>
               </div>
               {trips.slice(0, 6).map((t) => (
                 <div
@@ -609,11 +710,13 @@ export function KmTrackerSheet({
                         {t.to}
                       </p>
                       <p className="text-[10px] text-slate-500">
-                        {t.date} · {t.effectiveKm}  <UiText source={"km ·"} /> {fmt(t.deduction)}
+                        {t.date} · {displayDistance(t.effectiveKm)} {unit} ·{" "}
+                        {fmt(isUK ? (allowances.get(t.id) ?? 0) : t.deduction)}
                       </p>
                     </div>
                     <span className="font-mono text-xs font-semibold text-white">
-                      {t.effectiveKm} <UiText source={"km"} /></span>
+                      {displayDistance(t.effectiveKm)} {unit}
+                    </span>
                   </div>
                   <button
                     type="button"

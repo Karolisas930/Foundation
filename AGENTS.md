@@ -18,5 +18,8 @@
 
 - Staff hours and receipt writes use authenticated server functions with membership-derived ownership, stable client ids, and insert-only retries; this prevents cross-company access and resetting approved hours.
 - Daily Log hours and receipts use an account-scoped IndexedDB outbox; expense JSON is tagged staff_expense and excluded from customer invoices so expense totals cannot become revenue.
+- Shared help-board reads are limited to verified contractors or the request author; anonymous pending-project inserts must stay unclaimed and field-validated in RLS because guest submission is intentionally public.
+- Resolve regional tax labels from the saved profile country; keep trips in canonical kilometers and convert only UK entry/display, so existing German records remain compatible.
+- UK mileage uses the April 6 tax year and chronological business-only car/van allowances in regional-tax.ts; exports are accountant summaries, never proof of HMRC connectivity or eligibility.
 
 - Contractor Service Area uses the shared country list and ISO codes in drafts, auth metadata and profiles; German address lookups run only for DE so other countries cannot receive German addresses.

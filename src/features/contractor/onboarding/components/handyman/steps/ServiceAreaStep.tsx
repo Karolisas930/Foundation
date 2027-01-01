@@ -65,22 +65,33 @@ export function ServiceAreaStep(props: Props) {
 
   return (
     <section id="area" className={CARD_CLS}>
-      <h2 className={HEADER_CLS}><UiText source={"Service area"} /></h2>
+      <h2 className={HEADER_CLS}>
+        <UiText source={"Service area"} />
+      </h2>
       <div>
-        <Label htmlFor="serviceCountry" className="text-white"><UiText source={"Country"} /></Label>
-        <div className="mt-2"><CountrySelect id="serviceCountry" value={country} onChange={setCountry} /></div>
+        <Label htmlFor="serviceCountry" className="text-white">
+          <UiText source={"Country"} />
+        </Label>
+        <div className="mt-2">
+          <CountrySelect id="serviceCountry" value={country} onChange={setCountry} />
+        </div>
       </div>
       <div className="grid gap-4 sm:grid-cols-3">
         <div>
           <Label htmlFor="postalCode" className="text-white">
-            <UiText source={"Postal code"} /></Label>
+            <UiText source={"Postal code"} />
+          </Label>
           <Input
             id="postalCode"
             inputMode={country === "DE" ? "numeric" : "text"}
             maxLength={country === "DE" ? 5 : 12}
             placeholder={country === "DE" ? "68159" : translateUi("Postal code")}
             value={postalCode}
-            onChange={(e) => setPostalCode(country === "DE" ? e.target.value.replace(/\D/g, "") : e.target.value.toUpperCase())}
+            onChange={(e) =>
+              setPostalCode(
+                country === "DE" ? e.target.value.replace(/\D/g, "") : e.target.value.toUpperCase(),
+              )
+            }
             onBlur={() => onTouch("postalCode")}
             className={cn(
               "intake-input mt-2",
@@ -93,7 +104,8 @@ export function ServiceAreaStep(props: Props) {
         </div>
         <div>
           <Label htmlFor="city" className="text-white">
-            <UiText source={"City"} /></Label>
+            <UiText source={"City"} />
+          </Label>
           <Input
             id="city"
             maxLength={120}
@@ -108,14 +120,21 @@ export function ServiceAreaStep(props: Props) {
         </div>
         <div>
           <Label htmlFor="state" className="text-white">
-            <UiText source={"State"} /></Label>
+            <UiText source={"State"} />
+          </Label>
           <Input
             id="state"
             readOnly={country === "DE"}
             onChange={(e) => setStateName(e.target.value)}
-            placeholder={country === "DE" ? translateUi("Auto-detected") : translateUi("State / region")}
+            placeholder={
+              country === "DE" ? translateUi("Auto-detected") : translateUi("State / region")
+            }
             value={stateName}
-            aria-label={country === "DE" ? translateUi("State (auto-detected from postcode)") : translateUi("State / region")}
+            aria-label={
+              country === "DE"
+                ? translateUi("State (auto-detected from postcode)")
+                : translateUi("State / region")
+            }
             className="intake-input mt-2 cursor-default text-slate-300"
           />
         </div>
@@ -124,20 +143,23 @@ export function ServiceAreaStep(props: Props) {
       {cityAutoFilled && (city || stateName) && (
         <p className="flex items-center gap-1.5 rounded-md border border-emerald-400/25 bg-emerald-400/8 px-3 py-2 text-[11px] font-medium text-emerald-200">
           <Sparkles className="size-3 text-emerald-300" />
-          <UiText source={"We auto-filled"} /><span className="text-white">{city}</span>
+          <UiText source={"We auto-filled"} />
+          <span className="text-white">{city}</span>
           {stateName ? (
             <>
               {" "}
               · <span className="text-white">{stateName}</span>
             </>
           ) : null}{" "}
-          <UiText source={"from your postcode. Edit if needed."} /></p>
+          <UiText source={"from your postcode. Edit if needed."} />
+        </p>
       )}
 
       <div className="grid gap-4 sm:grid-cols-[1fr_140px]">
         <div>
           <Label htmlFor="streetAddress" className="text-white">
-            <UiText source={"Street name"} /><span className="text-orange">*</span>
+            <UiText source={"Street name"} />
+            <span className="text-orange">*</span>
           </Label>
           <div className="mt-2">
             <StreetAutocomplete
@@ -145,7 +167,11 @@ export function ServiceAreaStep(props: Props) {
               required
               maxLength={200}
               placeholder={
-                country !== "DE" ? translateUi("Street name") : /^\d{5}$/.test(postalCode) ? "e.g. Hauptstraße" : "Enter postcode first…"
+                country !== "DE"
+                  ? translateUi("Street name")
+                  : /^\d{5}$/.test(postalCode)
+                    ? "e.g. Hauptstraße"
+                    : "Enter postcode first…"
               }
               value={streetAddress}
               postalCode={country === "DE" ? postalCode : undefined}
@@ -173,7 +199,8 @@ export function ServiceAreaStep(props: Props) {
         </div>
         <div>
           <Label htmlFor="houseNumber" className="text-white">
-            <UiText source={"House no."} /><span className="text-orange">*</span>
+            <UiText source={"House no."} />
+            <span className="text-orange">*</span>
           </Label>
           <Input
             id="houseNumber"
@@ -195,13 +222,18 @@ export function ServiceAreaStep(props: Props) {
         </div>
       </div>
       <p className="text-[11px] leading-5 text-slate-400">
-        {country === "DE" ? translateUi("Start typing your street — we'll suggest matches for your postcode.") : translateUi("Enter your business address for the selected country.")}
+        {country === "DE"
+          ? translateUi("Start typing your street — we'll suggest matches for your postcode.")
+          : translateUi("Enter your business address for the selected country.")}
       </p>
       <div>
         <div className="mb-2 flex items-center justify-between">
           <Label htmlFor="radius" className="text-white">
-            <UiText source={"Service radius"} /></Label>
-          <span className="text-xs font-medium text-slate-400">{radius[0]}  <UiText source={"km"} /></span>
+            <UiText source={"Service radius"} />
+          </Label>
+          <span className="text-xs font-medium text-slate-400">
+            {radius[0]} <UiText source={"km"} />
+          </span>
         </div>
         <div className="flex items-center gap-3">
           <Slider
@@ -235,10 +267,14 @@ export function ServiceAreaStep(props: Props) {
               className="h-12 w-20 text-center text-base font-semibold"
               aria-label={translateUi("Service radius in kilometres")}
             />
-            <span className="text-sm font-medium text-slate-400"><UiText source={"km"} /></span>
+            <span className="text-sm font-medium text-slate-400">
+              <UiText source={"km"} />
+            </span>
           </div>
         </div>
-        <p className="mt-1.5 text-[11px] text-slate-400"><UiText source={"Measured from your business address."} /></p>
+        <p className="mt-1.5 text-[11px] text-slate-400">
+          <UiText source={"Measured from your business address."} />
+        </p>
       </div>
     </section>
   );

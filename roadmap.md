@@ -1,5 +1,10 @@
 # Roadmap — Supabase migration finishing work
 
+## GitHub snapshot import — December 14
+- [x] Import 92 changed/new source files from Foundation main at e39340bdd6f0c88efea526f97cd8b83b06b4e1c6, preserving workshop connection settings and generated files.
+- [x] Verify the imported test suite (40 tests) with browser-dependent tests configured for jsdom.
+- [ ] Copy protected migration history differences: drizzle/migrations/0023_verification_kinds_business_docs.sql, supabase/migrations/20261127230000_storage_bucket_policies.sql, and supabase/migrations/20261202090000_verification_doc_kinds.sql. Code import must not apply SQL or change live data.
+
 - [x] Publish the generated verification-document route registration to GitHub without overwriting other changes (795e2fc).
 - [ ] Copy GitHub migration files 0017–0023 and their journal into the workspace — blocked by platform protection of migration files; do not apply or replay SQL just to copy history.
 
@@ -31,3 +36,20 @@
 - [ ] Step 3: Before/after photos from Daily Log to site_diary_entries and private R2 staff diary keys, with offline thumbnails and stable-id upload retries.
 - [x] Step 4: Contractor Service Area country picker, international postcode entry, draft/metadata/profile persistence; desktop/mobile preview checked and all 45 tests pass. Live signup waits on the deployed account and country-column SQL.
 - [ ] Deployment checklist: real staff invite email and acceptance, owner read-back of employee hours/expenses, homeowner job posting and notifications.
+
+## UK mileage and tax export
+- [x] Adapt Finance labels by saved profile country, preserving Germany.
+- [x] Convert UK miles to existing kilometer storage and calculate tax-year mileage allowances.
+- [x] Provide UK accountant CSV summary without claiming government connectivity.
+- [x] Run calculation tests, code checks and preview checks: 46 tests pass; UK menu, CSV download, draft mileage and German labels verified with simulated responses.
+- [ ] Verify real UK account saves and reloads; temporary auth account could not attach to this Cloud database, so live persistence remains unverified.
+
+## GitHub synchronization — December 16
+- [x] Import GitHub country-selection commit 6468b09 without losing workshop tax, worker-menu or security updates.
+- [x] Verify the combined code and tests: all 50 tests pass.
+- [ ] Push only workshop changes on top of the latest GitHub commit and verify matching source files.
+
+## GitHub synchronization — January 1
+- [x] Download GitHub main d4cfee4 and combine translations with workshop worker, security, country and regional-tax updates without replacing connection settings.
+- [x] Verify combined tests (50 pass), clean code checks, Finnish/German/Lithuanian switching, refresh persistence and the mobile picker.
+- [ ] Push the combined changes on top of the latest GitHub main without overwriting newer edits, then verify matching files.

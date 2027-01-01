@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import "fake-indexeddb/auto";
 import { clear } from "idb-keyval";
 import { act } from "react";

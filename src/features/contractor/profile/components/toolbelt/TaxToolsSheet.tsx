@@ -1,4 +1,4 @@
-import { UiText, useUiLanguage } from "@/i18n/ui";
+import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 /**
  * TaxToolsSheet — coordinator. Wires data + computations + sub-panels.
  */
@@ -20,6 +20,8 @@ import { TaxVatFields } from "./tax-tools/TaxVatFields";
 import { TaxExportsSection } from "./tax-tools/TaxExportsSection";
 import { useTaxData } from "./tax-tools/useTaxData";
 import { QUARTERS, useTaxComputations, type QuarterKey } from "./tax-tools/tax-calc";
+import { isUkCountry, taxExportLabel } from "@/lib/regional-tax";
+import { UkTaxSummary } from "./tax-tools/UkTaxSummary";
 
 export function TaxToolsSheet({
   open,
@@ -29,9 +31,10 @@ export function TaxToolsSheet({
   onOpenChange: (o: boolean) => void;
 }) {
   useUiLanguage();
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
+  const isUK = isUkCountry(profile?.country);
   const userId = user?.id ?? null;
-  const { loading, invoices, receipts, trips, settings } = useTaxData(open, userId);
+  const { loading, error, invoices, receipts, trips, settings } = useTaxData(open, userId);
 
   const [year, setYear] = useState(new Date().getFullYear());
   const [quarter, setQuarter] = useState<QuarterKey>("all");
@@ -47,33 +50,49 @@ export function TaxToolsSheet({
         <SheetHeader className="px-6 pt-6">
           <SheetTitle className="flex items-center gap-2 text-white">
             <Scale className="size-5 text-orange" strokeWidth={1.5} />
-            <UiText source={"Tax Tools"} /></SheetTitle>
-          <SheetDescription><UiText source={"VAT, profit and mileage allowance — at a glance."} /></SheetDescription>
+            {translateUi(taxExportLabel(profile?.country))}
+          </SheetTitle>
+          <SheetDescription>
+            {isUK
+              ? "Business miles, receipts and invoices — a UK tax-year summary for your accountant, not a direct HMRC submission."
+              : "VAT, profit and mileage allowance — export a DATEV CSV or PDF summary for your accountant."}
+          </SheetDescription>
         </SheetHeader>
 
-        <div className="px-6 pt-4">
-          <div className="flex flex-wrap gap-1.5">
-            {c.availableYears.map((y) => (
-              <Chip key={y} active={year === y} onClick={() => setYear(y)}>
-                {y}
-              </Chip>
-            ))}
+        {!isUK && (
+          <div className="px-6 pt-4">
+            <div className="flex flex-wrap gap-1.5">
+              {c.availableYears.map((y) => (
+                <Chip key={y} active={year === y} onClick={() => setYear(y)}>
+                  {y}
+                </Chip>
+              ))}
+            </div>
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              {QUARTERS.map((q) => (
+                <Chip key={q.key} active={quarter === q.key} onClick={() => setQuarter(q.key)}>
+                  {q.label}
+                </Chip>
+              ))}
+            </div>
           </div>
-          <div className="mt-1.5 flex flex-wrap gap-1.5">
-            {QUARTERS.map((q) => (
-              <Chip key={q.key} active={quarter === q.key} onClick={() => setQuarter(q.key)}>
-                {q.label}
-              </Chip>
-            ))}
-          </div>
-        </div>
+        )}
 
         {loading && (
           <div className="flex items-center justify-center gap-2 px-6 py-16 text-sm text-white/60">
-            <Loader2 className="size-4 animate-spin" /> <UiText source={"Loading data…"} /></div>
+            <Loader2 className="size-4 animate-spin" /> <UiText source={"Loading data…"} />
+          </div>
         )}
 
-        {!loading && (
+        {error && (
+          <p role="alert" className="px-6 pt-5 text-destructive">
+            {error} Close and reopen to retry.
+          </p>
+        )}
+        {!loading && !error && isUK && (
+          <UkTaxSummary invoices={invoices} receipts={receipts} trips={trips} />
+        )}
+        {!loading && !error && !isUK && (
           <>
             <TaxDeductionSummary
               revenueNet={c.revenueNet}
@@ -105,10 +124,16 @@ export function TaxToolsSheet({
                 <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-white/10 bg-white/[0.02] px-6 py-8 text-center">
                   <Inbox className="size-8 text-white/40" strokeWidth={1.5} />
                   <p className="text-sm font-semibold text-white/80">
-                    <UiText source={"No data yet for"} />{c.periodLabel}
+                    <UiText source={"No data yet for"} />
+                    {c.periodLabel}
                   </p>
                   <p className="max-w-xs text-xs text-white/50">
-                    <UiText source={"Create invoices, add receipts or log trips — the breakdown will appear here automatically."} /></p>
+                    <UiText
+                      source={
+                        "Create invoices, add receipts or log trips — the breakdown will appear here automatically."
+                      }
+                    />
+                  </p>
                 </div>
               </section>
             )}
@@ -135,7 +160,8 @@ export function TaxToolsSheet({
 
         <div className="px-6 pb-8 pt-6">
           <Button variant="outline" className="w-full" onClick={() => onOpenChange(false)}>
-            <X className="h-4 w-4" strokeWidth={1.5} /> <UiText source={"Close"} /></Button>
+            <X className="h-4 w-4" strokeWidth={1.5} /> <UiText source={"Close"} />
+          </Button>
         </div>
       </SheetContent>
     </Sheet>

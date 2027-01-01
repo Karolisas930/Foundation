@@ -36,6 +36,7 @@ import {
 import { TRADE_SPECIALTIES, TRADE_SPECIALTY_IDS } from "@/api/db/schema";
 import type { Section } from "./menu-types";
 import type { SectionHandlers } from "./useMenuSections";
+import { isUkCountry, taxExportLabel } from "@/lib/regional-tax";
 
 type NavigateFn = ReturnType<typeof useNavigate>;
 
@@ -53,6 +54,7 @@ export function getContractorSections(
   soon: (label: string) => void,
   bsStatus: BsStatus,
   handlers: SectionHandlers,
+  country?: string | null,
 ): Section[] {
   const {
     setOpen,
@@ -84,7 +86,12 @@ export function getContractorSections(
           },
         },
         { key: "calendar", label: translateUi("Calendar"), icon: CalendarIcon, route: "calendar" },
-        { key: "notifications", label: translateUi("Notifications"), icon: Bell, route: "notifications" },
+        {
+          key: "notifications",
+          label: translateUi("Notifications"),
+          icon: Bell,
+          route: "notifications",
+        },
       ],
     },
     {
@@ -175,7 +182,7 @@ export function getContractorSections(
       items: [
         {
           key: "km",
-          label: translateUi("KM Tracker"),
+          label: isUkCountry(country) ? "Miles Tracker" : translateUi("KM Tracker"),
           icon: Gauge,
           action: () => {
             setOpen(false);
@@ -202,12 +209,13 @@ export function getContractorSections(
         },
         {
           key: "tax-tools",
-          label: translateUi("Tax Tools"),
+          label: translateUi(taxExportLabel(country)),
           icon: Scale,
           action: () => {
             setOpen(false);
             setTaxToolsOpen(true);
           },
+          hint: "CSV & PDF",
         },
         {
           key: "bank-details",
@@ -227,7 +235,12 @@ export function getContractorSections(
       defaultOpen: false,
       items: [
         { key: "team-staff", label: translateUi("Team & Staff"), icon: UsersRound, route: "team" },
-        { key: "staff-hours", label: translateUi("Staff Hours"), icon: Clock, route: "staff-hours" },
+        {
+          key: "staff-hours",
+          label: translateUi("Staff Hours"),
+          icon: Clock,
+          route: "staff-hours",
+        },
         {
           key: "staff-locations",
           label: translateUi("Staff Locations"),
@@ -277,8 +290,18 @@ export function getContractorSections(
       collapsible: true,
       defaultOpen: false,
       items: [
-        { key: "performance", label: translateUi("Performance"), icon: BarChart3, route: "performance" },
-        { key: "reports", label: translateUi("Downloads & Reports"), icon: PieChart, route: "reports" },
+        {
+          key: "performance",
+          label: translateUi("Performance"),
+          icon: BarChart3,
+          route: "performance",
+        },
+        {
+          key: "reports",
+          label: translateUi("Downloads & Reports"),
+          icon: PieChart,
+          route: "reports",
+        },
       ],
     },
     {
@@ -293,7 +316,12 @@ export function getContractorSections(
           icon: CreditCard,
           action: () => soon("Subscription & Billing"),
         },
-        { key: "preferences", label: translateUi("Preferences"), icon: Settings, route: "settings" },
+        {
+          key: "preferences",
+          label: translateUi("Preferences"),
+          icon: Settings,
+          route: "settings",
+        },
       ],
     },
     {
