@@ -35,17 +35,16 @@ import {
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import {
-  addPhoto,
   addReceipt,
   addTimeLog,
   loadTeam,
   readFileAsDataUrl,
-  removePhoto,
   subscribeTeam,
   type TeamMember,
 } from "@/features/contractor/team/team-store";
 import { useTeamMembers } from "@/features/contractor/team/hooks/useTeamMembers";
 import { useTeamPermissions } from "@/features/contractor/team/hooks/useTeamPermissions";
+import { validateStaffPhotoFile } from "@/lib/staff-activity.shared";
 import { useStaffActivitySync } from "@/features/contractor/team/hooks/useStaffActivitySync";
 
 type StaffActivitySync = ReturnType<typeof useStaffActivitySync>;
@@ -164,7 +163,7 @@ export function DailyLog() {
           <ReceiptsSection member={member} activitySync={activitySync} />
         </TabsContent>
         <TabsContent value="photos" className="mt-4">
-          <PhotosSection member={member} />
+          <PhotosSection member={member} activitySync={activitySync} canUpload={!permissions.loading && permissions.permissions.canUploadPhotos} />
         </TabsContent>
       </Tabs>
     </div>
@@ -523,8 +522,10 @@ function ReceiptsSection({
 
 /* --------------------------- Photos --------------------------- */
 
-function PhotosSection({ member }: { member: TeamMember }) {
+function PhotosSection({ member, activitySync, canUpload }: { member: TeamMember; activitySync: StaffActivitySync; canUpload: boolean }) {
   useUiLanguage();
+  const [saving, setSaving] = useState(false);
+  const photos = activitySync.photos.filter((photo) => photo.memberId === member.id);
   const [kind, setKind] = useState<"before" | "after">("before");
   const [jobRef, setJobRef] = useState("");
   const [note, setNote] = useState("");
@@ -532,13 +533,22 @@ function PhotosSection({ member }: { member: TeamMember }) {
   async function onFile(e: React.ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0];
     if (!f) return;
+    setSaving(true);
     try {
+      if (!canUpload) throw new Error("Your company has not allowed you to upload photos.");
+      if (!jobRef.trim()) throw new Error("Enter a job reference before adding a photo.");
+      validateStaffPhotoFile(f);
       const dataUrl = await readFileAsDataUrl(f);
-      addPhoto(member.id, { kind, jobRef: jobRef || undefined, note: note || undefined, dataUrl });
-      toast.success("Photo added");
+      await activitySync.enqueuePhoto(member.id, member.name, {
+        id: crypto.randomUUID(), kind, jobRef: jobRef.trim(), note: note.trim(), dataUrl,
+        fileName: f.name, fileType: f.type, createdAt: new Date().toISOString(), syncStatus: "pending",
+      });
+      toast.success("Photo saved on this device · will sync when connected");
+      void activitySync.flush();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Upload failed");
     }
+    setSaving(false);
     e.target.value = "";
   }
 
@@ -546,30 +556,32 @@ function PhotosSection({ member }: { member: TeamMember }) {
     <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
       <div className="grid gap-3 sm:grid-cols-4">
         <div className="sm:col-span-1">
-          <Label><UiText source={"Type"} /></Label>
+          <Label><UiText source="Type" /></Label>
           <Select value={kind} onValueChange={(v) => setKind(v as "before" | "after")}>
             <SelectTrigger className="mt-1">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="before"><UiText source={"Before"} /></SelectItem>
-              <SelectItem value="after"><UiText source={"After"} /></SelectItem>
+              <SelectItem value="before"><UiText source="Before" /></SelectItem>
+              <SelectItem value="after"><UiText source="After" /></SelectItem>
             </SelectContent>
           </Select>
         </div>
         <div className="sm:col-span-3">
-          <Label><UiText source={"Job ref (optional)"} /></Label>
-          <Input value={jobRef} onChange={(e) => setJobRef(e.target.value)} className="mt-1" />
+          <Label htmlFor="photo-job"><UiText source="Job reference" /></Label>
+          <Input id="photo-job" value={jobRef} onChange={(e) => setJobRef(e.target.value)} className="mt-1" />
         </div>
         <div className="sm:col-span-4">
-          <Label><UiText source={"Note (optional)"} /></Label>
+          <Label>Note (optional)</Label>
           <Input value={note} onChange={(e) => setNote(e.target.value)} className="mt-1" />
         </div>
         <div className="sm:col-span-4">
-          <Label><UiText source={"Upload photo"} /></Label>
+          <Label htmlFor="job-photo"><UiText source="Upload photo · maximum 5 MB" /></Label>
           <Input
             type="file"
-            accept="image/*"
+            id="job-photo"
+            disabled={saving || !canUpload}
+            accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
             capture="environment"
             onChange={onFile}
             className="mt-1"
@@ -578,10 +590,10 @@ function PhotosSection({ member }: { member: TeamMember }) {
       </div>
 
       <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
-        {member.photos.length === 0 && (
-          <p className="col-span-full text-xs text-white/50"><UiText source={"No photos yet."} /></p>
+        {photos.length === 0 && (
+          <p className="col-span-full text-xs text-white/50"><UiText source="No photos yet." /></p>
         )}
-        {member.photos
+        {photos
           .slice()
           .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
           .map((p) => (
@@ -589,7 +601,8 @@ function PhotosSection({ member }: { member: TeamMember }) {
               key={p.id}
               className="group relative overflow-hidden rounded-xl border border-white/10 bg-white/[0.03]"
             >
-              <img src={p.dataUrl} alt="" className="aspect-square w-full object-cover" />
+              <img src={p.dataUrl} alt={`${p.kind} · ${p.jobRef ?? "Job photo"}`} width={320} height={320} loading="lazy" className="aspect-square w-full object-cover" />
+              <span className="absolute right-2 bottom-2 z-10 rounded bg-black/70 px-2 py-1 text-xs text-white">{p.syncStatus === "synced" ? translateUi("Synced") : translateUi("Waiting to sync")}</span>
               <span
                 className={
                   "absolute left-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider " +
@@ -601,8 +614,8 @@ function PhotosSection({ member }: { member: TeamMember }) {
                 {p.kind}
               </span>
               <button
-                onClick={() => removePhoto(member.id, p.id)}
-                className="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-black/60 text-white/80 opacity-0 transition group-hover:opacity-100 hover:bg-red-500/80 hover:text-white"
+                onClick={() => void activitySync.removePhoto(member.id, p.id).catch((error: unknown) => toast.error(error instanceof Error ? error.message : "Could not delete photo"))}
+                className="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-black/60 text-white/80 transition hover:bg-red-500/80 hover:text-white"
                 aria-label={translateUi("Delete photo")}
               >
                 <X className="h-3.5 w-3.5" />

@@ -23,3 +23,5 @@
 - UK mileage uses the April 6 tax year and chronological business-only car/van allowances in regional-tax.ts; exports are accountant summaries, never proof of HMRC connectivity or eligibility.
 
 - Contractor Service Area uses the shared country list and ISO codes in drafts, auth metadata and profiles; German address lookups run only for DE so other countries cannot receive German addresses.
+
+- Staff job photos use authenticated photo functions, membership-derived permissions, private diary keys and insert-only stable-id retries; photo bytes stay in the account-scoped IndexedDB queue, never roster localStorage.

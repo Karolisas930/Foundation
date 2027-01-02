@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  staffPhotoFieldsSchema, validateStaffPhotoFile,
   isCustomerInvoiceData,
   isStaffExpenseEntry,
   staffHoursInputSchema,
   staffReceiptFieldsSchema,
 } from "./staff-activity.shared";
-import { staffReceiptKey } from "./storage-tree";
+import { staffReceiptKey, staffPhotoKey } from "./storage-tree";
 
 const base = {
   id: "6b170c1c-ef2f-4a35-9792-c65f258f3175",
@@ -74,5 +75,26 @@ describe("staff activity rules", () => {
     ).toBe(
       `private/companies/5f3257a4-f28d-4c1b-a5c1-2f32ea231a67/team/${base.id}/receipts/2026-12-12/${base.id}_fuel_receipt.jpg`,
     );
+  });
+});
+
+
+describe("staff photo rules", () => {
+  it("requires before/after tagging and a non-empty job reference", () => {
+    const input = { ...base, kind: "before", jobRef: "Roof repairs", note: "Arrival" };
+    expect(staffPhotoFieldsSchema.parse(input).kind).toBe("before");
+    expect(staffPhotoFieldsSchema.safeParse({ ...input, kind: "other" }).success).toBe(false);
+    expect(staffPhotoFieldsSchema.safeParse({ ...input, jobRef: " " }).success).toBe(false);
+  });
+  it("accepts only non-empty supported photo files within 5 MB", () => {
+    expect(() => validateStaffPhotoFile(new File(["photo"], "roof.png", { type: "image/png" }))).not.toThrow();
+    expect(() => validateStaffPhotoFile(new File(["pdf"], "roof.pdf", { type: "application/pdf" }))).toThrow("Choose a");
+    expect(() => validateStaffPhotoFile(new File([], "empty.png", { type: "image/png" }))).toThrow("non-empty");
+    expect(() => validateStaffPhotoFile(new File([new Uint8Array(5 * 1024 * 1024 + 1)], "big.png", { type: "image/png" }))).toThrow("under 5 MB");
+  });
+  it("uses a private company/staff/date diary path that is stable across retries", () => {
+    const key = staffPhotoKey("company-1", "staff-1", base.id, "2027-01-01", "roof photo.png");
+    expect(key).toBe(`private/companies/company-1/team/staff-1/diary/2027-01-01/${base.id}_roof_photo.png`);
+    expect(staffPhotoKey("company-1", "staff-1", base.id, "2027-01-01", "roof photo.png")).toBe(key);
   });
 });

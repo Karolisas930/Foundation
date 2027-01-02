@@ -24,6 +24,9 @@ import {
   useSiteDiaryEntries,
   useSiteDiaryJobs,
 } from "@/features/contractor/team/site-diary-store";
+import { useStaffActivitySync } from "../hooks/useStaffActivitySync";
+import { useTeamPermissions } from "../hooks/useTeamPermissions";
+import { photoDiaryEntries, photoDiaryJobs } from "../staff-photo-diary";
 import { PhotosPanel } from "./site-diary/PhotosPanel";
 import { VoicePanel } from "./site-diary/VoicePanel";
 import { ReceiptsPanel } from "./site-diary/ReceiptsPanel";
@@ -49,7 +52,10 @@ export function SiteDiarySheet({
   onOpenChange: (o: boolean) => void;
 }) {
   useUiLanguage();
-  const jobs = useSiteDiaryJobs();
+  const localJobs = useSiteDiaryJobs();
+  const photoSync = useStaffActivitySync();
+  const staff = useTeamPermissions();
+  const jobs = photoDiaryJobs(localJobs, photoSync.photos);
   const [jobId, setJobId] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("photos");
 
@@ -65,7 +71,8 @@ export function SiteDiarySheet({
   }, [open]);
 
   const activeJob = jobs.find((j) => j.id === jobId) ?? null;
-  const entries = useSiteDiaryEntries(jobId ?? undefined);
+  const localEntries = useSiteDiaryEntries(jobId ?? undefined);
+  const entries = [...localEntries, ...photoDiaryEntries(photoSync.photos, jobId ?? undefined)];
 
   const [savedFlash, setSavedFlash] = useState<number>(0);
   const prevCountRef = useRef(entries.length);
@@ -186,7 +193,9 @@ export function SiteDiarySheet({
             </div>
           ) : (
             <>
-              {tab === "photos" && <PhotosPanel job={activeJob} entries={entries} />}
+              {tab === "photos" && <PhotosPanel job={activeJob} entries={entries} photoSync={photoSync}
+                memberId={staff.memberId ?? "owner"} memberName={staff.memberName ?? "Owner"}
+                canUpload={!staff.loading && staff.permissions.canUploadPhotos} />}
               {tab === "voice" && <VoicePanel job={activeJob} entries={entries} />}
               {tab === "receipts" && <ReceiptsPanel job={activeJob} entries={entries} />}
               {tab === "signature" && <SignaturePanel job={activeJob} entries={entries} />}

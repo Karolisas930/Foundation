@@ -24,12 +24,14 @@ export function getR2() {
   }
   const base = `https://${host}/${bucket}`;
   return {
-    async put(key: string, body: ArrayBuffer, contentType: string) {
+    async put(key: string, body: ArrayBuffer, contentType: string, onlyIfAbsent = false) {
       const res = await client.fetch(`${base}/${key}`, {
         method: "PUT",
         body,
-        headers: { "Content-Type": contentType },
+        headers: { "Content-Type": contentType, ...(onlyIfAbsent ? { "If-None-Match": "*" } : {}) },
       });
+      // Stable-id photo retries must never replace bytes from an earlier successful upload.
+      if (onlyIfAbsent && res.status === 412) return;
       if (!res.ok) throw new Error(`R2 upload failed [${res.status}]: ${await res.text()}`);
     },
     async get(key: string) {

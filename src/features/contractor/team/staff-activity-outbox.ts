@@ -1,5 +1,5 @@
 import { get, update } from "idb-keyval";
-import type { ReceiptEntry, TimeLog } from "./team-store";
+import type { JobPhoto, ReceiptEntry, TimeLog } from "./team-store";
 
 export type PendingHoursOperation = {
   kind: "hours";
@@ -13,7 +13,12 @@ export type PendingReceiptOperation = {
   entry: ReceiptEntry & { memberId: string; memberName: string; fileName?: string; fileType?: string };
 };
 
-export type PendingStaffOperation = PendingHoursOperation | PendingReceiptOperation;
+export type PendingPhotoOperation = {
+  kind: "photo";
+  userId: string;
+  entry: JobPhoto & { memberId: string; memberName: string };
+};
+export type PendingStaffOperation = PendingHoursOperation | PendingReceiptOperation | PendingPhotoOperation;
 
 const keyFor = (userId: string) => `hw:staff-activity-outbox:v1:${userId}`;
 
@@ -22,7 +27,7 @@ function validOperations(parsed: unknown, userId: string): PendingStaffOperation
   return parsed.filter((item): item is PendingStaffOperation => {
     if (!item || typeof item !== "object") return false;
     const candidate = item as Partial<PendingStaffOperation>;
-    return (candidate.kind === "hours" || candidate.kind === "receipt") &&
+    return (candidate.kind === "hours" || candidate.kind === "receipt" || candidate.kind === "photo") &&
       candidate.userId === userId && typeof candidate.entry?.id === "string" &&
       typeof candidate.entry.memberId === "string";
   });

@@ -32,6 +32,11 @@ describe("staff activity authorization", () => {
   it("rejects staff without receipt permission", async () => {
     await expect(resolveStaffActor(clientFor([{ ...row, can_upload_receipts: false }]), "employee-1", null, null, "receipts")).rejects.toThrow("not allowed");
   });
+  it("rejects staff without photo upload permission", async () => {
+    await expect(resolveStaffActor(clientFor([{ ...row, can_upload_photos: false }]), "employee-1", null, null, "photos")).rejects.toThrow("not allowed");
+    expect(await resolveStaffActor(clientFor([{ ...row, can_upload_photos: true }]), "employee-1", "other", "Fake", "photos"))
+      .toMatchObject({ ownerId: "company-1", memberId: "staff-1", memberName: "Alex" });
+  });
   it("rejects an owner's selection that is not in their company", async () => {
     await expect(resolveStaffActor(clientFor([], null), "company-1", "foreign-staff", null)).rejects.toThrow("not active in your company");
   });

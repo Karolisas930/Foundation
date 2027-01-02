@@ -32,8 +32,14 @@
 - [x] Push changed files to GitHub main without overwriting newer repository work (1d35364).
 - [ ] Live verification: use real owner and invited employee accounts, log hours offline, reconnect, verify owner Timesheets, upload an expense receipt, reload Daily Log and open the private receipt. Blocked by external live accounts and R2 credentials unavailable here.
 
-## Next work (not included in this request)
-- [ ] Step 3: Before/after photos from Daily Log to site_diary_entries and private R2 staff diary keys, with offline thumbnails and stable-id upload retries.
+## Photo sync — current request
+- [x] Implement private staff photo uploads, offline queue, Daily Log and site diary read-back.
+- [x] Verify photo permissions, retries, private media paths and insert-only files; 68 tests pass and desktop/mobile preview checks passed.
+- [ ] Push the combined photo work to GitHub main without overwriting newer translations, worker menus, regional tax or security updates.
+- [ ] Live photo test requires real staff accounts and existing deployed R2 credentials.
+
+## Next work
+- [x] Step 3: Before/after photos from Daily Log to site_diary_entries and private R2 staff diary keys, with offline thumbnails and stable-id upload retries.
 - [x] Step 4: Contractor Service Area country picker, international postcode entry, draft/metadata/profile persistence; desktop/mobile preview checked and all 45 tests pass. Live signup waits on the deployed account and country-column SQL.
 - [ ] Deployment checklist: real staff invite email and acceptance, owner read-back of employee hours/expenses, homeowner job posting and notifications.
 
@@ -53,3 +59,9 @@
 - [x] Download GitHub main d4cfee4 and combine translations with workshop worker, security, country and regional-tax updates without replacing connection settings.
 - [x] Verify combined tests (50 pass), clean code checks, Finnish/German/Lithuanian switching, refresh persistence and the mobile picker.
 - [x] Push the combined version to GitHub main (feb5948): all 28 uploaded files and 596 application source files match; 759 unrelated GitHub files preserved.
+
+## Current GitHub synchronization and Step 3 completion
+- [x] Import application changes from GitHub main 282cc8b and preserve local Step 3 photo work; keep generated connection settings, protected SQL history and repository metadata unchanged.
+- [x] Verify 68 tests, clean code checks, Daily Log desktop/mobile photo fields, signed-out upload rejection and German language switching.
+- [ ] Push the combined update and verify remote file contents; no force push or SQL execution.
+- [ ] Live owner/employee photo upload, offline reconnect, Site Diary read-back and deletion require the existing deployed Supabase and R2 configuration; unavailable in this workspace.

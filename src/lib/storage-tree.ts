@@ -83,3 +83,7 @@ export function isPublicKey(key: string) {
     /^public\/contractors\/[A-Za-z0-9-]{1,64}\/(avatars|banners)\/[A-Za-z0-9._-]{1,140}$/.test(key)
   );
 }
+
+/** Private staff diary image, stable across retries. */
+export const staffPhotoKey = (companyId: string, staffId: string, entryId: string, date: string, fileName: string) =>
+  staffKey(companyId, staffId, "diary", [date, `${seg(entryId)}_${safeName(fileName, "photo")}`]);

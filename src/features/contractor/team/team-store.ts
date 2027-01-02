@@ -189,8 +189,13 @@ export type ReceiptEntry = {
 
 export type JobPhoto = {
   id: string;
+  jobId?: string;
   jobRef?: string;
   kind: "before" | "after";
+  mediaKey?: string;
+  fileName?: string;
+  fileType?: string;
+  syncStatus?: SyncStatus;
   dataUrl: string;
   note?: string;
   createdAt: string;
@@ -526,16 +531,16 @@ export function removeReceipt(memberId: string, rid: string) {
   saveTeam(list);
 }
 
-export function addPhoto(id: string, p: Omit<JobPhoto, "id" | "createdAt">) {
-  const list = loadTeam().map((m) =>
-    m.id === id
-      ? {
-          ...m,
-          photos: [...m.photos, { ...p, id: uid(), createdAt: new Date().toISOString() }],
-        }
-      : m,
-  );
-  saveTeam(list);
+export function addPhoto(id: string, p: Omit<JobPhoto, "id" | "createdAt">): JobPhoto {
+  const entry = { ...p, id: uid(), createdAt: new Date().toISOString(), syncStatus: p.syncStatus ?? "pending" as const };
+  upsertSyncedPhoto(id, entry);
+  return entry;
+}
+
+export function upsertSyncedPhoto(memberId: string, entry: JobPhoto) {
+  saveTeam(activityTeam(memberId).map((member) => member.id === memberId
+    ? { ...member, photos: [...member.photos.filter((photo) => photo.id !== entry.id), entry] }
+    : member));
 }
 
 export function removePhoto(memberId: string, pid: string) {

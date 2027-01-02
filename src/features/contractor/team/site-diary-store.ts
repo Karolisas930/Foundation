@@ -37,6 +37,8 @@ export type SiteDiaryEntry = {
   filename?: string;
   /** Duration in seconds for voice notes. */
   durationSec?: number;
+  staffMemberId?: string;
+  syncStatus?: "pending" | "synced";
   createdAt: number;
 };
 
@@ -146,7 +148,8 @@ onSignedIn(async (uid) => {
     console.error("Failed to load site diary:", error);
     return;
   }
-  const remote = ((data ?? []) as { data: SiteDiaryEntry }[]).map((r) => r.data);
+  const remote = ((data ?? []) as { data: SiteDiaryEntry }[]).map((r) => r.data)
+    .filter((entry) => entry && !("activityKind" in entry && entry.activityKind === "staff_photo"));
   const ids = new Set(remote.map((e) => e.id));
   const localOnly = readAll().filter((e) => !ids.has(e.id));
   writeAll([...localOnly, ...remote]);

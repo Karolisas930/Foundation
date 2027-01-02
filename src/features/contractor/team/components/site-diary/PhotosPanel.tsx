@@ -2,10 +2,11 @@ import { UiText, translateUi, useUiLanguage } from "@/i18n/ui";
 import { useEffect, useRef, useState } from "react";
 import { Camera, CameraOff, ChevronLeft, ChevronRight, Loader2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { validateStaffPhotoFile } from "@/lib/staff-activity.shared";
+import type { useStaffActivitySync } from "../../hooks/useStaffActivitySync";
 import { Button } from "@/components/ui/button";
 import {
   SITE_DIARY_PHOTO_LIMIT,
-  addSiteDiaryEntry,
   fileToDataUrl,
   moveSiteDiaryEntry,
   removeSiteDiaryEntry,
@@ -14,10 +15,12 @@ import {
 
 export function PhotosPanel({
   job,
-  entries,
+  entries, photoSync, memberId, memberName, canUpload,
 }: {
   job: { id: string; title: string };
   entries: SiteDiaryEntry[];
+  photoSync: ReturnType<typeof useStaffActivitySync>;
+  memberId: string; memberName: string; canUpload: boolean;
 }) {
   useUiLanguage();
   const beforeRef = useRef<HTMLInputElement>(null);
@@ -31,6 +34,7 @@ export function PhotosPanel({
 
   async function onPick(kind: "photo-before" | "photo-after", files: FileList | null) {
     if (!files || !files.length) return;
+    if (!canUpload) { toast.error("Your company has not allowed you to upload photos."); return; }
     if (remaining <= 0) {
       toast.error(`Photo limit reached (${SITE_DIARY_PHOTO_LIMIT} per job)`);
       return;
@@ -40,22 +44,22 @@ export function PhotosPanel({
     const dropped = files.length - list.length;
     try {
       for (const f of list) {
-        if (f.size > 15 * 1024 * 1024) {
-          toast.error(`${f.name} is larger than 15 MB — skipped`);
-          continue;
-        }
+        validateStaffPhotoFile(f);
         const dataUrl = await fileToDataUrl(f);
-        addSiteDiaryEntry({
-          jobId: job.id,
-          jobTitle: job.title,
-          kind,
-          dataUrl,
-          filename: f.name,
+        await photoSync.enqueuePhoto(memberId, memberName, {
+          id: crypto.randomUUID(), jobId: job.id, jobRef: job.title,
+          kind: kind === "photo-before" ? "before" : "after", note: "",
+          dataUrl, fileName: f.name, fileType: f.type,
+          createdAt: new Date().toISOString(), syncStatus: "pending",
         });
       }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not save photo.");
+      return;
     } finally {
       setBusy(null);
     }
+    void photoSync.flush();
     if (dropped > 0) {
       toast.warning(`Only ${list.length} added — ${SITE_DIARY_PHOTO_LIMIT}-photo limit per job.`);
     } else {
@@ -79,7 +83,7 @@ export function PhotosPanel({
         <button
           type="button"
           onClick={() => beforeRef.current?.click()}
-          disabled={remaining === 0 || busy !== null}
+          disabled={!canUpload || remaining === 0 || busy !== null}
           className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-sky-400/40 bg-gradient-to-br from-sky-500/25 to-sky-500/5 p-5 text-center transition hover:from-sky-500/35 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {busy === "photo-before" ? (
@@ -94,7 +98,7 @@ export function PhotosPanel({
         <button
           type="button"
           onClick={() => afterRef.current?.click()}
-          disabled={remaining === 0 || busy !== null}
+          disabled={!canUpload || remaining === 0 || busy !== null}
           className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-emerald-400/40 bg-gradient-to-br from-emerald-500/25 to-emerald-500/5 p-5 text-center transition hover:from-emerald-500/35 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {busy === "photo-after" ? (
@@ -111,9 +115,10 @@ export function PhotosPanel({
         label={translateUi("Before")}
         tone="sky"
         count={before.length}
-        canAdd={remaining > 0}
+        canAdd={canUpload && remaining > 0 && busy === null}
         onCapture={() => beforeRef.current?.click()}
         items={before}
+        onDelete={(entry) => photoSync.removePhoto(entry.staffMemberId ?? memberId, entry.id)}
       />
       <input
         ref={beforeRef}
@@ -131,9 +136,10 @@ export function PhotosPanel({
         label={translateUi("After")}
         tone="emerald"
         count={after.length}
-        canAdd={remaining > 0}
+        canAdd={canUpload && remaining > 0 && busy === null}
         onCapture={() => afterRef.current?.click()}
         items={after}
+        onDelete={(entry) => photoSync.removePhoto(entry.staffMemberId ?? memberId, entry.id)}
       />
       <input
         ref={afterRef}
@@ -157,7 +163,7 @@ function PhotoRow({
   count,
   canAdd,
   onCapture,
-  items,
+  items, onDelete,
 }: {
   label: string;
   tone: "sky" | "emerald";
@@ -165,6 +171,7 @@ function PhotoRow({
   canAdd: boolean;
   onCapture: () => void;
   items: SiteDiaryEntry[];
+  onDelete: (entry: SiteDiaryEntry) => Promise<void>;
 }) {
   useUiLanguage();
   const ring =
@@ -204,7 +211,7 @@ function PhotoRow({
       ) : (
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
           {items.map((e, i) => (
-            <ThumbCard key={e.id} entry={e} index={i} total={items.length} />
+            <ThumbCard key={e.id} entry={e} index={i} total={items.length} onDelete={onDelete} />
           ))}
         </div>
       )}
@@ -215,11 +222,12 @@ function PhotoRow({
 function ThumbCard({
   entry,
   index,
-  total,
+  total, onDelete,
 }: {
   entry: SiteDiaryEntry;
   index: number;
   total: number;
+  onDelete: (entry: SiteDiaryEntry) => Promise<void>;
 }) {
   useUiLanguage();
   const [confirming, setConfirming] = useState(false);
@@ -245,11 +253,14 @@ function ThumbCard({
       <span className="pointer-events-none absolute left-1 top-1 rounded-md bg-black/60 px-1.5 py-0.5 text-[10px] font-bold text-white/85">
         {index + 1}
       </span>
+      {entry.syncStatus && <span className="absolute left-1 bottom-9 rounded bg-black/70 px-1 text-[10px] text-white">
+        {entry.syncStatus === "synced" ? translateUi("Synced") : translateUi("Waiting to sync")}
+      </span>}
       <div className="absolute bottom-1 left-1 right-1 flex items-center justify-between gap-1">
         <button
           type="button"
           onClick={() => moveSiteDiaryEntry(entry.id, -1)}
-          disabled={index === 0}
+          disabled={!!entry.staffMemberId || index === 0}
           aria-label={translateUi("Move earlier")}
           className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-black/70 text-white/90 backdrop-blur transition disabled:opacity-30"
         >
@@ -258,7 +269,7 @@ function ThumbCard({
         <button
           type="button"
           onClick={() => moveSiteDiaryEntry(entry.id, 1)}
-          disabled={index === total - 1}
+          disabled={!!entry.staffMemberId || index === total - 1}
           aria-label={translateUi("Move later")}
           className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-black/70 text-white/90 backdrop-blur transition disabled:opacity-30"
         >
@@ -272,8 +283,13 @@ function ThumbCard({
             setConfirming(true);
             return;
           }
-          removeSiteDiaryEntry(entry.id);
-          toast.success("Photo removed");
+          if (entry.staffMemberId) {
+            void onDelete(entry).then(() => toast.success("Photo removed"))
+              .catch((error: unknown) => toast.error(error instanceof Error ? error.message : "Could not delete photo."));
+          } else {
+            removeSiteDiaryEntry(entry.id);
+            toast.success("Photo removed");
+          }
         }}
         aria-label={confirming ? translateUi("Tap again to confirm delete") : translateUi("Delete photo")}
         className={`absolute right-1 top-1 inline-flex h-7 w-7 items-center justify-center rounded-md backdrop-blur transition ${

@@ -16,6 +16,7 @@ type MembershipRow = {
   status: string;
   can_log_time: boolean;
   can_upload_receipts: boolean;
+  can_upload_photos: boolean;
 };
 
 const MEMBER_COLUMNS =
@@ -30,7 +31,7 @@ export async function resolveStaffActor(
   userId: string,
   requestedMemberId: string | null,
   requestedMemberName: string | null,
-  permission: "hours" | "receipts" | "read" = "read",
+  permission: "hours" | "receipts" | "photos" | "read" = "read",
 ): Promise<StaffActor> {
   const { data: memberships, error: membershipError } = await supabase
     .from("team_members")
@@ -49,6 +50,9 @@ export async function resolveStaffActor(
     }
     if (permission === "receipts" && !membership.can_upload_receipts) {
       throw new Error("Your company has not allowed you to upload receipts.");
+    }
+    if (permission === "photos" && !membership.can_upload_photos) {
+      throw new Error("Your company has not allowed you to upload photos.");
     }
     return {
       ownerId: membership.owner_id,
