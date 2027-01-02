@@ -35,7 +35,7 @@
 ## Photo sync — current request
 - [x] Implement private staff photo uploads, offline queue, Daily Log and site diary read-back.
 - [x] Verify photo permissions, retries, private media paths and insert-only files; 68 tests pass and desktop/mobile preview checks passed.
-- [ ] Push the combined photo work to GitHub main without overwriting newer translations, worker menus, regional tax or security updates.
+- [x] Push the combined photo work to GitHub main (670bf72); all 25 updated files verified and 771 unrelated remote files preserved.
 - [ ] Live photo test requires real staff accounts and existing deployed R2 credentials.
 
 ## Next work
@@ -63,5 +63,5 @@
 ## Current GitHub synchronization and Step 3 completion
 - [x] Import application changes from GitHub main 282cc8b and preserve local Step 3 photo work; keep generated connection settings, protected SQL history and repository metadata unchanged.
 - [x] Verify 68 tests, clean code checks, Daily Log desktop/mobile photo fields, signed-out upload rejection and German language switching.
-- [ ] Push the combined update and verify remote file contents; no force push or SQL execution.
+- [x] Push the combined update (670bf72) and verify remote file contents; no force push or SQL execution.
 - [ ] Live owner/employee photo upload, offline reconnect, Site Diary read-back and deletion require the existing deployed Supabase and R2 configuration; unavailable in this workspace.
